@@ -5,10 +5,6 @@ description: "En qué trabaja, qué estudia y qué aprende Oussama Essamadi ahor
 updated: 2026-11-13
 ---
 
-## Construyendo
-
-[ASIS](../projects/asis/), una plataforma de investigación para el IRES, el instituto de estudios estratégicos de Marruecos. Ayuda a sus analistas a buscar en sus fuentes en árabe, francés e inglés, y a redactar informes en los que cada frase puede seguirse hasta su origen.
-
 ## Estudiando
 
 Un doctorado, a la par que el trabajo. Mi tesis trata sobre la orquestación adaptativa y la coordinación de sistemas de IA agéntica en entornos dinámicos.
