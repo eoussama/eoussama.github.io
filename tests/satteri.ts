@@ -3,6 +3,8 @@ import type { AstroIntegration } from "astro";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
+import { fingerprint } from "~/lib/satteri";
+
 
 
 /*
@@ -44,6 +46,21 @@ export function pluginsOf(integration: AstroIntegration): Plugin[] {
   setUp(integration, { name: "satteri", options });
 
   return options.hastPlugins.map(entry => (typeof entry === "function" ? entry() : entry) as Plugin);
+}
+
+/**
+ * Whether an integration fingerprints files of its own: with none, the posts would stay
+ * as they were drawn when one of its files changes.
+ *
+ * @param integration - The integration
+ * @returns True when it does
+ */
+export function printsFiles(integration: AstroIntegration): boolean {
+  const options: Options = { hastPlugins: [] };
+  const { root } = setUp(integration, { name: "satteri", options });
+  const print = options.fingerprints?.[integration.name];
+
+  return print !== undefined && print !== fingerprint([], root);
 }
 
 /**

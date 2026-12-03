@@ -95,7 +95,7 @@ function read(source: string): Spec {
   }
 
   const title = typeof spec?.title === "string" ? spec.title.trim() : "";
-  const finite = (n: unknown) => typeof n === "number" && Number.isFinite(n);
+  const finite = (n: unknown) => Number.isFinite(n);
   const isPair = (point: unknown) => Array.isArray(point) && point.length === 2 && point.every(finite);
   const isAxis = (axis: Axis) => typeof axis === "object" && axis !== null && !Array.isArray(axis)
     && (axis.label === undefined || typeof axis.label === "string")

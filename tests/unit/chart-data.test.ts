@@ -75,10 +75,22 @@ describe("stopsOf", () => {
     expect(stops.map(rows => rows.map(row => [row.slot, row.y]))).toEqual([[[0, 0]], [[0, 2], [1, 7]]]);
   });
 
+  it("reads nothing between two points among lines, as it would along a line", () => {
+    const stops = stopsOf(chart([line("a", [[0, 0], [1, 1], [2, 2]]), dots("b", [[0, 5], [2, 5]])]));
+
+    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 0, 0], [1, 0, 5]], [[0, 1, 1]], [[0, 2, 2], [1, 2, 5]]]);
+  });
+
   it("stops a chart of points at each point, in order across", () => {
     const stops = stopsOf(chart([dots("a", [[3, 1], [1, 2]]), dots("b", [[2, 3]])]));
 
     expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 1, 2]], [[1, 2, 3]], [[0, 3, 1]]]);
+  });
+
+  it("stops at each of the points one above another, not once for them all", () => {
+    const stops = stopsOf(chart([dots("a", [[1, 1], [1, 2]]), dots("b", [[1, 3]])]));
+
+    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 1, 1]], [[0, 1, 2]], [[1, 1, 3]]]);
   });
 });
 

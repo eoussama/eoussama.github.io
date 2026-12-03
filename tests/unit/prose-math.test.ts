@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import proseMath from "~/lib/prose-math";
 
-import { setUp, textContent } from "../satteri";
+import { printsFiles, setUp, textContent } from "../satteri";
 
 
 
@@ -98,6 +98,10 @@ describe("proseMath", () => {
     setUp(proseMath(), { name: "satteri", options });
 
     expect(options.features).toStrictEqual({ math: { singleDollarTextMath: false } });
+  });
+
+  it("fingerprints its files, so the posts are drawn anew when one changes", () => {
+    expect(printsFiles(proseMath())).toBe(true);
   });
 
   it("fails when Markdown is no longer Sätteri's", () => {

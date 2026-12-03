@@ -114,6 +114,11 @@ describe("readingTime", () => {
 
   it("ends a chart only at a fence on a line of its own", () => {
     expect(readingTime(`\`\`\`chart\n${words(400)}\n\`\`\`note\n${words(400)}\n\`\`\`\n${words(200)}`)).toBe(1);
+    expect(readingTime(`\`\`\`chart\n${words(400)} \`\`\`\n${words(400)}\n\`\`\`\n${words(200)}`)).toBe(1);
+  });
+
+  it("leaves nothing of a chart behind", () => {
+    expect(readingTime(`${words(299)}\n\`\`\`chart\n${words(10)}\n\`\`\``)).toBe(1);
   });
 
   it("leaves a chart out whatever its lines end with", () => {

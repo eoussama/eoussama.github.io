@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import proseCharts from "~/lib/prose-charts";
 import { h } from "~/lib/satteri";
 
-import { setUp, textContent } from "../satteri";
+import { printsFiles, setUp, textContent } from "../satteri";
 
 
 
@@ -166,6 +166,10 @@ describe("proseCharts", () => {
     expect(options.hastPlugins[0]).toBe("before");
     expect((options.hastPlugins[1] as Plugin).name).toBe("chart");
     expect((options.hastPlugins[1] as Plugin).element.filter).toStrictEqual(["pre"]);
+  });
+
+  it("fingerprints its files, so the posts are drawn anew when one changes", () => {
+    expect(printsFiles(proseCharts())).toBe(true);
   });
 
   it("fails when Markdown is no longer Sätteri's", () => {
@@ -474,6 +478,7 @@ describe("the chart plugin", () => {
       expect(words(apart, "chart-end").map(([name]) => name)).toStrictEqual(["a", "b"]);
       expect(paths(close, "chart-line")).toStrictEqual(["M0 1000L1000 500", "M0 1000L1000 411"]);
       expect(find(close, "chart-end")).toStrictEqual([]);
+      expect(find(close, "chart-plot")[0]!.children!.map(child => child.type)).not.toContain("text");
     });
 
     it("names the ends 250 apart across, but not 249", () => {
@@ -619,6 +624,9 @@ describe("the chart plugin", () => {
       // One end given, the other read off data that lies beyond it.
       expect(failure({ title: "T", series, y: { min: 5 } })).toBe(message("y", "5", "1"));
       expect(failure({ title: "T", series, x: { max: -1 } })).toBe(message("x", "0", "−1"));
+      // One end given, at the one value all the data is at: it isn't opened out.
+      expect(failure({ title: "T", series: [line("a", [[0, 3], [1, 3]])], y: { min: 3 } })).toBe(message("y", "3", "3"));
+      expect(failure({ title: "T", series: [line("a", [[0, 3], [1, 3]])], y: { max: 3 } })).toBe(message("y", "3", "3"));
     });
 
     it("with an aspect that isn't a number above 0", () => {

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import proseLinks from "~/lib/prose-links";
 
-import { setUp } from "../satteri";
+import { printsFiles, setUp } from "../satteri";
 
 
 
@@ -132,6 +132,10 @@ describe("proseLinks", () => {
     expect(headings()).not.toBe(headings());
     expect([tables.name, tables.element.filter]).toStrictEqual(["scrollable-tables", ["table"]]);
     expect([glued.name, glued.element.filter]).toStrictEqual(["glued-marks", ["p", "li", "td", "dd", "figcaption"]]);
+  });
+
+  it("fingerprints its files, so the posts are drawn anew when one changes", () => {
+    expect(printsFiles(proseLinks(SITE))).toBe(true);
   });
 
   it("fails when Markdown is no longer Sätteri's", () => {
@@ -290,6 +294,7 @@ describe("the heading links plugin", () => {
     expect(visit("heading-links", el("h2", {}, [txt("  ")]))).toBeUndefined();
     expect(visit("heading-links", el("h2", {}, [txt("See "), el("a", { href: "/x" }, [txt("x")])]))).toBeUndefined();
     expect(visit("heading-links", el("h2", {}, [txt("See "), el("em", {}, [el("strong", {}, [el("a", { href: "/x" }, [txt("x")])])])]))).toBeUndefined();
+    expect(visit("heading-links", el("h2", {}, [el("em", {}, [txt("See "), el("a", { href: "/x" }, [txt("x")])])]))).toBeUndefined();
   });
 });
 
@@ -409,7 +414,8 @@ describe("the glued marks plugin", () => {
   });
 
   it("weighs a link that leaves the site without what only screen readers hear", () => {
-    const link = el("a", { href: "https://example.com" }, [el("span", { className: ["ext-tail"] }, [txt("docs"), ARROW]), HINT]);
+    // Twenty-two characters, as many as are glued, with the hint left out.
+    const link = el("a", { href: "https://example.com" }, [txt("the full "), el("span", { className: ["ext-tail"] }, [txt("documentation"), ARROW]), HINT]);
 
     expect(glue([link, txt(".")])).toStrictEqual(el("p", { className: ["x"] }, [glued(link, ".")]));
   });
