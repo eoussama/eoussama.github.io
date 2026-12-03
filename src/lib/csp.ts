@@ -463,7 +463,9 @@ export default function csp(): AstroIntegration {
 
         const meta = `<meta http-equiv="Content-Security-Policy" content="${policy([...scripts.keys()], [...styles.keys()], analytics)}">`;
 
-        await Promise.all(pages.map(({ file, html, tags }) => {
+        // Every page is checked before any is written, so a failure leaves them all as
+        // they were.
+        const written = pages.map(({ file, html, tags }) => {
           const at = tags.find(tag => !tag.closing && tag.name === "meta" && attr(tag, "charset") !== null) ?? tags.find(tag => !tag.closing && tag.name === "head");
 
           if (!at) {
@@ -477,8 +479,10 @@ export default function csp(): AstroIntegration {
             throw new Error(`${file} loads something, or has a policy, ahead of where the security policy goes.`);
           }
 
-          return writeFile(join(root, file), html.slice(0, at.end) + meta + html.slice(at.end));
-        }));
+          return { file, html: html.slice(0, at.end) + meta + html.slice(at.end) };
+        });
+
+        await Promise.all(written.map(({ file, html }) => writeFile(join(root, file), html)));
 
         logger.info(`Security policy written into ${pages.length} pages: ${scripts.size} inline scripts, ${styles.size} styles${analytics ? ", Google Analytics" : ""}. ${read.length - pages.length} parts of pages need none.`);
       },

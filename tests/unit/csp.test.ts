@@ -413,6 +413,19 @@ describe("csp", () => {
   });
 
   describe("fails a page where the policy can't go first", () => {
+    it("before it writes the policy into any page", async () => {
+      const root = await fixture({ "a.html": `${HEAD}<p>a</p>`, "b.html": `${HEAD}<p>b</p>`, "c.html": `${HEAD}<p>c</p>` });
+      // The page read last can't take the policy, so every other one comes before it.
+      const last = (await order(root)).at(-1)!;
+
+      await writeFile(join(root, last), "<html><body></body></html>");
+
+      const before = await contents(root, ["a.html", "b.html", "c.html"]);
+
+      await expect(build(root)).rejects.toThrow(new Error(`${last} has no <head> for the security policy.`));
+      expect(await contents(root, ["a.html", "b.html", "c.html"])).toStrictEqual(before);
+    });
+
     it("with no <head>", async () => {
       for (const html of ["<html><body></body></html>", "<html></head></html>"]) {
         expect(await failure({ "index.html": html })).toBe("index.html has no <head> for the security policy.");
