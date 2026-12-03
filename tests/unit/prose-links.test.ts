@@ -1,12 +1,12 @@
+import type { Node, Plugin } from "../satteri";
+
 import { describe, expect, it } from "vitest";
 
 import proseLinks from "~/lib/prose-links";
 
+import { setUp } from "../satteri";
 
 
-type Node = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: Node[] };
-type Family = { parent: (node: Node) => { children: Node[] } | undefined; indexOf: (node: Node) => number | undefined };
-type Plugin = { name: string; element: { filter: string[]; visit: (node: Node, ctx?: Family) => unknown } };
 
 const SITE = "https://ouss.es";
 
@@ -54,17 +54,6 @@ const MAIL = el("svg", { className: ["lk-ic", "lk-mail"], width: 11, height: 11,
 const HINT = el("span", { className: ["sr"] }, [txt(" (opens in a new tab)")]);
 
 /**
- * Runs the integration's setup on a stand-in for Astro's config.
- *
- * @param processor - The Markdown processor the config names
- */
-function setUp(processor: unknown) {
-  const hook = proseLinks(SITE).hooks["astro:config:setup"] as unknown as (options: { config: unknown }) => void;
-
-  hook({ config: { markdown: { processor } } });
-}
-
-/**
  * What the integration adds to Sätteri, in order.
  *
  * @returns The plugins
@@ -72,7 +61,7 @@ function setUp(processor: unknown) {
 function plugins(): unknown[] {
   const options = { hastPlugins: [] as unknown[] };
 
-  setUp({ name: "satteri", options });
+  setUp(proseLinks(SITE), { name: "satteri", options });
 
   return options.hastPlugins;
 }
@@ -130,7 +119,7 @@ describe("proseLinks", () => {
   it("adds its plugins to Sätteri's, in order, the heading links' made fresh for each document", () => {
     const options = { hastPlugins: ["before"] as unknown[] };
 
-    setUp({ name: "satteri", options });
+    setUp(proseLinks(SITE), { name: "satteri", options });
 
     const [before, external, internal, headings, tables, glued] = options.hastPlugins as [string, Plugin, Plugin, () => Plugin, Plugin, Plugin];
 
@@ -148,8 +137,8 @@ describe("proseLinks", () => {
   it("fails when Markdown is no longer Sätteri's", () => {
     const message = "prose-links: Markdown is no longer rendered by Sätteri; port the plugin.";
 
-    expect(() => setUp({ name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
-    expect(() => setUp(undefined)).toThrow(new Error(message));
+    expect(() => setUp(proseLinks(SITE), { name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
+    expect(() => setUp(proseLinks(SITE), undefined)).toThrow(new Error(message));
   });
 });
 

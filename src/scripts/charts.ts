@@ -1,6 +1,6 @@
 import type { Chart, Row } from "./chart-data";
 
-import { hasLines, heading, nearest, num, stepTo, stopsOf } from "./chart-data";
+import { hasLines, heading, nearest, num, SIZE, stepTo, stopsOf } from "./chart-data";
 
 
 
@@ -88,7 +88,7 @@ function readout(figure: HTMLElement) {
 
     if (lines) {
       plot.dataset.at = "";
-      cross.setAttribute("d", `M${left * 1000} 0V1000`);
+      cross.setAttribute("d", `M${left * SIZE} 0V${SIZE}`);
     }
   };
 

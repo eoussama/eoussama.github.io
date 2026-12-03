@@ -1,10 +1,14 @@
+import type { Node } from "./satteri";
+
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import katex from "katex";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 import proseCharts from "~/lib/prose-charts";
+import proseMath from "~/lib/prose-math";
+
+import { pluginsOf, textContent } from "./satteri";
 
 
 
@@ -56,12 +60,22 @@ const posts = readdirSync(join(CONTENT, "posts")).flatMap(slug => readdirSync(jo
 
 const dates = new Map(posts.filter(post => post.lang === "en").map(post => [post.slug, new Date(post.front.date)]));
 
-// The chart plugin, as the site's Markdown processor runs it.
-const options = { hastPlugins: [] as { element: { visit: (node: unknown, ctx: unknown) => unknown } }[] };
+// The chart and math plugins, as the site's Markdown processor runs them.
+const [chart] = pluginsOf(proseCharts());
+const [math] = pluginsOf(proseMath());
 
-proseCharts().hooks["astro:config:setup"]!({ config: { markdown: { processor: { name: "satteri", options } } } } as never);
+/**
+ * Hands a plugin a block of code, as Sätteri gives it one.
+ *
+ * @param language - The block's language
+ * @param value - Its text
+ * @returns The block, a <pre> around a <code>
+ */
+function block(language: string, value: string): Node {
+  const code = { type: "element", tagName: "code", properties: { className: [`language-${language}`, "math-display"] }, children: [{ type: "text", value }] };
 
-const chart = options.hastPlugins[0]!;
+  return { type: "element", tagName: "pre", properties: {}, children: [code] };
+}
 
 describe.each(posts.map(post => [`${post.slug}/${post.lang}`, post] as const))("the post %s", (_, post) => {
   const text = prose(post.body);
@@ -97,9 +111,7 @@ describe.each(posts.map(post => [`${post.slug}/${post.lang}`, post] as const))("
 
   it("has charts that read", () => {
     for (const [, data] of post.body.matchAll(/^```chart\n([\s\S]*?)^```$/gm)) {
-      const code = { type: "element", tagName: "code", properties: { className: ["language-chart"] }, children: [{ type: "text", value: data }] };
-
-      expect(() => chart.element.visit({ type: "element", tagName: "pre", properties: {}, children: [code] }, { textContent: () => data })).not.toThrow();
+      expect(() => chart!.element.visit(block("chart", data!), { textContent })).not.toThrow();
     }
   });
 
@@ -108,7 +120,7 @@ describe.each(posts.map(post => [`${post.slug}/${post.lang}`, post] as const))("
     const inline = [...text.replace(/^\$\$\n[\s\S]*?\n\$\$$/gm, "").matchAll(/\$\$(.+?)\$\$/g)].map(match => match[1]!);
 
     for (const tex of [...blocks, ...inline]) {
-      expect(() => katex.renderToString(tex, { output: "mathml", throwOnError: true }), tex).not.toThrow();
+      expect(() => math!.element.visit(block("math", tex), { textContent }), tex).not.toThrow();
     }
   });
 });

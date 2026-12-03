@@ -1,6 +1,10 @@
 import type { AstroIntegration } from "astro";
 
+import type { Element, Node, Raw } from "./satteri";
+
 import katex from "katex";
+
+import { classes, satteri } from "./satteri";
 
 
 
@@ -15,19 +19,7 @@ import katex from "katex";
  * read fails the build, with the formula in the message, rather than reach a page.
  */
 
-type Element = { type: "element"; tagName: string; properties: Record<string, unknown>; children: Node[] };
-type Node = Element | { type: string };
 type Context = { textContent: (node: Node) => string };
-
-/**
- * An element's classes.
- *
- * @param node - The element
- * @returns Its class names
- */
-function classes(node: Node): string[] {
-  return node.type === "element" ? [(node as Element).properties?.className ?? []].flat() as string[] : [];
-}
 
 /**
  * A formula, as MathML for the page to hold as it is.
@@ -36,7 +28,7 @@ function classes(node: Node): string[] {
  * @param display - Whether it stands on its own, rather than inside a line
  * @returns The node that holds it
  */
-function mathml(tex: string, display: boolean): { type: "raw"; value: string } {
+function mathml(tex: string, display: boolean): Raw {
   let html: string;
 
   try {
@@ -59,7 +51,7 @@ const math = {
   name: "math",
   element: {
     filter: ["pre", "code"],
-    visit(node: Readonly<Element>, ctx: Context): { type: "raw"; value: string } | void {
+    visit(node: Readonly<Element>, ctx: Context): Raw | void {
       if (node.tagName === "pre") {
         const code = node.children.find(child => classes(child).includes("math-display"));
 
@@ -77,19 +69,9 @@ const math = {
  * @returns The integration
  */
 export default function proseMath(): AstroIntegration {
-  return {
-    name: "prose-math",
-    hooks: {
-      "astro:config:setup": ({ config }) => {
-        const processor = config.markdown.processor as { name: string; options: { hastPlugins: unknown[]; features?: Record<string, unknown> } } | undefined;
-
-        if (processor?.name !== "satteri") {
-          throw new Error("prose-math: Markdown is no longer rendered by Sätteri; port the plugin.");
-        }
-
-        processor.options.features = { ...processor.options.features, math: { singleDollarTextMath: false } };
-        processor.options.hastPlugins.push(math);
-      },
-    },
-  };
+  return satteri("prose-math", {
+    plugins: [math],
+    features: { math: { singleDollarTextMath: false } },
+    files: ["src/lib/prose-math.ts", "src/lib/satteri.ts", "node_modules/katex/package.json"],
+  });
 }

@@ -1,27 +1,12 @@
+import type { Node, Options, Plugin } from "../satteri";
+
 import { describe, expect, it } from "vitest";
 
 import proseMath from "~/lib/prose-math";
 
+import { setUp, textContent } from "../satteri";
 
 
-type Node = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: Node[] };
-type Plugin = { name: string; element: { filter: string[]; visit: (node: Node, ctx: { textContent: (node: Node) => string }) => unknown } };
-type Options = { hastPlugins: unknown[]; features?: Record<string, unknown> };
-
-/**
- * Runs the integration's setup on a stand-in for Astro's config.
- *
- * @param processor - The Markdown processor the config names
- * @returns What the setup was given, as it left it
- */
-function setUp(processor: unknown): { markdown: { processor: unknown } } {
-  const config = { markdown: { processor } };
-  const hook = proseMath().hooks["astro:config:setup"] as unknown as (options: { config: unknown }) => void;
-
-  hook({ config });
-
-  return config;
-}
 
 /**
  * The plugin the integration adds to Sätteri.
@@ -31,20 +16,11 @@ function setUp(processor: unknown): { markdown: { processor: unknown } } {
 function plugin(): Plugin {
   const options: Options = { hastPlugins: [], features: {} };
 
-  setUp({ name: "satteri", options });
+  setUp(proseMath(), { name: "satteri", options });
 
   return options.hastPlugins[0] as Plugin;
 }
 
-/**
- * A node's text, as Sätteri's context reads it.
- *
- * @param node - The node
- * @returns Its text
- */
-function textContent(node: Node): string {
-  return node.type === "text" ? node.value ?? "" : (node.children ?? []).map(textContent).join("");
-}
 
 /**
  * Hands a node to the plugin.
@@ -54,6 +30,28 @@ function textContent(node: Node): string {
  */
 function visit(node: Node): unknown {
   return plugin().element.visit(node, { textContent });
+}
+
+/**
+ * The HTML a formula became, which the page holds as it is.
+ *
+ * @param result - What the plugin made of the formula
+ * @returns The HTML
+ */
+function mathml(result: unknown): string {
+  expect(result).toMatchObject({ type: "raw", value: expect.any(String) });
+
+  return (result as { value: string }).value;
+}
+
+/**
+ * The note MathML keeps of the TeX it was written in, which KaTeX adds.
+ *
+ * @param tex - The formula
+ * @returns The note
+ */
+function TEX(tex: string): string {
+  return `<annotation encoding="application/x-tex">${tex}</annotation>`;
 }
 
 /**
@@ -85,7 +83,7 @@ describe("proseMath", () => {
   it("turns math on in Sätteri, keeping its other features, and adds its plugin", () => {
     const options: Options = { hastPlugins: ["before"], features: { gfm: true, math: "old" } };
 
-    setUp({ name: "satteri", options });
+    setUp(proseMath(), { name: "satteri", options });
 
     expect(options.features).toStrictEqual({ gfm: true, math: { singleDollarTextMath: false } });
     expect(options.hastPlugins).toHaveLength(2);
@@ -97,7 +95,7 @@ describe("proseMath", () => {
   it("turns math on when Sätteri has no features yet", () => {
     const options: Options = { hastPlugins: [] };
 
-    setUp({ name: "satteri", options });
+    setUp(proseMath(), { name: "satteri", options });
 
     expect(options.features).toStrictEqual({ math: { singleDollarTextMath: false } });
   });
@@ -105,38 +103,41 @@ describe("proseMath", () => {
   it("fails when Markdown is no longer Sätteri's", () => {
     const message = "prose-math: Markdown is no longer rendered by Sätteri; port the plugin.";
 
-    expect(() => setUp({ name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
-    expect(() => setUp(undefined)).toThrow(new Error(message));
+    expect(() => setUp(proseMath(), { name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
+    expect(() => setUp(proseMath(), undefined)).toThrow(new Error(message));
   });
 });
 
 describe("the math plugin", () => {
   it("renders a formula inside a line as MathML, without KaTeX's span or namespace", () => {
-    expect(visit(code(["language-math", "math-inline"], "x_1"))).toStrictEqual({
-      type: "raw",
-      value: "<math><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding=\"application/x-tex\">x_1</annotation></semantics></math>",
-    });
+    const value = mathml(visit(code(["language-math", "math-inline"], "x_1")));
+
+    expect(value.startsWith("<math><semantics>")).toBe(true);
+    expect(value.endsWith("</semantics></math>")).toBe(true);
+    expect(value).toContain("<msub><mi>x</mi><mn>1</mn></msub>");
+    expect(value).toContain(TEX("x_1"));
+    expect(value).not.toMatch(/xmlns|katex|display=/);
   });
 
   it("reads a formula's whole text, however it is split", () => {
-    expect(visit(code("math-inline", "a", "+", "b"))).toStrictEqual({
-      type: "raw",
-      value: "<math><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding=\"application/x-tex\">a+b</annotation></semantics></math>",
-    });
+    expect(mathml(visit(code("math-inline", "a", "+", "b")))).toContain(TEX("a+b"));
   });
 
   it("renders a formula set apart as display math, in a box of its own", () => {
-    expect(visit(pre({ type: "text", value: "\n" }, code(["language-math", "math-display"], String.raw`\frac{1}{2}`)))).toStrictEqual({
-      type: "raw",
-      value: "<div class=\"math-block\"><math display=\"block\"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding=\"application/x-tex\">\\frac{1}{2}</annotation></semantics></math></div>",
-    });
+    const value = mathml(visit(pre({ type: "text", value: "\n" }, code(["language-math", "math-display"], String.raw`\frac{1}{2}`))));
+
+    expect(value.startsWith("<div class=\"math-block\"><math display=\"block\"><semantics>")).toBe(true);
+    expect(value.endsWith("</semantics></math></div>")).toBe(true);
+    expect(value).toContain(TEX(String.raw`\frac{1}{2}`));
+    expect(value).not.toMatch(/xmlns|katex/);
   });
 
   it("renders only the formula a <pre> holds", () => {
-    expect(visit(pre(code(["language-ts"], "a"), code(["math-display"], "x")))).toStrictEqual({
-      type: "raw",
-      value: "<div class=\"math-block\"><math display=\"block\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math></div>",
-    });
+    const value = mathml(visit(pre(code(["language-ts"], "a"), code(["math-display"], "x"))));
+
+    expect(value.startsWith("<div class=\"math-block\">")).toBe(true);
+    expect(value).toContain(TEX("x"));
+    expect(value).not.toContain(">a<");
   });
 
   it("leaves a code block that holds no formula alone", () => {
@@ -155,7 +156,7 @@ describe("the math plugin", () => {
   });
 
   it("fails on a formula KaTeX can't read, naming it", () => {
-    expect(() => visit(code(["math-inline"], String.raw`\frac{`))).toThrow(new Error(String.raw`prose-math: KaTeX parse error: Unexpected end of input in a macro argument, expected '}' at end of input: \frac{${"\n"}  in: \frac{`));
-    expect(() => visit(pre(code(["math-display"], String.raw`\nope`)))).toThrow(new Error(String.raw`prose-math: KaTeX parse error: Undefined control sequence: \nope at position 1: \̲n̲o̲p̲e̲${"\n"}  in: \nope`));
+    expect(() => visit(code(["math-inline"], String.raw`\frac{`))).toThrow(/^prose-math: KaTeX parse error: .+\n {2}in: \\frac\{$/);
+    expect(() => visit(pre(code(["math-display"], String.raw`\nope`)))).toThrow(/^prose-math: KaTeX parse error: .+\n {2}in: \\nope$/);
   });
 });

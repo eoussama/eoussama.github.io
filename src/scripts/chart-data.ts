@@ -15,6 +15,9 @@ export type Row = { slot: number; series: Series; x: number; y: number };
 /** How near the pointer comes to a point for it to be read out, in pixels. */
 export const REACH = 24;
 
+/** A chart's drawing's own units across and down, which its plot's box stretches. */
+export const SIZE = 1000;
+
 const FORMAT = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 
 /**
@@ -104,15 +107,10 @@ export function heading(chart: Chart, row: Row): string {
  * @returns The stop's index, or -1 for none
  */
 export function nearest(stops: Row[][], far: (rows: Row[]) => number, lines: boolean): number {
-  let best = -1;
+  const distances = stops.map(far);
+  const best = distances.indexOf(Math.min(...distances));
 
-  stops.forEach((rows, i) => {
-    if (best < 0 || far(rows) < far(stops[best]!)) {
-      best = i;
-    }
-  });
-
-  return best >= 0 && (lines || far(stops[best]!) <= REACH) ? best : -1;
+  return best >= 0 && (lines || distances[best]! <= REACH) ? best : -1;
 }
 
 /**

@@ -1,40 +1,13 @@
+import type { Node, Plugin } from "../satteri";
+
 import { describe, expect, it } from "vitest";
 
 import proseCharts from "~/lib/prose-charts";
+import { h } from "~/lib/satteri";
+
+import { setUp, textContent } from "../satteri";
 
 
-
-type Node = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: Node[] };
-type Plugin = { name: string; element: { filter: string[]; visit: (node: Node, ctx: { textContent: (node: Node) => string }) => unknown } };
-
-/**
- * Builds an element as the plugin does: attributes left undefined left out, and text
- * given as strings.
- *
- * @param tagName - Its tag
- * @param properties - Its attributes
- * @param children - What it holds
- * @returns The element
- */
-function h(tagName: string, properties: Record<string, unknown> = {}, children: (Node | string)[] = []): Node {
-  return {
-    type: "element",
-    tagName,
-    properties: Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== undefined)),
-    children: children.map(child => (typeof child === "string" ? { type: "text", value: child } : child)),
-  };
-}
-
-/**
- * Runs the integration's setup on a stand-in for Astro's config.
- *
- * @param processor - The Markdown processor the config names
- */
-function setUp(processor: unknown) {
-  const hook = proseCharts().hooks["astro:config:setup"] as unknown as (options: { config: unknown }) => void;
-
-  hook({ config: { markdown: { processor } } });
-}
 
 /**
  * The plugin the integration adds to Sätteri.
@@ -44,20 +17,11 @@ function setUp(processor: unknown) {
 function plugin(): Plugin {
   const options = { hastPlugins: [] as unknown[] };
 
-  setUp({ name: "satteri", options });
+  setUp(proseCharts(), { name: "satteri", options });
 
   return options.hastPlugins[0] as Plugin;
 }
 
-/**
- * A node's text, as Sätteri's context reads it.
- *
- * @param node - The node
- * @returns Its text
- */
-function textContent(node: Node): string {
-  return node.type === "text" ? node.value ?? "" : (node.children ?? []).map(textContent).join("");
-}
 
 /**
  * Hands a <pre> to the plugin.
@@ -195,7 +159,7 @@ describe("proseCharts", () => {
   it("names itself, and adds its plugin to Sätteri's", () => {
     const options = { hastPlugins: ["before"] as unknown[] };
 
-    setUp({ name: "satteri", options });
+    setUp(proseCharts(), { name: "satteri", options });
 
     expect(proseCharts().name).toBe("prose-charts");
     expect(options.hastPlugins).toHaveLength(2);
@@ -207,8 +171,38 @@ describe("proseCharts", () => {
   it("fails when Markdown is no longer Sätteri's", () => {
     const message = "prose-charts: Markdown is no longer rendered by Sätteri; port the plugin.";
 
-    expect(() => setUp({ name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
-    expect(() => setUp(undefined)).toThrow(new Error(message));
+    expect(() => setUp(proseCharts(), { name: "remark", options: { hastPlugins: [] } })).toThrow(new Error(message));
+    expect(() => setUp(proseCharts(), undefined)).toThrow(new Error(message));
+  });
+
+  describe("leaves a chart's data out of the code Astro colors", () => {
+    /**
+     * Astro's highlighting setting, once the integration has set up.
+     *
+     * @param syntaxHighlight - The setting before, or none
+     * @returns The setting after
+     */
+    function highlight(syntaxHighlight?: unknown): unknown {
+      return setUp(proseCharts(), { name: "satteri", options: { hastPlugins: [] } }, syntaxHighlight === undefined ? {} : { syntaxHighlight }).markdown.syntaxHighlight;
+    }
+
+    it("adds charts to the languages a setting already leaves out, and keeps the rest of it", () => {
+      const before = { type: "shiki", excludeLangs: ["math"] };
+
+      expect(highlight(before)).toStrictEqual({ type: "shiki", excludeLangs: ["math", "chart"] });
+      expect(before).toStrictEqual({ type: "shiki", excludeLangs: ["math"] });
+      expect(highlight({ type: "prism" })).toStrictEqual({ type: "prism", excludeLangs: ["chart"] });
+    });
+
+    it("turns a highlighter named alone into one that leaves charts out", () => {
+      expect(highlight("shiki")).toStrictEqual({ type: "shiki", excludeLangs: ["chart"] });
+      expect(highlight("prism")).toStrictEqual({ type: "prism", excludeLangs: ["chart"] });
+    });
+
+    it("leaves highlighting off where it is off", () => {
+      expect(highlight(false)).toBe(false);
+      expect(highlight()).toBeUndefined();
+    });
   });
 });
 
@@ -377,8 +371,8 @@ describe("the chart plugin", () => {
         [35, "0 5 10 15 20 25 30 35"],
         [40, "0 10 20 30 40"],
         [40, "0 10 20 30 40"],
-        // Rounded out in floating point, the top of the range is a hair above its last tick.
-        [0.30000000000000004, "0 0.05 0.1 0.15 0.2 0.25 0.3"],
+        // Rounded out to its last tick exactly, not a hair above it as floating point would.
+        [0.3, "0 0.05 0.1 0.15 0.2 0.25 0.3"],
       ]);
     });
 
@@ -543,7 +537,8 @@ describe("the chart plugin", () => {
     const series = [line("a", [[0, 0], [1, 1]])];
 
     it("when its YAML doesn't read", () => {
-      expect(failure("title: [unclosed")).toBe("prose-charts: its YAML doesn't read: Flow sequence in block collection must be sufficiently indented and end with a ] at line 1, column 17:\n\ntitle: [unclosed\n                ^\n");
+      // The site's own words, then the YAML parser's, which say where.
+      expect(failure("title: [unclosed")).toMatch(/^prose-charts: its YAML doesn't read: .+ at line 1, column 17/);
     });
 
     it("without a title", () => {

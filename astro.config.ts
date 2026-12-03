@@ -107,9 +107,6 @@ export default defineConfig({
     plugins: [woff2Only],
   },
   markdown: {
-    // Not code to color: a chart's data, which is drawn instead (src/lib/prose-charts.ts).
-    // Math never is.
-    syntaxHighlight: { type: "shiki", excludeLangs: ["chart"] },
     shikiConfig: {
       // Catppuccin, adjusted to AA contrast; the page picks a mode with CSS.
       themes: CODE_THEMES,

@@ -4884,6 +4884,7 @@ button.chip {
 /* Strokes keep their width however the box stretches the drawing. */
 .chart-plot path {
   fill: none;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -4900,7 +4901,6 @@ button.chip {
 .chart-line {
   stroke: var(--c);
   stroke-width: 2px;
-  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -4909,13 +4909,11 @@ button.chip {
 .chart-ring {
   stroke: var(--bg);
   stroke-width: 13px;
-  stroke-linecap: round;
 }
 
 .chart-dot {
   stroke: var(--c);
   stroke-width: 9px;
-  stroke-linecap: round;
 }
 
 .chart-cross {
@@ -4976,20 +4974,16 @@ button.chip {
   background: var(--bg);
   box-shadow: 0 4px 14px var(--shade-near);
   white-space: nowrap;
-  transform: translateX(12px);
+  transform: translate(var(--tip-x, 12px), var(--tip-y, 0));
   pointer-events: none;
 }
 
 .chart-tip[data-side="end"] {
-  transform: translateX(calc(-100% - 12px));
+  --tip-x: calc(-100% - 12px);
 }
 
 .chart-tip[data-point] {
-  transform: translate(14px, -50%);
-}
-
-.chart-tip[data-point][data-side="end"] {
-  transform: translate(calc(-100% - 14px), -50%);
+  --tip-y: -50%;
 }
 
 .chart-tip p {

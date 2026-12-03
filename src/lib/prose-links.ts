@@ -1,6 +1,9 @@
 import type { AstroIntegration } from "astro";
 
+import type { Element, Node, Text } from "./satteri";
+
 import { short } from "./glue";
+import { classes, h, satteri } from "./satteri";
 import { keepFrom } from "./tail";
 
 
@@ -18,27 +21,12 @@ import { keepFrom } from "./tail";
  * Posts are written in English, so the words for screen readers are too.
  *
  * Astro renders Markdown with Sätteri, whose plugins visit the tree's elements by tag;
- * these are added to it as an integration, so they need no package of their own.
+ * these are added to it as an integration (satteri.ts), so they need no package of
+ * their own.
  */
-
-type Text = { type: "text"; value: string };
-type Element = { type: "element"; tagName: string; properties: Record<string, unknown>; children: Node[] };
-type Node = Text | Element | { type: string };
 
 const HINT = " (opens in a new tab)";
 const ANCHOR = ", link to this section";
-
-/**
- * Builds an element.
- *
- * @param tagName - Its tag
- * @param properties - Its attributes
- * @param children - What it holds
- * @returns The element
- */
-function h(tagName: string, properties: Record<string, unknown>, children: Node[] = []): Element {
-  return { type: "element", tagName, properties, children };
-}
 
 /**
  * The arrow, drawn as Ext.astro draws it.
@@ -280,11 +268,9 @@ export default function proseLinks(site: string): AstroIntegration {
           return;
         }
 
-        const classes = [node.properties.className ?? []].flat() as string[];
-
         return {
           ...node,
-          properties: { ...node.properties, className: [...classes, "ext"], target: "_blank", rel: ["noopener", "noreferrer"] },
+          properties: { ...node.properties, className: [...classes(node), "ext"], target: "_blank", rel: ["noopener", "noreferrer"] },
           children: decorated(node.children),
         };
       },
@@ -315,18 +301,8 @@ export default function proseLinks(site: string): AstroIntegration {
     },
   };
 
-  return {
-    name: "prose-links",
-    hooks: {
-      "astro:config:setup": ({ config }) => {
-        const processor = config.markdown.processor as { name: string; options: { hastPlugins: unknown[] } } | undefined;
-
-        if (processor?.name !== "satteri") {
-          throw new Error("prose-links: Markdown is no longer rendered by Sätteri; port the plugin.");
-        }
-
-        processor.options.hastPlugins.push(external, internal, headingLinks, scrollableTables, gluedMarks);
-      },
-    },
-  };
+  return satteri("prose-links", {
+    plugins: [external, internal, headingLinks, scrollableTables, gluedMarks],
+    files: ["src/lib/prose-links.ts", "src/lib/satteri.ts", "src/lib/glue.ts", "src/lib/tail.ts"],
+  });
 }
