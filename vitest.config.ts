@@ -1,3 +1,4 @@
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -18,6 +19,11 @@ import { defineConfig } from "vitest/config";
  */
 
 const src = fileURLToPath(new URL("./src", import.meta.url));
+
+// Every test runs in one time zone, ten hours behind UTC, whatever the machine's: set
+// here, before any test starts, it holds in every way the tests are run, the mutation
+// tests' included (tests/unit/dates.test.ts relies on it).
+process.env.TZ = "Pacific/Honolulu";
 
 export default defineConfig({
   resolve: {

@@ -1,16 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { formatDate, formatSpan } from "~/lib/dates";
 
 
 
 /*
- * Ten hours behind UTC, where a date that starts at midnight UTC is still the day
- * before: what the dates are written in must be UTC, wherever the site is built.
+ * The tests run ten hours behind UTC (vitest.config.ts), where a date that starts at
+ * midnight UTC is still the day before: what the dates are written in must be UTC,
+ * wherever the site is built.
  */
-beforeEach(() => {
-  vi.stubEnv("TZ", "Pacific/Honolulu");
-});
 
 describe("formatDate", () => {
   it("is tested where the local day differs from UTC's", () => {
