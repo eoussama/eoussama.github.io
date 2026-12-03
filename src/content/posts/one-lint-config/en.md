@@ -16,7 +16,7 @@ A repo now needs one dependency and a short config file, and when I change a rul
 
 ## The CLI
 
-The package also ships a small `dx` command, `dx lint` lints, `dx fix` applies whatever can be fixed automatically, and `dx init` writes the config file into a new repo. It's not much, I know, but it means every repo exposes the same scripts, and I never have to remember how a given project wants to be linted.
+The package also ships a small `dx` command, `dx lint` lints, `dx lint --fix` applies whatever can be fixed automatically, and `dx init` writes the config file into a new repo. It's not much, I know, but it means every repo exposes the same scripts, and I never have to remember how a given project wants to be linted.
 
 ## The core
 
@@ -32,7 +32,7 @@ if (error) {
 }
 ```
 
-It's basically Go's way of handling errors, brought over to TypeScript, errors are values you handle right where they happen, not something that might fly past three functions before anyone notices. Around it sit `retry`, `withTimeout` and a handful of type guards like `isDefined`, no dependencies, and every helper can be imported on its own.
+It's basically Go's way of handling errors, brought over to TypeScript, errors are values you handle right where they happen, not something that might fly past three functions before anyone notices. Around it sit a few small ones so far, `wait` for a pause, `isPromise` to tell a promise from a value, and the types they share, with no dependencies.
 
 ## The trade-off
 

@@ -16,7 +16,7 @@ The usual RAG recipe turns everything into text, splits it into chunks, and embe
 
 So for databases, the model's first job is to turn a question into a query, which database, which properties, which values. The rows come back as rows, with their relations, and only then go into the prompt, no vector gets anywhere near a rating or a date.
 
-I already had a head start here too, no-tion, the tool I built last year to edit my databases, keeps a local copy of them and knows their schemas.
+I already had a head start here too, no-tion, the tool I built last year to fill in my databases through a few forms, already talks to them through Notion's API.
 
 ## Unstructured: keep the shape you wrote
 

@@ -40,9 +40,9 @@ So I review an agent's work the way I'd review a stranger's, line by line, looki
 
 ## Checks, and their limits
 
-What helps is making "done" something a machine can verify. This site, my link redirector and Clave all come down to one command, `pnpm check`. In this site, it audits the dependencies, lints, type-checks and builds. In my link redirector, it also validates the links and runs the tests. And in Clave, it runs the unit tests with 100% coverage required, builds for three browsers, and runs Mozilla's add-on linter and the end-to-end tests. An agent saying it's finished means nothing until that passes, and the check doesn't care how confident the agent sounded.
+What helps is making "done" something a machine can verify, one command per repo that audits the dependencies, lints, type-checks, runs the tests and builds. An agent saying it's finished means nothing until that passes, and the check doesn't care how confident the agent sounded.
 
-But I want to be honest about how far that goes. A check only verifies what you thought to check. Coverage can be gamed, a test that runs every line and asserts nothing passes just fine, which is why Clave's logic is also mutation-tested, the tool changes the code on purpose and expects some test to fail, and if none does, the tests weren't checking anything. And even with all of that, what I get is proof that the code does what the tests say, and nothing at all about whether the tests describe the right thing. That question is still mine, and I don't see any check taking it off my hands.
+But I want to be honest about how far that goes. A check only verifies what you thought to check. Coverage can be gamed, a test that runs every line and asserts nothing passes just fine, which is where mutation testing comes in, the tool changes the code on purpose and expects some test to fail, and if none does, the tests weren't checking anything. And even with all of that, what I get is proof that the code does what the tests say, and nothing at all about whether the tests describe the right thing. That question is still mine, and I don't see any check taking it off my hands.
 
 ## Faster, and then what?
 
