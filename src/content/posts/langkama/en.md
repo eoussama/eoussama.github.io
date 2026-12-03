@@ -455,5 +455,3 @@ There's a [VS Code extension](https://to.ouss.es/nakama-realm/vscode) too that h
 None of these needed a smarter idea, just the boring parts of language design (_grammar, scoping, control flow, value semantics_) settled earlier than I settled them, and building something small enough to actually finish is the cheapest way I know to find out where those bite.
 
 If you're part of the Realm, you already know what half of these keywords mean, and if you're not, the [online editor](https://to.ouss.es/langkama/live) is the fastest way in, and the [source](https://to.ouss.es/langkama/source) is small enough to read in an evening.
-
-That's it for this one, thanks for reading, and see you in the next one!

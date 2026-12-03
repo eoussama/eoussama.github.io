@@ -31,5 +31,3 @@ Every call costs money and time, and long prompts, long contexts and retries add
 ## Keep a person in the loop
 
 The model suggests, a person decides. And that's not only about safety, it's also what makes users trust the feature, they stay in charge, and the model saves them time instead of making choices for them.
-
-That's it for this one, thanks for reading, and see you in the next one!
