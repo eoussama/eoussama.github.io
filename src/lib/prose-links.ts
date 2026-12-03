@@ -26,6 +26,8 @@ import { keepFrom } from "./tail";
  */
 
 const HINT = " (opens in a new tab)";
+/** A web address, its scheme in any case. */
+const WEB = /^https?:\/\//i;
 const ANCHOR = ", link to this section";
 
 /**
@@ -71,8 +73,12 @@ function linkIcon(kind: "page" | "mail"): Element {
  * @returns True for an http(s) address on another host
  */
 function leaves(href: unknown, site: string): boolean {
-  if (typeof href !== "string" || !/^https?:\/\//i.test(href)) {
+  if (typeof href !== "string" || !WEB.test(href)) {
     return false;
+  }
+
+  if (!URL.canParse(href)) {
+    throw new Error(`prose-links: "${href}" is not an address a link can go to.`);
   }
 
   return new URL(href).origin !== new URL(site).origin;
@@ -285,14 +291,15 @@ export default function proseLinks(site: string): AstroIntegration {
         const href = node.properties?.href;
 
         // Not a link that leaves (it has its arrow), to a place on the same page, or by
-        // any other scheme than email.
+        // any other scheme than email and the web's: a web address that doesn't leave
+        // is the site's own, however its case is written.
         if (typeof href !== "string" || href.startsWith("#") || leaves(href, site)) {
           return;
         }
 
-        const mail = href.startsWith("mailto:");
+        const mail = /^mailto:/i.test(href);
 
-        if (!mail && /^[a-z][\w+.-]*:/i.test(href) && !href.startsWith(site)) {
+        if (!mail && !WEB.test(href) && /^[a-z][\w+.-]*:/i.test(href)) {
           return;
         }
 

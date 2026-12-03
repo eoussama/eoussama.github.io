@@ -176,6 +176,15 @@ describe("the external links plugin", () => {
     expect(visit("external-links", { type: "element", tagName: "a", children: [txt("Go")] })).toBeUndefined();
   });
 
+  it("fails on a web address that doesn't read, naming it", () => {
+    for (const href of ["https://", "https://exa mple.com/x", "http://[bad"]) {
+      const message = `prose-links: "${href}" is not an address a link can go to.`;
+
+      expect(() => visit("external-links", el("a", { href }, [txt("Go")]))).toThrow(new Error(message));
+      expect(() => visit("internal-links", el("a", { href }, [txt("Go")]))).toThrow(new Error(message));
+    }
+  });
+
   it("keeps only a short last word with the arrow, cutting a long one at a break", () => {
     expect(visit("external-links", el("a", { href: "https://github.com" }, [txt("See github.com/eoussama/portfolio")]))).toStrictEqual(
       ext("https://github.com", [txt("See github.com/eoussama/"), tail("portfolio")]),
@@ -219,8 +228,15 @@ describe("the internal links plugin", () => {
     }
   });
 
-  it("ends a link to an email address in an at sign", () => {
+  it("takes the site's own address in any case as its own", () => {
+    for (const href of ["HTTPS://OUSS.ES/p/x", "https://Ouss.es/p/x"]) {
+      expect(visit("internal-links", el("a", { href }, [txt("a post")]))).toStrictEqual(el("a", { href }, [txt("a post"), PAGE]));
+    }
+  });
+
+  it("ends a link to an email address in an at sign, its scheme in any case", () => {
     expect(visit("internal-links", el("a", { href: "mailto:me@ouss.es" }, [txt("me")]))).toStrictEqual(el("a", { href: "mailto:me@ouss.es" }, [txt("me"), MAIL]));
+    expect(visit("internal-links", el("a", { href: "MAILTO:me@ouss.es" }, [txt("me")]))).toStrictEqual(el("a", { href: "MAILTO:me@ouss.es" }, [txt("me"), MAIL]));
   });
 
   it("leaves a link that leaves, one to the same page, or one by another scheme alone", () => {
