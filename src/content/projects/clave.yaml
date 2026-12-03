@@ -1,0 +1,48 @@
+name: Clave
+order: 1
+featured: true
+kind: open-source
+type: extension
+year: 2023
+repo: https://github.com/eoussama/clave
+live: https://clave.ouss.es/
+languages:
+  - TypeScript
+tools:
+  - Svelte
+  - WXT
+  - Sass
+  - Storybook
+  - Vitest
+  - Playwright
+tags:
+  - Productivity
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: "A clipboard manager in your browser: save what you copy, find it in a second and copy it back with a click."
+  ar: "مدير حافظة في متصفحك: احفظ ما تنسخه، وجده في ثانية، وانسخه من جديد بنقرة."
+  ary: "مسيّر ديال الحافظة ف المتصفح ديالك: سجّل داكشي اللي كتنسخ، لقاه ف ثانية، وعاود نسخو بكليكة."
+  fr: "Un gestionnaire de presse-papiers dans votre navigateur : gardez ce que vous copiez, retrouvez-le en une seconde et recopiez-le d’un clic."
+  es: "Un gestor de portapapeles en tu navegador: guarda lo que copias, encuéntralo en un segundo y vuelve a copiarlo con un clic."
+  it: "Un gestore degli appunti nel browser: salva ciò che copi, ritrovalo in un secondo e ricopialo con un clic."
+  ja: ブラウザの中のクリップボードマネージャー。コピーしたものを保存し、一瞬で見つけて、ワンクリックでまたコピー。
+desc:
+  en: a clipboard manager in your browser, synced across devices.
+  ar: مدير حافظة في متصفحك، متزامن بين أجهزتك.
+  ary: مسيّر ديال الحافظة ف المتصفح، متزامن بين الأجهزة ديالك.
+  fr: un presse-papiers synchronisé, dans votre navigateur.
+  es: un portapapeles sincronizado, en tu navegador.
+  it: un gestore degli appunti sincronizzato, nel browser.
+  ja: 端末間で同期する、ブラウザのクリップボードマネージャー。
+note:
+  en: Open source. A browser extension for Chrome, Edge and Firefox. No sign-up, no servers, no tracking.
+  ar: مفتوح المصدر. إضافة متصفح لـ Chrome وEdge وFirefox. بلا تسجيل ولا خوادم ولا تتبّع.
+  ary: مفتوح المصدر. إضافة ديال المتصفح ل Chrome وEdge وFirefox. بلا تسجيل، بلا سيرفورات وبلا تتبّع.
+  fr: Open source. Une extension pour Chrome, Edge et Firefox. Sans inscription, sans serveur, sans pistage.
+  es: Código abierto. Una extensión para Chrome, Edge y Firefox. Sin registro, sin servidores ni rastreo.
+  it: Open source. Un’estensione per Chrome, Edge e Firefox. Niente registrazione, niente server, niente tracciamento.
+  ja: オープンソース。Chrome、Edge、Firefox向けのブラウザ拡張機能。登録不要、サーバーなし、トラッキングなし。
+long:
+  en: Clave keeps the things you copy at hand. Save text, links, colors, code, snippets, screenshots and files as clips, with titles and tags, find them again by search, and copy them back with a click. Snippets fill in the date and ask for their fields as they’re copied, sensitive clips are encrypted behind a PIN, and everything syncs through your browser account, with no server of its own. In seven languages, and usable from the keyboard and with screen readers.

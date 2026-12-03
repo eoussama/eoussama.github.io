@@ -1,0 +1,45 @@
+name: Anusic
+order: 36
+kind: open-source
+type: tool
+year: 2020
+repo: https://github.com/eoussama/anusic
+live: https://anusic.ouss.es/
+links:
+  - https://hub.docker.com/r/eoussama/anusic-api
+languages:
+  - Go
+tools:
+  - Docker
+  - Podman
+tags:
+  - Anime
+  - API
+role:
+  en: Author and maintainer
+blurb:
+  en: An API for anime opening and ending themes, with links to their videos and audio.
+  ar: واجهة برمجية لشارات بداية الأنمي ونهايته، مع روابط مقاطعها المصوّرة والصوتية.
+  ary: API ديال الجينيريك ديال البداية والنهاية ف الأنمي، مع الروابط ديال الفيديو والأوديو ديالهم.
+  fr: Une API pour les génériques de début et de fin d’anime, avec les liens vers leurs vidéos et leur audio.
+  es: Una API de openings y endings de anime, con enlaces a sus vídeos y su audio.
+  it: Un’API per le sigle di apertura e di chiusura degli anime, con i link ai loro video e al loro audio.
+  ja: アニメのオープニングとエンディングのAPI。動画と音声へのリンク付き。
+desc:
+  en: an API for anime openings and endings, with their videos and audio.
+  ar: واجهة برمجية لشارات الأنمي، مع مقاطعها المصوّرة والصوتية.
+  ary: API ديال الجينيريك ديال الأنمي، مع الفيديو والأوديو ديالهم.
+  fr: une API pour les génériques d’anime, avec leurs vidéos et leur audio.
+  es: una API de openings y endings de anime, con sus vídeos y su audio.
+  it: un’API per le sigle degli anime, con i loro video e il loro audio.
+  ja: アニメのOPとEDのAPI。動画と音声付き。
+note:
+  en: Open source. A single Go binary with no dependencies, also shipped as a container image.
+  ar: مفتوح المصدر. ملف تنفيذي واحد بلغة Go دون أي اعتماديات، يُنشر أيضًا كصورة حاوية.
+  ary: مفتوح المصدر. ملف تنفيذي واحد ب Go بلا حتى شي اعتمادية، وكاين حتى كصورة ديال الكونتينر.
+  fr: Open source. Un seul binaire Go sans dépendances, aussi publié en image de conteneur.
+  es: Código abierto. Un único binario de Go sin dependencias, también publicado como imagen de contenedor.
+  it: Open source. Un unico binario Go senza dipendenze, pubblicato anche come immagine container.
+  ja: オープンソース。依存関係のないGoのシングルバイナリで、コンテナイメージとしても公開。
+long:
+  en: Anusic serves anime opening, ending and insert themes, with their videos, audio and, where they can be found, lyrics, over a simple JSON API. It syncs the AnimeThemes catalog once a day and keeps it in memory and on disk, so it answers at once and keeps working when AnimeThemes is out of reach. It began in 2020 as a scraper of the r/AnimeThemes wiki, and was rewritten on AnimeThemes when the wiki went away.
