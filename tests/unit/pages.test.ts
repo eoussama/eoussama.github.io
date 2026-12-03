@@ -111,6 +111,11 @@ describe("sections", () => {
     expect(sections(html)).toStrictEqual([{ id: "music", heading: "Rock 'n' roll & blues & more", html: "" }]);
   });
 
+  it("takes a heading's own id, not one inside another attribute's name", () => {
+    expect(sections("<h2 data-id=\"not\" id=\"own\">Own</h2><p>1</p>")).toStrictEqual([{ id: "own", heading: "Own", html: "<p>1</p>" }]);
+    expect(sections("<h2 data-id=\"not\">None</h2><p>1</p>")).toStrictEqual([]);
+  });
+
   it("reads a heading over several lines", () => {
     expect(sections("<h2 id=\"long\">A long\nheading</h2>\n<p>Text.</p>")).toStrictEqual([{ id: "long", heading: "A long\nheading", html: "<p>Text.</p>" }]);
   });

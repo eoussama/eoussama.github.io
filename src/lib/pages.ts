@@ -70,7 +70,8 @@ export async function getPage(id: PageId, lang: Lang): Promise<{ entry: Collecti
  */
 export function sections(html: string): Section[] {
   return html.split(/(?=<h2[\s>])/).flatMap((part) => {
-    const match = /^<h2\s[^>]*?\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/.exec(part);
+    // Its own id: one after a space, not the end of another name, as data-id is.
+    const match = /^<h2\s(?:[^>]*?\s)?id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/.exec(part);
 
     if (!match) {
       return [];
