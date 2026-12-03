@@ -241,10 +241,16 @@ function draw(spec: Spec): Element {
 
   marks.push(h("path", { className: ["chart-cross"], d: `M0 0V${SIZE}` }));
 
-  // The lines' names at their ends, from two lines on, unless two ends crowd each other;
-  // one at the top of the plot sits under its end, the rest over theirs.
+  // The lines' names at their ends, from two lines on, unless two ends crowd each other.
+  // Each sits on the side its line doesn't come from: over the end of a line that rises
+  // into it, under the end of one that falls into it.
   const ends = spec.series.length > 1
-    ? spec.series.map((series, i) => ({ series, i, end: series.points.reduce((a, b) => (b[0] >= a[0] ? b : a)) })).filter(({ series }) => kind(series) === "line")
+    ? spec.series.filter(series => kind(series) === "line").map((series) => {
+        const end = series.points.reduce((a, b) => (b[0] >= a[0] ? b : a));
+        const before = series.points[series.points.indexOf(end) - 1] ?? end;
+
+        return { series, end, falls: end[1] < before[1] };
+      })
     : [];
   const crowded = ends.some((a, j) => ends.slice(j + 1).some(b => Math.abs(sy(a.end[1]) - sy(b.end[1])) < 90 && Math.abs(sx(a.end[0]) - sx(b.end[0])) < 250));
 
@@ -252,7 +258,7 @@ function draw(spec: Spec): Element {
     h("svg", { viewBox: `0 0 ${SIZE} ${SIZE}`, preserveAspectRatio: "none", ariaHidden: "true" }, marks),
     ...y.ticks.map(t => h("span", { className: ["chart-tick", "chart-ty"], style: `top: ${top(t)}` }, [num(t)])),
     ...x.ticks.map(t => h("span", { className: ["chart-tick", "chart-tx"], style: `left: ${left(t)}` }, [num(t)])),
-    ...(crowded ? [] : ends.map(({ series, end }) => h("span", { className: ["chart-end"], dataBelow: sy(end[1]) < 120 ? "" : undefined, style: `left: ${left(end[0])}; top: ${top(end[1])}` }, [series.name]))),
+    ...(crowded ? [] : ends.map(({ series, end, falls }) => h("span", { className: ["chart-end"], dataBelow: falls ? "" : undefined, style: `left: ${left(end[0])}; top: ${top(end[1])}` }, [series.name]))),
     h("div", { className: ["chart-tip"], ariaHidden: "true", hidden: true }),
   ]);
 

@@ -4946,11 +4946,16 @@ button.chip {
   transform: translateX(-50%);
 }
 
-/* A line's name at its end, over it, or under it at the top of the plot. */
+/* A line's name at its end, over it, or under it for a line that falls into its end,
+   haloed in the page's color where another line runs behind it. */
 .chart-end {
   position: absolute;
   color: var(--ink);
   white-space: nowrap;
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 6px var(--bg);
   transform: translate(-100%, calc(-100% - 6px));
 }
 
