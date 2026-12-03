@@ -4,6 +4,13 @@ dist/
 .astro/
 _site/
 
+# Test reports: coverage, the end-to-end runs, the mutation runs
+coverage/
+test-results/
+playwright-report/
+reports/
+.stryker-tmp/
+
 # Local settings, such as PUBLIC_GA_ID for trying analytics
 .env
 .env.*

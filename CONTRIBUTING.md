@@ -28,10 +28,16 @@ We have a [Code of Conduct](CODE_OF_CONDUCT.md) that we expect all contributors 
 
 3. Make your changes, keeping each commit focused on a single concern.
 
-4. Run the checks the site is held to (audit, lint, types and a build; the build reads the short links and the projects' stats from the GitHub API, so it needs a connection):
+4. Run the checks the site is held to: an audit, lint, types and a build (which reads the short links and the projects' stats from the GitHub API, so it needs a connection), then the unit tests, the end-to-end tests against the built site, and coverage, which has to stay at 100%. The end-to-end tests need Playwright's Chromium once: `pnpm exec playwright install chromium`.
 
    ```bash
    pnpm check
+   ```
+
+   After a change to the site's logic, run the mutation tests too, by hand: they take a while, and their report lands in `reports/mutation/index.html`.
+
+   ```bash
+   pnpm test:mutation
    ```
 
 5. Commit your changes with a clear, descriptive message, prefixed with `feat:`, `fix:` or `chore:`:

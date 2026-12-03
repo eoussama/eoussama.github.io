@@ -6,3 +6,7 @@ shellEmulator: true
 overrides:
   katex@>=0.11.0 <0.18.2: ^0.18.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  # And one that comes in only through the mutation tests (@stryker-mutator/core →
+  # typed-rest-client, which pins qs 6.15.1), for GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw,
+  # GHSA-q8mj-m7cp-5q26 and GHSA-x5fp-wj9c-mxmx.
+  qs@<6.16.1: ^6.17.1
