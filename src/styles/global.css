@@ -1724,9 +1724,14 @@ a[data-loading] > .lk-ic,
   inset-inline-end: calc(var(--depth) * 12px);
 }
 
-.mm-item[data-state="now"] .mm-text,
 .mm-link:is(:hover, :focus-visible) .mm-text {
   color: var(--ink);
+}
+
+/* The heading being read: the site's accent, in the shade that reads as text on
+   either theme, apart from the one under the pointer. */
+.mm-item[data-state="now"] .mm-text {
+  color: var(--lg-acc);
 }
 
 /* Once the page has loaded (scripts/minimap.ts says when), the dashes pop in one
