@@ -17,15 +17,26 @@ export type PageId = (typeof PAGES)[number];
 export const RANDOM_PATH = "random/";
 
 /**
+ * The site's own pages a random page may be, in a language, as a link to one names them
+ * in its data-random attribute. The projects and posts its script takes from the lists
+ * (scripts/random.ts).
+ *
+ * @param lang - The language
+ * @returns Their addresses, as JSON
+ */
+export function randomPages(lang: Lang): string {
+  return JSON.stringify(PAGES.map(id => localized(lang, `${id}/`)));
+}
+
+/**
  * What a link to a random page needs: the random page, for a new tab, and the site's own
- * pages it may pick, in the link's language. The projects and posts its script takes
- * from the lists (scripts/random.ts).
+ * pages it may pick, in the link's language.
  *
  * @param lang - The language
  * @returns The link's attributes
  */
 export function randomLink(lang: Lang): { "href": string; "data-random": string } {
-  return { "href": localized(lang, RANDOM_PATH), "data-random": JSON.stringify(PAGES.map(id => localized(lang, `${id}/`))) };
+  return { "href": localized(lang, RANDOM_PATH), "data-random": randomPages(lang) };
 }
 
 /** A section of a page: a row, its heading in the margin. */

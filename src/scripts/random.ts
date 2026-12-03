@@ -17,33 +17,26 @@ import { choose, namedPages } from "./random-pick";
  * own pages ride on the link itself. Without the lists, it picks among those.
  */
 
-/** The projects' and posts' pages, once both lists are in. */
+/** The projects' and posts' pages, once both lists are in, for a click to pick from at once. */
 let listed: string[] | null = null;
-let asking: Promise<string[]> | null = null;
 
 /**
- * The projects' and posts' pages, from the lists' items. A list that didn't come is
- * left out this time, and asked for again the next.
+ * The projects' and posts' pages, from the lists' items, which lists.ts fetches once
+ * and asks for again after a failure. A list that didn't come is left out this time.
  *
- * @returns Their addresses
+ * @returns Their addresses; never a failure
  */
-function fetchListed(): Promise<string[]> {
-  asking ??= Promise.allSettled((["work", "writing"] as const).map(list => loadItems(list))).then((results) => {
-    const pages = results.flatMap(result => result.status === "fulfilled"
-      ? [...result.value.querySelectorAll<HTMLAnchorElement>(".dr-name")].map(link => link.getAttribute("href") ?? "")
-      : []);
+async function fetchListed(): Promise<string[]> {
+  const results = await Promise.allSettled((["work", "writing"] as const).map(list => loadItems(list)));
+  const pages = results.flatMap(result => result.status === "fulfilled"
+    ? [...result.value.querySelectorAll<HTMLAnchorElement>(".dr-name")].map(link => link.getAttribute("href") ?? "")
+    : []);
 
-    if (results.every(result => result.status === "fulfilled")) {
-      listed = pages;
-    }
-    else {
-      asking = null;
-    }
+  if (results.every(result => result.status === "fulfilled")) {
+    listed = pages;
+  }
 
-    return pages;
-  });
-
-  return asking;
+  return pages;
 }
 
 /**
@@ -66,8 +59,8 @@ function pick(from: HTMLElement, pages: string[], skip: string[]): string | null
  * @param event - The pointer over something, or focus on it
  */
 function toward(event: Event) {
-  if ((event.target as Element).closest?.("a[data-random], #palette")) {
-    fetchListed().catch(() => {});
+  if (!listed && (event.target as Element).closest?.("a[data-random], #palette")) {
+    void fetchListed();
   }
 }
 
@@ -97,13 +90,13 @@ document.addEventListener("click", (event) => {
 
   // The lists aren't in yet: they are waited for, and the page picked opened then.
   event.preventDefault();
-  fetchListed().then((pages) => {
+  void fetchListed().then((pages) => {
     const to = pick(link, pages, [location.pathname]);
 
     if (to) {
       location.assign(to);
     }
-  }, () => {});
+  });
 }, true);
 
 // Come back to from the page picked: the links lead to the random page again.
@@ -126,11 +119,11 @@ if (page) {
   const from = document.referrer ? new URL(document.referrer) : null;
   const skip = [location.pathname, ...(from?.origin === location.origin ? [from.pathname] : [])];
 
-  fetchListed().then((pages) => {
+  void fetchListed().then((pages) => {
     const to = pick(page, pages, skip);
 
     if (to) {
       location.replace(to);
     }
-  }, () => {});
+  });
 }

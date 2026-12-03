@@ -4,9 +4,7 @@ import type { Post } from "~/lib/posts";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getPosts, postPath, postsAbout, readingTime } from "~/lib/posts";
-
-import { clearCollections, getCollection, setCollection } from "../stubs/astro-content";
+import { postPath, readingTime } from "~/lib/posts";
 
 
 
@@ -54,8 +52,15 @@ function rows(posts: Post[]): [string, string, string, number][] {
   return posts.map(p => [p.slug, p.lang, p.entry.id, p.minutes]);
 }
 
-beforeEach(() => {
-  clearCollections();
+// A build reads each language's posts once, and keeps them: each test starts from a
+// fresh module, and a fresh, empty stand-in for the collections it reads.
+let lib: typeof import("~/lib/posts");
+let stub: typeof import("../stubs/astro-content");
+
+beforeEach(async () => {
+  vi.resetModules();
+  stub = await import("../stubs/astro-content");
+  lib = await import("~/lib/posts");
 });
 
 describe("readingTime", () => {
@@ -119,7 +124,7 @@ describe("readingTime", () => {
 
 describe("getPosts", () => {
   beforeEach(() => {
-    setCollection("posts", [
+    stub.setCollection("posts", [
       post("older/en", { date: new Date("2025-01-01T00:00:00Z") }, words(600)),
       post("hello/fr", { date: new Date("2026-03-01T00:00:00Z") }, words(200)),
       post("newest/en", { date: new Date("2026-06-01T00:00:00Z") }, words(1000)),
@@ -132,7 +137,7 @@ describe("getPosts", () => {
   it("gives every post once, newest first, in the page's language where it was written in it", async () => {
     vi.stubEnv("DEV", false);
 
-    expect(rows(await getPosts("fr"))).toEqual([
+    expect(rows(await lib.getPosts("fr"))).toEqual([
       ["newest", "en", "newest/en", 5],
       ["hello", "fr", "hello/fr", 1],
       ["french-only", "fr", "french-only/fr", 4],
@@ -143,7 +148,7 @@ describe("getPosts", () => {
   it("falls back on English, and leaves out a post written in neither", async () => {
     vi.stubEnv("DEV", false);
 
-    expect(rows(await getPosts("ja"))).toEqual([
+    expect(rows(await lib.getPosts("ja"))).toEqual([
       ["newest", "en", "newest/en", 5],
       ["hello", "en", "hello/en", 2],
       ["older", "en", "older/en", 3],
@@ -153,7 +158,7 @@ describe("getPosts", () => {
   it("hands back each post's own entry", async () => {
     vi.stubEnv("DEV", false);
 
-    const [, hello] = await getPosts("en");
+    const [, hello] = await lib.getPosts("en");
 
     expect(hello!.entry.data.title).toBe("hello/en");
     expect(hello!.entry.body).toBe(words(400));
@@ -162,34 +167,49 @@ describe("getPosts", () => {
   it("shows drafts in development", async () => {
     vi.stubEnv("DEV", true);
 
-    expect(rows(await getPosts("en")).map(([slug]) => slug)).toEqual(["draft", "newest", "hello", "older"]);
+    expect(rows(await lib.getPosts("en")).map(([slug]) => slug)).toEqual(["draft", "newest", "hello", "older"]);
   });
 
   it("leaves drafts out of the built site", async () => {
     vi.stubEnv("DEV", false);
 
-    expect(rows(await getPosts("en")).map(([slug]) => slug)).toEqual(["newest", "hello", "older"]);
+    expect(rows(await lib.getPosts("en")).map(([slug]) => slug)).toEqual(["newest", "hello", "older"]);
   });
 
   it("reads the posts collection", async () => {
     vi.stubEnv("DEV", false);
-    await getPosts("en");
+    await lib.getPosts("en");
 
-    expect(getCollection).toHaveBeenCalledTimes(1);
-    expect(getCollection.mock.calls[0]![0]).toBe("posts");
+    expect(stub.getCollection).toHaveBeenCalledTimes(1);
+    expect(stub.getCollection.mock.calls[0]![0]).toBe("posts");
+  });
+
+  it("reads each language's posts once a build, and anew each time while writing", async () => {
+    vi.stubEnv("DEV", false);
+
+    const first = lib.getPosts("en");
+
+    expect(lib.getPosts("en")).toBe(first);
+    expect(lib.getPosts("fr")).not.toBe(first);
+    await first;
+    expect(stub.getCollection).toHaveBeenCalledTimes(2);
+
+    vi.stubEnv("DEV", true);
+
+    expect(lib.getPosts("en")).not.toBe(lib.getPosts("en"));
   });
 
   it("gives no posts when there are none", async () => {
-    setCollection("posts", []);
+    stub.setCollection("posts", []);
 
-    expect(await getPosts("en")).toEqual([]);
+    expect(await lib.getPosts("en")).toEqual([]);
   });
 });
 
 describe("postsAbout", () => {
   it("gives the posts that list a project, newest first", async () => {
     vi.stubEnv("DEV", false);
-    setCollection("posts", [
+    stub.setCollection("posts", [
       post("core/en", { date: new Date("2026-02-01T00:00:00Z"), projects: ["core"] }),
       post("lint/en", { date: new Date("2026-01-01T00:00:00Z"), projects: ["dx", "core"] }),
       post("none/en", { date: new Date("2026-05-01T00:00:00Z") }),
@@ -197,17 +217,17 @@ describe("postsAbout", () => {
       post("config/ja", { date: new Date("2026-04-01T00:00:00Z"), projects: ["dx"] }),
     ]);
 
-    expect(rows(await postsAbout("dx", "ja")).map(([slug, lang]) => [slug, lang])).toEqual([["config", "ja"], ["lint", "en"]]);
-    expect(rows(await postsAbout("core", "en")).map(([slug]) => slug)).toEqual(["core", "lint"]);
-    expect(await postsAbout("circus", "en")).toEqual([]);
+    expect(rows(await lib.postsAbout("dx", "ja")).map(([slug, lang]) => [slug, lang])).toEqual([["config", "ja"], ["lint", "en"]]);
+    expect(rows(await lib.postsAbout("core", "en")).map(([slug]) => slug)).toEqual(["core", "lint"]);
+    expect(await lib.postsAbout("circus", "en")).toEqual([]);
   });
 });
 
 describe("postPath", () => {
   it("puts a post under posts/, by its slug", async () => {
-    setCollection("posts", [post("hello-world/fr")]);
+    stub.setCollection("posts", [post("hello-world/fr")]);
 
-    const [hello] = await getPosts("fr");
+    const [hello] = await lib.getPosts("fr");
 
     expect(postPath(hello!)).toBe("posts/hello-world/");
   });

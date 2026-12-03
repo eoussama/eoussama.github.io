@@ -22,6 +22,7 @@ import { canonicalLang } from "~/lib/canonical";
 import { partsPath } from "~/lib/lists";
 import { REVEAL } from "~/lib/reveal";
 import { localized, url } from "~/lib/url";
+import { FILE_TYPES, NOT_AHEAD } from "~/scripts/ahead";
 
 import "~/styles/fonts.css";
 import "~/styles/global.css";
@@ -82,13 +83,13 @@ const heavy = (content.match(/<[a-z]/gi) ?? []).length > 1000;
  * pattern ("/*.(pdf|xml)") reads as one that isn't there.
  */
 const base = import.meta.env.BASE_URL;
-const FILES = ["pdf", "xml", "txt", "svg", "jpg"].map(ext => `[href$=".${ext}" i]`).join(", ");
+const FILES = FILE_TYPES.map(ext => `[href$=".${ext}" i]`).join(", ");
 const speculation = JSON.stringify({
   prerender: [{
     where: {
       and: [
         { href_matches: `${base}*` },
-        { not: { selector_matches: `[data-drawer], [data-random], [target=_blank], [download], ${FILES}` } },
+        { not: { selector_matches: `${NOT_AHEAD}, ${FILES}` } },
         ...(base === "/" ? [{ not: { selector_matches: "[href^=\"/v/\"]" } }] : []),
       ],
     },

@@ -8,7 +8,7 @@ import { PROFILE } from "~/data/profile";
 import { LANG_NAMES, LANGS } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
 import { LIST_PATHS } from "~/lib/lists";
-import { getPage, PAGES, RANDOM_PATH, randomLink } from "~/lib/pages";
+import { getPage, PAGES, RANDOM_PATH, randomPages } from "~/lib/pages";
 import { getShortLinks } from "~/lib/short-links";
 import { localized, url } from "~/lib/url";
 import { versions } from "~/lib/versions";
@@ -174,7 +174,7 @@ let n = 0;
                 );
 
                 return item.href
-                  ? <a class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" href={item.external ? links.href(item.href) : item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} download={item.download} hreflang={item.langLink} data-lang-link={item.langLink} data-drawer={item.drawer} data-random={item.random ? randomLink(lang)["data-random"] : undefined} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords}>{inner}</a>
+                  ? <a class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" href={item.external ? links.href(item.href) : item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} download={item.download} hreflang={item.langLink} data-lang-link={item.langLink} data-drawer={item.drawer} data-random={item.random ? randomPages(lang) : undefined} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords}>{inner}</a>
                   : <button type="button" class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" data-action={item.action} data-value={item.value} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords} data-off={item.action === "shortcuts" ? t.keysOff : undefined} data-on={item.action === "shortcuts" ? t.keysOn : undefined}>{inner}</button>;
               })}
             </div>

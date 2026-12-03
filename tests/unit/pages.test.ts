@@ -2,7 +2,7 @@ import type { Entry } from "../stubs/astro-content";
 
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { getPage, PAGES, RANDOM_PATH, randomLink, sections } from "~/lib/pages";
+import { getPage, randomLink, sections } from "~/lib/pages";
 
 import { clearCollections, getCollection, setCollection } from "../stubs/astro-content";
 
@@ -22,15 +22,8 @@ beforeEach(() => {
   clearCollections();
 });
 
-describe("the site's own pages", () => {
-  it("names the site's own pages in the home page's order", () => {
-    expect(PAGES).toEqual(["now", "cv"]);
-  });
-});
-
 describe("randomLink", () => {
   it("links to the random page, with the site's own pages it may pick", () => {
-    expect(RANDOM_PATH).toBe("random/");
     expect(randomLink("en")).toStrictEqual({ "href": "/p/random/", "data-random": "[\"/p/now/\",\"/p/cv/\"]" });
   });
 

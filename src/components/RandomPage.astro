@@ -3,7 +3,7 @@ import type { Lang } from "~/i18n/langs";
 
 import { ui } from "~/i18n/ui";
 import Base from "~/layouts/Base.astro";
-import { RANDOM_PATH, randomLink } from "~/lib/pages";
+import { RANDOM_PATH, randomPages } from "~/lib/pages";
 import { localized } from "~/lib/url";
 
 
@@ -30,7 +30,7 @@ const t = ui(lang);
 <Base lang={lang} path={RANDOM_PATH} title={`${t.cRandom} · ${t.name}`} description={t.rdLead} noindex>
   <a slot="crumb" class="crumb" href={localized(lang)}>{t.name}</a>
 
-  <article class="page-random" data-random-page data-random={randomLink(lang)["data-random"]}>
+  <article class="page-random" data-random-page data-random={randomPages(lang)}>
     <section class="row first">
       <h2 class="lab">{t.cRandom}</h2>
       <div class="hero">

@@ -35,6 +35,9 @@ export function readingTime(body = ""): number {
   return Math.max(1, Math.round(words / 200 + cjk / 400));
 }
 
+/** Each language's posts, once read, in a build. */
+const read = new Map<Lang, Promise<Post[]>>();
+
 /**
  * Every post, newest first, each in the page's language when it was written in it
  * and in English otherwise. Drafts only show in development.
@@ -42,7 +45,30 @@ export function readingTime(body = ""): number {
  * @param lang - The page's language
  * @returns The posts
  */
-export async function getPosts(lang: Lang): Promise<Post[]> {
+export function getPosts(lang: Lang): Promise<Post[]> {
+  // Each language's posts are read once a build: every page that lists, links or counts
+  // them asks again. While writing, they are read anew, as the posts change under them.
+  if (import.meta.env.DEV) {
+    return readPosts(lang);
+  }
+
+  let posts = read.get(lang);
+
+  if (!posts) {
+    posts = readPosts(lang);
+    read.set(lang, posts);
+  }
+
+  return posts;
+}
+
+/**
+ * Every post, as getPosts() gives them, read from the collection.
+ *
+ * @param lang - The page's language
+ * @returns The posts
+ */
+async function readPosts(lang: Lang): Promise<Post[]> {
   const entries = await getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft);
   const slugs = [...new Set(entries.map(entry => entry.id.split("/")[0]!))];
 

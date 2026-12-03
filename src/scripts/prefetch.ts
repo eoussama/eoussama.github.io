@@ -1,3 +1,7 @@
+import { FILE_TYPES, NOT_AHEAD } from "./ahead";
+
+
+
 /*
  * Pages fetched ahead of the click, where the browser cannot prerender them.
  *
@@ -39,13 +43,13 @@ if (!HTMLScriptElement.supports?.("speculationrules") && !thrifty) {
   const pageOf = (target: EventTarget | null): string | null => {
     const link = target instanceof Element ? target.closest("a") : null;
 
-    if (!link || link.matches("[data-drawer], [data-random], [target=_blank], [download]") || link.origin !== location.origin) {
+    if (!link || link.matches(NOT_AHEAD) || link.origin !== location.origin) {
       return null;
     }
 
     const { pathname, search } = link;
 
-    if (!pathname.startsWith(BASE) || /\.(?:pdf|xml|txt|svg|jpg)$/.test(pathname) || (BASE === "/" && pathname.startsWith("/v/"))) {
+    if (!pathname.startsWith(BASE) || FILE_TYPES.some(type => pathname.endsWith(`.${type}`)) || (BASE === "/" && pathname.startsWith("/v/"))) {
       return null;
     }
 
