@@ -36,7 +36,8 @@ export type ShortLinks = {
 let loaded: Promise<ShortLinks> | null = null;
 
 /**
- * An address as a key to compare by: the host in lower case, no closing slash.
+ * An address as a key to compare by: the host in lower case, no closing slash. One that
+ * isn't whole (a path within the site) is its own key, and no short link has it.
  *
  * @param address - A web address, or a "mailto:" one
  * @returns Its key
@@ -44,6 +45,10 @@ let loaded: Promise<ShortLinks> | null = null;
 function key(address: string): string {
   if (address.startsWith("mailto:")) {
     return address.toLowerCase();
+  }
+
+  if (!URL.canParse(address)) {
+    return address;
   }
 
   const url = new URL(address);
@@ -55,14 +60,10 @@ function key(address: string): string {
  * Whether an address is one of the site's own pages: its home page (with any list or
  * section), a page under /p/, or an archived version under /v/.
  *
- * @param address - The address
+ * @param address - The address, a whole one
  * @returns True for a page of the site
  */
 function own(address: string): boolean {
-  if (!address.startsWith("http")) {
-    return false;
-  }
-
   const url = new URL(address);
 
   return url.origin === SITE && (url.pathname === "/" || url.pathname.startsWith("/p/") || url.pathname.startsWith("/v/"));
@@ -106,7 +107,8 @@ function collect(node: Record<string, unknown>, path: string[], out: Map<string,
     const here = name.startsWith("(") ? path : [...path, name];
     const target = typeof link.url === "string" ? link.url : typeof link.mailto === "string" ? `mailto:${link.mailto}` : null;
 
-    if (target && !name.startsWith("(") && !own(target) && !expired(link.expires, now)) {
+    // Only a whole address: the redirector can't send to a path, or to one that doesn't read.
+    if (target && URL.canParse(target) && !name.startsWith("(") && !own(target) && !expired(link.expires, now)) {
       const id = key(target);
 
       if (!out.has(id)) {

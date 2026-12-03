@@ -222,6 +222,15 @@ describe("getShortLinks", () => {
     expect(href("http://ouss.es/")).toBe("https://to.ouss.es/plain");
   });
 
+  it("links an address that isn't a whole one as it is, and takes no short link to one", async () => {
+    const { href, text } = await linksOf({ ...TREE, near: { url: "/p/cv/" }, broken: { url: "https://exa mple.com" } });
+
+    expect(href("/p/cv/")).toBe("/p/cv/");
+    expect(href("notes")).toBe("notes");
+    expect(href("https://exa mple.com")).toBe("https://exa mple.com");
+    expect(text("/p/cv/")).toBe("/p/cv");
+  });
+
   it("shows an address as its short link, without its scheme", async () => {
     const { text } = await linksOf(TREE);
 
