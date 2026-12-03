@@ -1,0 +1,42 @@
+name: Samrr
+order: 38
+draft: true
+kind: open-source
+type: app
+year: 2024
+repo: https://github.com/eoussama/samrr
+languages:
+  - Rust
+tools:
+  - Tauri
+tags:
+  - Desktop
+  - Gaming
+role:
+  en: Author
+blurb:
+  en: The start of a Rust rewrite of Steam Achievement Manager, as a desktop app.
+  ar: بداية إعادة كتابة Steam Achievement Manager بلغة Rust، كتطبيق لسطح المكتب.
+  ary: البداية ديال إعادة كتابة Steam Achievement Manager ب Rust، كتطبيق ديال الديسكتوب.
+  fr: Le début d’une réécriture en Rust de Steam Achievement Manager, en application de bureau.
+  es: El comienzo de una reescritura en Rust de Steam Achievement Manager, como aplicación de escritorio.
+  it: L’inizio di una riscrittura in Rust di Steam Achievement Manager, come app desktop.
+  ja: Steam Achievement ManagerをRustで書き直す、デスクトップアプリの始まり。
+desc:
+  en: the start of a Rust rewrite of Steam Achievement Manager.
+  ar: بداية إعادة كتابة Steam Achievement Manager بلغة Rust.
+  ary: البداية ديال إعادة كتابة Steam Achievement Manager ب Rust.
+  fr: le début d’une réécriture en Rust de Steam Achievement Manager.
+  es: el comienzo de una reescritura en Rust de Steam Achievement Manager.
+  it: l’inizio di una riscrittura in Rust di Steam Achievement Manager.
+  ja: Steam Achievement ManagerのRustによる書き直しの始まり。
+note:
+  en: Open source. Rust and Tauri, on Windows. An early prototype.
+  ar: مفتوح المصدر. Rust وTauri، على Windows. نموذج أولي مبكر.
+  ary: مفتوح المصدر. Rust وTauri، ف Windows. نموذج أولي مازال ف البداية.
+  fr: Open source. Rust et Tauri, sous Windows. Un premier prototype.
+  es: Código abierto. Rust y Tauri, en Windows. Un primer prototipo.
+  it: Open source. Rust e Tauri, su Windows. Un primo prototipo.
+  ja: オープンソース。RustとTauri、Windows向け。初期のプロトタイプ。
+long:
+  en: Samrr is the beginning of a rewrite of Steam Achievement Manager in Rust, as a Tauri app. It finds Steam through the Windows registry, loads its client library and calls into its interfaces from Rust. The achievement manager itself is still to come.

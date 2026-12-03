@@ -1,0 +1,42 @@
+name: Redirector
+order: 37
+kind: open-source
+type: tool
+year: 2026
+repo: https://github.com/eoussama/redirector
+languages:
+  - TypeScript
+tools:
+  - Cloudflare Workers
+  - Zod
+  - Vitest
+tags:
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: My short links at to.ouss.es, with a QR code for each and click counts that keep no personal data.
+  ar: روابطي المختصرة على to.ouss.es، مع رمز QR لكل رابط وعدّ للنقرات لا يحتفظ بأي بيانات شخصية.
+  ary: الروابط المختصرة ديالي ف to.ouss.es، مع QR لكل رابط وحساب ديال الكليكات بلا ما يخبّي حتى شي معلومة شخصية.
+  fr: Mes liens courts sur to.ouss.es, avec un code QR pour chacun et un décompte des clics qui ne garde aucune donnée personnelle.
+  es: Mis enlaces cortos en to.ouss.es, con un código QR para cada uno y un recuento de clics que no guarda datos personales.
+  it: I miei link brevi su to.ouss.es, con un codice QR per ciascuno e un conteggio dei clic che non conserva dati personali.
+  ja: to.ouss.esの自分用短縮リンク。リンクごとのQRコードと、個人データを残さないクリック数の計測付き。
+desc:
+  en: my short links at to.ouss.es, with QR codes and private click counts.
+  ar: روابطي المختصرة على to.ouss.es، مع رموز QR وعدّ خاص للنقرات.
+  ary: الروابط المختصرة ديالي ف to.ouss.es، مع QR وحساب خاص ديال الكليكات.
+  fr: mes liens courts sur to.ouss.es, avec codes QR et clics comptés sans pistage.
+  es: mis enlaces cortos en to.ouss.es, con códigos QR y clics contados sin rastreo.
+  it: i miei link brevi su to.ouss.es, con codici QR e clic contati senza tracciamento.
+  ja: to.ouss.esの自分用短縮リンク。QRコードと、追跡なしのクリック計測付き。
+note:
+  en: Open source. A Cloudflare Worker in TypeScript. The links on this site go through it.
+  ar: مفتوح المصدر. Cloudflare Worker بلغة TypeScript. تمرّ عبره روابط هذا الموقع.
+  ary: مفتوح المصدر. Cloudflare Worker ب TypeScript. الروابط ديال هاد الموقع كدوز منو.
+  fr: Open source. Un Cloudflare Worker en TypeScript. Les liens de ce site passent par lui.
+  es: Código abierto. Un Cloudflare Worker en TypeScript. Los enlaces de este sitio pasan por él.
+  it: Open source. Un Cloudflare Worker in TypeScript. I link di questo sito passano da lì.
+  ja: オープンソース。TypeScriptで書いたCloudflare Worker。このサイトのリンクもここを通ります。
+long:
+  en: Redirector sends the short links at to.ouss.es on to where they lead. The links live in one JSON file in the repository, checked against a schema before every deploy, so each change goes through git. Every link also has a QR code, drawn as an SVG with the logo in the middle, and visits are counted by link, country and referring site, without IP addresses or user agents.

@@ -1,0 +1,41 @@
+name: Jox
+order: 39
+draft: true
+kind: open-source
+type: tool
+year: 2024
+repo: https://github.com/eoussama/jox
+languages:
+  - Java
+tools:
+  - Maven
+tags:
+  - Language
+role:
+  en: Author
+blurb:
+  en: The start of an interpreter in Java for Lox, the language of Crafting Interpreters.
+  ar: بداية مفسّر بلغة Java للغة Lox، لغة كتاب Crafting Interpreters.
+  ary: البداية ديال مفسّر ب Java للغة Lox، اللغة ديال الكتاب Crafting Interpreters.
+  fr: Le début d’un interpréteur en Java pour Lox, le langage de Crafting Interpreters.
+  es: El comienzo de un intérprete en Java para Lox, el lenguaje de Crafting Interpreters.
+  it: L’inizio di un interprete in Java per Lox, il linguaggio di Crafting Interpreters.
+  ja: 『Crafting Interpreters』の言語LoxをJavaで動かすインタプリタの始まり。
+desc:
+  en: the start of a Lox interpreter in Java.
+  ar: بداية مفسّر للغة Lox بلغة Java.
+  ary: البداية ديال مفسّر ل Lox ب Java.
+  fr: le début d’un interpréteur Lox en Java.
+  es: el comienzo de un intérprete de Lox en Java.
+  it: l’inizio di un interprete Lox in Java.
+  ja: JavaによるLoxインタプリタの始まり。
+note:
+  en: Open source. Java and Maven. Only just begun.
+  ar: مفتوح المصدر. Java وMaven. في بدايته الأولى.
+  ary: مفتوح المصدر. Java وMaven. مازال غير بدا.
+  fr: Open source. Java et Maven. À peine commencé.
+  es: Código abierto. Java y Maven. Apenas empezado.
+  it: Open source. Java e Maven. Appena iniziato.
+  ja: オープンソース。JavaとMaven。まだ始めたばかり。
+long:
+  en: Jox is set up to implement Lox, the small scripting language of Robert Nystrom’s Crafting Interpreters, in Java. So far it has its Maven project, the entry point that will run a script or a prompt, and a container to run it in. The interpreter itself is still to come.

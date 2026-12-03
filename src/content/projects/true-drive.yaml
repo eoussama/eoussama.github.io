@@ -1,5 +1,6 @@
 name: True Drive
-order: 9
+order: 2
+featured: true
 kind: open-source
 type: tool
 org: true-drive
@@ -28,6 +29,14 @@ blurb:
   es: Convierte cualquier archivo en un vídeo de ruido y viceversa, para que cualquier plataforma de vídeo guarde archivos.
   it: Trasforma qualsiasi file in un video di rumore e viceversa, così qualsiasi piattaforma video può conservare file.
   ja: どんなファイルもノイズの動画に変え、元に戻す。動画を置ける場所ならどこでもファイル置き場になる。
+desc:
+  en: turns any file into a video of noise, and back.
+  ar: يحوّل أي ملف إلى فيديو من التشويش، والعكس.
+  ary: كيحوّل أي ملف لفيديو ديال التشويش، والعكس.
+  fr: encode un fichier en vidéo de bruit, et l’inverse.
+  es: pasa un archivo a vídeo de ruido, y viceversa.
+  it: fa di un file un video di rumore, e viceversa.
+  ja: ファイルをノイズの動画に変え、元に戻す。
 note:
   en: Open source. A C library and a command-line tool, with FFmpeg.
   ar: مفتوح المصدر. مكتبة بلغة C وأداة سطر أوامر، مع FFmpeg.

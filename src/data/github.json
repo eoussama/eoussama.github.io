@@ -187,6 +187,18 @@
         "date": "2026-10-01T16:54:16Z"
       }
     },
+    "eoussama/jox": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Java",
+      "created": "2024-03-26T22:44:48Z",
+      "pushed": "2024-03-29T20:56:09Z",
+      "description": "The Lox programming language implementation in Java.",
+      "homepage": null,
+      "archived": false,
+      "started": "2024-03-26T22:47:48Z",
+      "tag": null
+    },
     "eoussama/kol-pt": {
       "stars": 0,
       "forks": 0,
@@ -289,6 +301,21 @@
       "started": "2018-08-18T11:51:00Z",
       "tag": null
     },
+    "eoussama/redirector": {
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript",
+      "created": "2026-11-16T11:49:25Z",
+      "pushed": "2026-12-03T15:05:36Z",
+      "description": "Personal link shortener.",
+      "homepage": "https://to.ouss.es",
+      "archived": false,
+      "started": "2026-11-16T11:49:31Z",
+      "tag": {
+        "name": "v0.2.3",
+        "date": "2026-12-03T13:26:10Z"
+      }
+    },
     "eoussama/samp-front": {
       "stars": 5,
       "forks": 2,
@@ -299,6 +326,18 @@
       "homepage": null,
       "archived": true,
       "started": "2018-11-23T13:37:26Z",
+      "tag": null
+    },
+    "eoussama/samrr": {
+      "stars": 1,
+      "forks": 0,
+      "language": "Rust",
+      "created": "2024-06-22T11:13:37Z",
+      "pushed": "2024-07-24T11:22:47Z",
+      "description": "Steam Achievement Manager Rust Rewrite.",
+      "homepage": null,
+      "archived": false,
+      "started": "2024-06-22T11:13:37Z",
       "tag": null
     },
     "eoussama/steam-mcl": {
