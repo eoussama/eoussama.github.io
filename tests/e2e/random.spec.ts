@@ -1,9 +1,19 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, test } from "./fixtures";
 
 
 
-// What a random page can be: a project, a post, or the site's own Now and CV pages.
-const SOMEWHERE = /\/p\/(?:projects\/[\w-]+|posts\/[\w-]+|now|cv)\/$/;
+/**
+ * What a random page can be, in a language: a project, a post, or the site's own Now
+ * and CV pages.
+ *
+ * @param lang - The language's part of the address, none for English
+ * @returns The addresses it can be
+ */
+function somewhere(lang = ""): RegExp {
+  return new RegExp(`/p/${lang}(?:projects/[\\w-]+|posts/[\\w-]+|now|cv)/$`);
+}
+
+const SOMEWHERE = somewhere();
 
 test("the footer's Random opens another page, and Back comes home", async ({ page }) => {
   await page.goto("/p/posts/jev/");
@@ -31,13 +41,12 @@ test("the random page sends the visitor on, and leaves no trace in the history",
 
 test("the random page stays in its language", async ({ page }) => {
   await page.goto("/p/fr/random/");
-  await expect(page).toHaveURL(/\/p\/fr\/(?:projects\/[\w-]+|posts\/[\w-]+|now|cv)\/$/);
+  await expect(page).toHaveURL(somewhere("fr/"));
 });
 
 test("the command menu's Random opens another page", async ({ page }) => {
   await page.goto("/");
-  await page.keyboard.press("Control+k");
-  await page.keyboard.type("random");
+  await openMenu(page, "random");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(SOMEWHERE);
 });

@@ -5,7 +5,10 @@ name: Check
 # site, and coverage, which has to stay at 100%. The mutation tests are run by hand
 # (pnpm test:mutation), as they take a while.
 on:
+  # Master's commits, and every pull request's; a branch with a pull request is checked
+  # once, as the pull request.
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 

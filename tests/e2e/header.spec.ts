@@ -1,3 +1,4 @@
+import { DEFAULT_LANG, LANGS } from "../../src/i18n/langs";
 import { expect, test } from "./fixtures";
 
 
@@ -10,22 +11,25 @@ import { expect, test } from "./fixtures";
  */
 
 const WIDTHS = [360, 375, 414, 440, 480, 600, 700, 800, 1024, 1280];
-const LANGS = ["", "ar/", "ary/", "fr/", "es/", "it/", "ja/"];
+
+// Each language's home page: English's at the root, the others' under /p/<code>/.
+const HOMES = LANGS.map(l => (l.code === DEFAULT_LANG ? "/" : `/p/${l.code}/`));
 
 test.describe("the header", () => {
   test.skip(({ isMobile }) => isMobile, "Widths are set by hand here, from a desktop.");
 
-  for (const width of WIDTHS) {
-    test(`keeps its controls on the logo's line at ${width}px, in every language`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
+  for (const home of HOMES) {
+    test(`keeps its controls on the logo's line at every width, on ${home}`, async ({ page }) => {
+      await page.goto(home);
 
-      for (const lang of LANGS) {
-        await page.goto(`/p/${lang}`.replace(/\/p\/$/, "/"));
+      // The header is laid out by its styles alone, so one page is resized through them all.
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 });
 
         const logo = (await page.locator(".bar .logo").boundingBox())!;
         const tools = (await page.locator(".bar .tools").boundingBox())!;
 
-        expect(tools.y, `${lang || "en"} at ${width}px`).toBeLessThan(logo.y + logo.height);
+        expect(tools.y, `${home} at ${width}px`).toBeLessThan(logo.y + logo.height);
       }
     });
   }

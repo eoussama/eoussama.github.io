@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, test } from "./fixtures";
 
 
 
@@ -27,8 +27,7 @@ test.describe("the command menu", () => {
   });
 
   test("lists the projects and posts once they load, and opens the one chosen", async ({ page }) => {
-    await page.keyboard.press("Control+k");
-    await page.keyboard.type("patho draft");
+    await openMenu(page, "patho draft");
     await expect(page.locator(".ck-item[aria-selected='true']")).toContainText("Patho Draft");
 
     await page.keyboard.press("Enter");
@@ -36,8 +35,7 @@ test.describe("the command menu", () => {
   });
 
   test("says so when nothing matches", async ({ page }) => {
-    await page.keyboard.press("Control+k");
-    await page.keyboard.type("zzzzzz");
+    await openMenu(page, "zzzzzz");
     await expect(page.locator(".ck-empty")).toContainText("zzzzzz");
   });
 });

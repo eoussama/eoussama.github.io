@@ -24,7 +24,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     reducedMotion: "reduce",
-    trace: "retain-on-failure",
+    // A failure is run again in CI, and traced then.
+    trace: "on-first-retry",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
