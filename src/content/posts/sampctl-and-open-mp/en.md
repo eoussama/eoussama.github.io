@@ -4,6 +4,7 @@ date: 2023-11-26T12:00:00Z
 summary: How sampctl and then open.mp changed the way SA:MP scripts are written, shared and run, from someone who wrote tutorials before either existed.
 note: open.mp released server v1.1.0 on 10 November 2023, after two release candidates in January.
 tags: [Pawn, "SA:MP", open.mp, sampctl]
+projects: [formatex, vscode-pawn, ysi-includes, openmp-wiki]
 ---
 
 Hello everyone, it's been a while (_a long while_), and this one isn't a tutorial, it's more of a look back at how scripting for SA:MP changed since I wrote my first tutorials, and believe me, it changed a lot.
@@ -126,7 +127,7 @@ The bigger change wasn't the tool though, it was the culture around it, includes
 
 Take Slice's formatex for example, it never had a repository of its own, so in September 2017 Southclaws [put it on GitHub](https://github.com/Southclaws/formatex) as a sampctl package. If you don't know it, it extends `format` with extra specifiers, `%p` for a player's name, `%v` for a vehicle model name, `%w` for a weapon name, and it lets you make your own too.
 
-My first contribution there was fixing its weapon names back in May 2018, then in February 2020 I added [custom fallback values](https://github.com/Southclaws/formatex/pull/11), basically what those specifiers print when the ID they get is invalid:
+[My first contribution there](../../projects/formatex/) was fixing its weapon names back in May 2018, then in February 2020 I added [custom fallback values](https://github.com/Southclaws/formatex/pull/11), basically what those specifiers print when the ID they get is invalid:
 
 ```pawn
 #define FORMAT_FALLBACK_p "Unknown player"
@@ -145,7 +146,7 @@ Same thing goes for `%P`, `%W` and `%w`.
 
 Editors caught up too (_rest in peace pawno_). [Pawn Tools for VS Code](https://github.com/Southclaws/vscode-pawn) gives you syntax highlighting and completions, and with sampctl it gets even easier, `sampctl package init` writes the `.vscode/tasks.json` for you and Ctrl+Shift+B just builds. You get four tasks, build only, build watcher, run tests and run tests watcher, and compiler errors show up in the Problems panel with the right file paths, something the plain compiler setup never got right with external includes.
 
-Back in early 2019 I added descriptions for its macros and standard definitions, plus more autocompletion entries, and later the missing `strcpy` completion, oh and a typo fix in YSI (_hey, it counts_).
+Back in early 2019 I added [descriptions for its macros and standard definitions](../../projects/vscode-pawn/), plus more autocompletion entries, and later the missing `strcpy` completion, oh and a [typo fix in YSI](../../projects/ysi-includes/) (_hey, it counts_).
 
 ### The compiler
 
@@ -153,7 +154,7 @@ The compiler moved on as well, the community-maintained [pawn-lang/compiler](htt
 
 ## The wiki
 
-When the SA:MP wiki went offline at the end of September 2020, the open.mp team started moving its content over to [open.mp/docs](https://open.mp/docs), and anyone could chip in, so on the 3rd and 4th of October I converted my [String manipulation](../string-manipulation/) tutorial into a page there, and it still lives there as [String Manipulation](https://open.mp/docs/tutorials/stringmanipulation) if you want to check it out.
+When the SA:MP wiki went offline at the end of September 2020, the open.mp team started moving its content over to [open.mp/docs](https://open.mp/docs), and anyone could [chip in](../../projects/openmp-wiki/), so on the 3rd and 4th of October I converted my [String manipulation](../string-manipulation/) tutorial into a page there, and it still lives there as [String Manipulation](https://open.mp/docs/tutorials/stringmanipulation) if you want to check it out.
 
 It might not sound like a big deal, but a lot of us learned Pawn from a forum that doesn't exist anymore, so moving those tutorials somewhere that's actually maintained matters.
 

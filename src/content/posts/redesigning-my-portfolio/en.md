@@ -4,9 +4,10 @@ date: 2023-03-12T12:00:00Z
 summary: The third version of my portfolio, and the first one I designed before writing a line of code.
 note: The redesign went live in February 2023, with a follow-up release in March.
 tags: [Design, Figma, Next.js]
+projects: [portfolio]
 ---
 
-My portfolio has a new look, and for once, it existed before the code did. This is the third version since 2018, and the first one I designed properly, in Figma, before opening my editor.
+My [portfolio](../../projects/portfolio/) has a new look, and for once, it existed before the code did. This is the third version since 2018, and the first one I designed properly, in Figma, before opening my editor.
 
 ## Two versions of the same mistake
 

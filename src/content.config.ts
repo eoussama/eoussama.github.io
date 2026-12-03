@@ -104,6 +104,11 @@ const posts = defineCollection({
     /** The side note on the home page, on wide screens. */
     note: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    /**
+     * The projects the post is about, by their file's name ("patho-draft"): each one's
+     * page lists the post under Writings, and the post links to each in its text.
+     */
+    projects: z.array(z.string()).default([]),
     /** Drafts show while writing (pnpm dev) but are left out of the built site. */
     draft: z.boolean().default(false),
   }),

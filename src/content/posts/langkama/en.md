@@ -4,11 +4,12 @@ date: 2024-04-14T12:00:00Z
 summary: How Langkama works, from a lexer that handles multi-word keywords to a recursive-descent parser and a tree-walking evaluator, and what building it taught me about language design.
 note: Released in March 2024.
 tags: [Interpreters, Language design, TypeScript]
+projects: [langkama]
 ---
 
 Every group of friends ends up with its own vocabulary, and ours in the Nakama Realm got big enough that a newcomer needs a while to follow a conversation, so at some point the obvious question came up, if we already talk in our own language, why not code in it too?
 
-That's how [Langkama](https://to.ouss.es/langkama/source) was born, a small dynamically typed language with a tree-walking interpreter written in TypeScript (_around 1,700 lines for the lexer, parser and evaluator_), and yes, it's on npm as `@nakamaorg/langkama`. The keywords are jokes, the interpreter isn't, so after the first example this is mostly about how it works under the hood, and about the stuff I'd do differently if I started over.
+That's how [Langkama](../../projects/langkama/) was born, a small dynamically typed language with a tree-walking interpreter written in TypeScript (_around 1,700 lines for the lexer, parser and evaluator_), and yes, it's on npm as `@nakamaorg/langkama`. The keywords are jokes, the interpreter isn't, so after the first example this is mostly about how it works under the hood, and about the stuff I'd do differently if I started over.
 
 ## What it looks like
 

@@ -4,6 +4,7 @@ date: 2022-08-28T12:00:00Z
 summary: Four NFT projects in under a year, from a marketplace template to a synthwave landing page, and what I learned building them.
 note: Farm Planet, Crypto Katana, Yukiments and Cybertown, between late 2021 and the summer of 2022.
 tags: [Crypto, React, Next.js]
+projects: [farm-planet, crypto-katana, yukiments, cybertown]
 ---
 
 Between November 2021 and this summer I worked on four NFT projects, back to back. Some were landing pages, some were full marketplaces, and all of them were built at the speed the market was moving at the time, which was fast. Now that things have calmed down (_a lot_), it feels like a good moment to look back at what I actually learned.

@@ -61,6 +61,17 @@ export async function getPosts(lang: Lang): Promise<Post[]> {
 }
 
 /**
+ * The posts about a project, newest first, as getPosts() gives them.
+ *
+ * @param project - The project's id, its file's name
+ * @param lang - The page's language
+ * @returns The posts that list it among their projects
+ */
+export async function postsAbout(project: string, lang: Lang): Promise<Post[]> {
+  return (await getPosts(lang)).filter(post => post.entry.data.projects.includes(project));
+}
+
+/**
  * A post's path inside the site, before the language prefix.
  *
  * @param post - The post

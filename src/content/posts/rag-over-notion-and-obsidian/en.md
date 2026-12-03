@@ -4,6 +4,7 @@ date: 2026-06-14T12:00:00Z
 summary: My Notion databases are structured, my Obsidian vault isn't. Retrieval works over both, as long as you don't treat them the same way.
 note: Built on my Notion databases and my Obsidian vault.
 tags: [AI, RAG, Notion, Obsidian]
+projects: [no-tion]
 ---
 
 Every model out there knows the internet, but none of them knows how I rated the last film I watched, or what I wrote about a project last week. And that's exactly the gap retrieval fills, find what's relevant in your own data, put it in front of the model, and let it answer from that.
@@ -16,7 +17,7 @@ The usual RAG recipe turns everything into text, splits it into chunks, and embe
 
 So for databases, the model's first job is to turn a question into a query, which database, which properties, which values. The rows come back as rows, with their relations, and only then go into the prompt, no vector gets anywhere near a rating or a date.
 
-I already had a head start here too, no-tion, the tool I built last year to fill in my databases through a few forms, already talks to them through Notion's API.
+I already had a head start here too, [no-tion](../../projects/no-tion/), the tool I built last year to fill in my databases through a few forms, already talks to them through Notion's API.
 
 ## Unstructured: keep the shape you wrote
 

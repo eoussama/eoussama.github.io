@@ -14,7 +14,7 @@ import { formatDate, formatSpan } from "~/lib/dates";
 import { describe } from "~/lib/describe";
 import { LIST_PATHS } from "~/lib/lists";
 import { randomLink } from "~/lib/pages";
-import { readingTime } from "~/lib/posts";
+import { postPath, postsAbout, readingTime } from "~/lib/posts";
 import { fullName, getProjects, pick, projectPath } from "~/lib/projects";
 import { projectSchema } from "~/lib/schema";
 import { getShortLinks } from "~/lib/short-links";
@@ -42,6 +42,8 @@ const next = projects[(index + 1) % projects.length]!;
 
 // Most projects have no story; reading the collection, rather than asking for an entry, finds that out quietly.
 const stories = await getCollection("stories", entry => entry.id.startsWith(`${id}/`));
+// The posts written about it, which link to it in turn.
+const writings = await postsAbout(id, lang);
 const story = stories.find(entry => entry.id === `${id}/${lang}`) ?? stories.find(entry => entry.id === `${id}/en`);
 const { Content, headings } = story ? await render(story) : { Content: null, headings: [] };
 // The language the story is written in, English where it has not been translated.
@@ -210,6 +212,17 @@ function cut(text: string): number {
       </section>
     )}
 
+    {writings.length > 0 && (
+      <section class="row tight rise" style="--d: 74ms">
+        <h2 class="lab" id="writings"><a class="anchor" href="#writings" aria-label={t.writing + t.anchor}>{t.writing}</a></h2>
+        <ul class="val links">
+          {writings.map(post => (
+            <li><a class="link" href={localized(lang, postPath(post))}><span lang={post.lang} dir={langInfo(post.lang).dir}>{post.entry.data.title}</span><LinkIcon kind="page" /></a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     {Content && (
       <section class="row tight rise" style="--d: 75ms">
         <h2 class="lab" id="notes"><a class="anchor" href="#notes" aria-label={t.notes + t.anchor}>{t.notes}</a></h2>
@@ -217,7 +230,7 @@ function cut(text: string): number {
       </section>
     )}
 
-    <section class={role || project.started || project.active || chips.length || project.repos.length || site || project.links.length || Content ? "row tight" : "row"}>
+    <section class={role || project.started || project.active || chips.length || project.repos.length || site || project.links.length || writings.length || Content ? "row tight" : "row"}>
       <h2 class="lab" id="next"><a class="anchor" href="#next" aria-label={t.next + t.anchor}>{t.next}</a></h2>
       <p class="val">
         <a class="next" href={localized(lang, projectPath(next))}><span><span class="hl"><ProjectName owner={next.owner} name={next.name} /></span><LinkIcon kind="page" /></span></a><span class="or">{t.or}</span><a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work">{t.allWorks(projects.length)}<LinkIcon kind="list" /></a><span class="or">{t.or}</span><a class="link" {...randomLink(lang)}>{t.cRandom}<LinkIcon kind="shuffle" /></a><span class="or">{t.or}</span><a class="link" href={localized(lang)}>{t.cHome}<LinkIcon kind="page" /></a>

@@ -4,9 +4,10 @@ date: 2025-09-14T12:00:00Z
 summary: "My master's final-year project: a tool that drafts pathology reports from a few keywords and the pathologist's voice, built with CHU Mohammed VI in Tangier."
 note: Built between March and August 2025.
 tags: [AI, Healthcare, Next.js]
+projects: [patho-draft]
 ---
 
-So, for every specimen, a pathologist writes a report, it's long, it's structured, and for the same organ it's pretty much the same report every time, with only the findings changing inside it. That's a lot of typing the same sentences over and over around a few new facts. Patho Draft, my master's final-year project, drafts those reports for them, so the pathologist only has to read, correct and sign.
+So, for every specimen, a pathologist writes a report, it's long, it's structured, and for the same organ it's pretty much the same report every time, with only the findings changing inside it. That's a lot of typing the same sentences over and over around a few new facts. [Patho Draft](../../projects/patho-draft/), my master's final-year project, drafts those reports for them, so the pathologist only has to read, correct and sign.
 
 I built it with the pathology department of CHU Mohammed VI in Tangier, between March and August.
 
