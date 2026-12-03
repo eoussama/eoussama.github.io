@@ -847,11 +847,21 @@ a[data-loading] > .lk-ic,
   color: var(--ink);
 }
 
-.search-ico {
+/* The icon that starts a pill: the search's glass, the versions' clock, the languages'
+   globe. Where the clock and the globe show in full pills, those give up a little room
+   on that side for them, as the search's does. */
+.search-ico,
+.pill-ico {
   display: block;
   flex: none;
   width: 16px;
   height: 16px;
+}
+
+@media (min-width: 801px) {
+  .pill-btn:has(> .pill-ico) {
+    padding-inline-start: 13px;
+  }
 }
 
 .kbd {
@@ -5691,6 +5701,15 @@ a.anchor .rv-i,
 
   .short {
     display: inline;
+  }
+}
+
+/* Where the controls would no longer fit on the logo's line in every language (the
+   narrowest phones, and the screens just too wide for the phone's short labels), the
+   versions' clock and the languages' globe step aside; their pills say what they are. */
+@media (max-width: 440px), (min-width: 701px) and (max-width: 800px) {
+  .pill-ico {
+    display: none;
   }
 }
 

@@ -48,6 +48,10 @@ const themes = [
 
     <div class="menu-wrap ver-wrap">
       <button type="button" class="pill-btn" data-menu="menu-versions" aria-expanded="false" aria-controls="menu-versions" aria-label={t.versionButton}>
+        {/* A clock whose hand turns back: the site's earlier versions. */}
+        <svg class="pill-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.4 8a5.6 5.6 0 1 0 1.64-3.96L2.4 5.7M2.4 2.6v3.1h3.1M8 5v3l2 1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
         <span dir="ltr">v{CURRENT}</span>
         <svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </button>
@@ -68,6 +72,13 @@ const themes = [
 
     <div class="menu-wrap">
       <button type="button" class="pill-btn" data-menu="menu-langs" aria-expanded="false" aria-controls="menu-langs" aria-label={`${t.language}: ${info.name}`}>
+        {/* A globe: the other languages the page is in. */}
+        <svg class="pill-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="8" r="6"></circle>
+            <path d="M2 8h12M8 2c1.7 1.6 2.6 3.7 2.6 6S9.7 12.4 8 14c-1.7-1.6-2.6-3.7-2.6-6S6.3 3.6 8 2Z"></path>
+          </g>
+        </svg>
         <span class="full">{info.name}</span><span class="short" aria-hidden="true">{info.short}</span>
         <svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </button>
