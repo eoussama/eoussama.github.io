@@ -39,6 +39,12 @@ interface Props {
   hello?: boolean;
   /** Keeps search engines away, and leaves out the links to other languages. */
   noindex?: boolean;
+  /**
+   * Whether a first visit to the English page goes on to the browser's language, as it
+   * does on every page meant to be found: by default, not on one kept out of search
+   * (a 404), but the random page, kept out, still wants it.
+   */
+  followLanguage?: boolean;
   /** How the page shows when shared: a site page, or an article (a post). */
   kind?: "website" | "article";
   /** What the way back names this page from the next one: its name, or the title. */
@@ -48,6 +54,7 @@ interface Props {
 }
 
 const { lang, path = "", title, description, hello = false, noindex = false, kind = "website", label, schema } = Astro.props;
+const followLanguage = Astro.props.followLanguage ?? !noindex;
 /** Google Analytics' measurement ID; without one, nothing is asked and nothing loads. */
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "";
 const LOCALES: Record<Lang, string> = { ar: "ar_MA", ary: "ar_MA", en: "en_GB", fr: "fr_FR", es: "es_ES", it: "it_IT", ja: "ja_JP" };
@@ -115,7 +122,7 @@ const speculation = JSON.stringify({
       page carries itself: its text is then the same on every page, and so is the hash
       the site's security policy allows it by (lib/csp.ts).
     */}
-    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: !noindex })}>
+    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: followLanguage })}>
       (() => {
         const { lang, alternates, codes, listParts, redirect } = JSON.parse(document.currentScript.dataset.vars);
         const d = document.documentElement;

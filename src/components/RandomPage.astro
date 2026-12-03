@@ -3,6 +3,7 @@ import type { Lang } from "~/i18n/langs";
 
 import { ui } from "~/i18n/ui";
 import Base from "~/layouts/Base.astro";
+import { LIST_PATHS } from "~/lib/lists";
 import { RANDOM_PATH, randomPages } from "~/lib/pages";
 import { localized } from "~/lib/url";
 
@@ -27,7 +28,7 @@ const { lang } = Astro.props;
 const t = ui(lang);
 ---
 
-<Base lang={lang} path={RANDOM_PATH} title={`${t.cRandom} · ${t.name}`} description={t.rdLead} noindex>
+<Base lang={lang} path={RANDOM_PATH} title={`${t.cRandom} · ${t.name}`} description={t.rdLead} noindex followLanguage>
   <a slot="crumb" class="crumb" href={localized(lang)}>{t.name}</a>
 
   <article class="page-random" data-random-page data-random={randomPages(lang)}>
@@ -35,6 +36,10 @@ const t = ui(lang);
       <h2 class="lab">{t.cRandom}</h2>
       <div class="hero">
         <h1><span class="title">{t.rdLead}</span></h1>
+        {/* Without scripts, nothing picks: the ways on there are instead. */}
+        <noscript>
+          <p class="lead"><a class="link" href={localized(lang, LIST_PATHS.work)}>{t.allWorksLabel}</a> · <a class="link" href={localized(lang, LIST_PATHS.writing)}>{t.allWritingsLabel}</a> · <a class="link" href={localized(lang)}>{t.cHome}</a></p>
+        </noscript>
       </div>
     </section>
   </article>

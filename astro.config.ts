@@ -30,6 +30,9 @@ const site = "https://ouss.es";
 /** The languages with pages under /p/<code>/; English's are at /p/ and the root. */
 const PREFIXED = new Set(["ar", "ary", "fr", "es", "it", "ja"]);
 
+/** The random page's address in each language (src/components/RandomPage.astro), and no other page's. */
+const RANDOM = new RegExp(`^/p/(?:(?:${[...PREFIXED].join("|")})/)?random/$`);
+
 /**
  * Whether a page belongs in the sitemap: not a 404, which is not meant to be found, nor
  * the random page, which only sends the visitor on (src/components/RandomPage.astro), nor
@@ -40,7 +43,7 @@ const PREFIXED = new Set(["ar", "ary", "fr", "es", "it", "ja"]);
  * @returns True to list it
  */
 function listed(page: string): boolean {
-  if (/\/(?:404|random)\/?$/.test(page) || /\/(?:projects|posts)\/parts\/[^/]+\/$/.test(page)) {
+  if (/\/404\/?$/.test(page) || RANDOM.test(new URL(page).pathname.replace(/^\/v\/[^/]+/, "")) || /\/(?:projects|posts)\/parts\/[^/]+\/$/.test(page)) {
     return false;
   }
 

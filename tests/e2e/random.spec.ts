@@ -50,3 +50,30 @@ test("the command menu's Random opens another page", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(SOMEWHERE);
 });
+
+test("a click before the lists are in goes by the random page, and lands somewhere", async ({ page }) => {
+  await page.goto("/p/posts/jev/");
+
+  // A click with no pointer over the link first, so nothing was fetched ahead.
+  await page.locator("p.val a[data-random]").evaluate((link: HTMLAnchorElement) => link.click());
+  await expect(page).toHaveURL(SOMEWHERE);
+});
+
+test.describe("a shared link to the random page, opened in French", () => {
+  test.use({ locale: "fr-FR" });
+
+  test("goes on to the French pages, as the site's other pages do", async ({ page }) => {
+    await page.goto("/p/random/");
+    await expect(page).toHaveURL(somewhere("fr/"));
+  });
+});
+
+test.describe("the random page without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("offers the ways on there are", async ({ page }) => {
+    await page.goto("/p/random/");
+    await expect(page.locator(".hero a.link")).toHaveCount(3);
+    await expect(page.locator(".hero a.link").first()).toBeVisible();
+  });
+});

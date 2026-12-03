@@ -7,10 +7,10 @@ import { choose, namedPages } from "./random-pick";
  * A page picked at random: a project, a post or one of the site's own pages, never the
  * one already open. Its links (the footers' and the command menu's) lead to the random
  * page (RandomPage.astro), which picks one as it opens and takes its own place in the
- * history with it: that is what a new tab or a shared link gets. A plain click goes
- * straight to the page picked instead: the link is pointed at it as it is clicked, and
- * the click follows it like any other link, spinner and transition included
- * (loading.ts, vt.ts).
+ * history with it: that is what a new tab or a shared link gets, and a click made before
+ * the lists are in. Once they are, a plain click goes straight to the page picked
+ * instead: the link is pointed at it as it is clicked, and the click follows it like
+ * any other link, spinner and transition included (loading.ts, vt.ts).
  *
  * The projects and posts are the lists' items, which the drawer and the menu take too
  * (lists.ts), asked for as a visitor heads for the link or opens the menu. The site's
@@ -19,6 +19,9 @@ import { choose, namedPages } from "./random-pick";
 
 /** The projects' and posts' pages, once both lists are in, for a click to pick from at once. */
 let listed: string[] | null = null;
+
+/** When the lists may be asked for again, heading for a link: not more than every few seconds. */
+let nextAsk = 0;
 
 /**
  * The projects' and posts' pages, from the lists' items, which lists.ts fetches once
@@ -59,7 +62,8 @@ function pick(from: HTMLElement, pages: string[], skip: string[]): string | null
  * @param event - The pointer over something, or focus on it
  */
 function toward(event: Event) {
-  if (!listed && (event.target as Element).closest?.("a[data-random], #palette")) {
+  if (!listed && Date.now() >= nextAsk && (event.target as Element).closest?.("a[data-random], #palette")) {
+    nextAsk = Date.now() + 5000;
     void fetchListed();
   }
 }
@@ -77,26 +81,14 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  if (listed) {
-    const to = pick(link, listed, [location.pathname]);
+  // The lists aren't in yet: the click follows the link to the random page, which
+  // picks as it opens.
+  const to = listed && pick(link, listed, [location.pathname]);
 
-    if (to) {
-      link.dataset.randomHref ??= link.getAttribute("href") ?? "";
-      link.href = to;
-    }
-
-    return;
+  if (to) {
+    link.dataset.randomHref ??= link.getAttribute("href") ?? "";
+    link.href = to;
   }
-
-  // The lists aren't in yet: they are waited for, and the page picked opened then.
-  event.preventDefault();
-  void fetchListed().then((pages) => {
-    const to = pick(link, pages, [location.pathname]);
-
-    if (to) {
-      location.assign(to);
-    }
-  });
 }, true);
 
 // Come back to from the page picked: the links lead to the random page again.
