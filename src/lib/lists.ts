@@ -144,7 +144,8 @@ export async function getList(list: List, lang: Lang): Promise<Sheet> {
         facets: { language: p.languages, year: p.year ? String(p.year) : "", type: p.type, access: p.access, org: p.org ?? "", tool: p.tools, tag: p.tags },
       };
 
-      return { ...item, keywords: keywords(item, t.tagNames), more: p.kind };
+      // A project is also found by the name the home page gives it.
+      return { ...item, keywords: [keywords(item, t.tagNames), p.brand?.toLowerCase()].filter(Boolean).join(" "), more: p.kind };
     });
     const labels: Record<string, string> = { language: t.gLanguage, year: t.gYear, type: t.gKind, access: t.gAccess, org: t.gOrg, tool: t.built, tag: t.gTags };
 

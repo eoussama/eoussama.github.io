@@ -136,9 +136,11 @@ const posts = await getPosts(lang);
     <section class="row" id="works" aria-label={t.work}>
       <h2 class="lab" id="work"><a class="anchor" href="#work" aria-label={t.work + t.anchor}>{t.work}</a></h2>
       <ul class="list">
+        {/* Featured projects go by their brand, else their name, alone; the lists and
+            each project's page show the organization before the name. */}
         {featured.map(project => (
           <li>
-            <i class="dot z-star"></i><a class="link" href={localized(lang, projectPath(project))}><ProjectName owner={project.owner} name={project.name} /><LinkIcon kind="page" /></a>{t.sep}{pick(project.desc ?? project.blurb, lang)}
+            <i class="dot z-star"></i><a class="link" href={localized(lang, projectPath(project))}><ProjectName owner={null} name={project.brand ?? project.name} /><LinkIcon kind="page" /></a>{t.sep}{pick(project.desc ?? project.blurb, lang)}
             {project.note && <p class="note">{pick(project.note, lang)}</p>}
           </li>
         ))}

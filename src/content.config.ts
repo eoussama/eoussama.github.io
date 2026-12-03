@@ -26,6 +26,11 @@ const projects = defineCollection({
   loader: glob({ pattern: "*.yaml", base: "./src/content/projects" }),
   schema: z.object({
     name: z.string(),
+    /**
+     * What the home page calls it, when that isn't its name: "True Drive", where the
+     * lists and its own page show "true-drive/core". It is also found by it in search.
+     */
+    brand: z.string().optional(),
     /** Order on the home page and in lists; lower comes first. */
     order: z.number(),
     featured: z.boolean().default(false),
