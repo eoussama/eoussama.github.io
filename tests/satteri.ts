@@ -1,5 +1,8 @@
 import type { AstroIntegration } from "astro";
 
+import process from "node:process";
+import { pathToFileURL } from "node:url";
+
 
 
 /*
@@ -19,8 +22,8 @@ export type Options = { hastPlugins: unknown[]; features?: Record<string, unknow
  * @param markdown - The rest of the config's Markdown settings
  * @returns The config, as the setup left it
  */
-export function setUp(integration: AstroIntegration, processor: unknown, markdown: Record<string, unknown> = {}): { markdown: Record<string, unknown> } {
-  const config = { markdown: { ...markdown, processor } };
+export function setUp(integration: AstroIntegration, processor: unknown, markdown: Record<string, unknown> = {}): { root: URL; markdown: Record<string, unknown> } {
+  const config = { root: pathToFileURL(`${process.cwd()}/`), markdown: { ...markdown, processor } };
   const hook = integration.hooks["astro:config:setup"] as unknown as (options: { config: unknown }) => void;
 
   hook({ config });

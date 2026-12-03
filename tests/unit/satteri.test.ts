@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
+import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { classes, fingerprint, h, satteri } from "~/lib/satteri";
@@ -44,13 +45,14 @@ describe("classes", () => {
 
 describe("fingerprint", () => {
   let dir: string;
+  let root: URL;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "satteri-"));
+    root = pathToFileURL(`${dir}/`);
     mkdirSync(join(dir, "src"));
     writeFileSync(join(dir, "src", "a.ts"), "one");
     writeFileSync(join(dir, "src", "b.ts"), "two");
-    vi.spyOn(process, "cwd").mockReturnValue(dir);
   });
 
   afterEach(() => {
@@ -58,22 +60,24 @@ describe("fingerprint", () => {
   });
 
   it("is sixteen hex digits, the same for the same files", () => {
-    const print = fingerprint(["src/a.ts", "src/b.ts"]);
+    const print = fingerprint(["src/a.ts", "src/b.ts"], root);
 
     expect(print).toMatch(/^[\da-f]{16}$/);
-    expect(fingerprint(["src/a.ts", "src/b.ts"])).toBe(print);
+    expect(fingerprint(["src/a.ts", "src/b.ts"], root)).toBe(print);
   });
 
   it("changes with any file's content, and with their order", () => {
-    const print = fingerprint(["src/a.ts", "src/b.ts"]);
+    const print = fingerprint(["src/a.ts", "src/b.ts"], root);
 
-    expect(fingerprint(["src/b.ts", "src/a.ts"])).not.toBe(print);
+    expect(fingerprint(["src/b.ts", "src/a.ts"], root)).not.toBe(print);
     writeFileSync(join(dir, "src", "b.ts"), "three");
-    expect(fingerprint(["src/a.ts", "src/b.ts"])).not.toBe(print);
+    expect(fingerprint(["src/a.ts", "src/b.ts"], root)).not.toBe(print);
   });
 
-  it("reads the files from the site's folder", () => {
-    expect(() => fingerprint(["src/missing.ts"])).toThrow(/ENOENT/);
+  it("reads the files from the site's folder, wherever it is run from", () => {
+    vi.spyOn(process, "cwd").mockReturnValue(tmpdir());
+    expect(fingerprint(["src/a.ts"], root)).toMatch(/^[\da-f]{16}$/);
+    expect(() => fingerprint(["src/missing.ts"], root)).toThrow(/ENOENT/);
   });
 });
 
@@ -105,7 +109,7 @@ describe("satteri", () => {
 
     setUp(satteri("prose-test", { plugins: [], files }), { name: "satteri", options });
 
-    expect(options.fingerprints).toStrictEqual({ "prose-other": "abc", "prose-test": fingerprint(files) });
+    expect(options.fingerprints).toStrictEqual({ "prose-other": "abc", "prose-test": fingerprint(files, pathToFileURL(`${process.cwd()}/`)) });
   });
 
   it("hands Astro's Markdown config to what else the plugins need", () => {

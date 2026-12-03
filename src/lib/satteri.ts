@@ -2,8 +2,6 @@ import type { AstroIntegration } from "astro";
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import process from "node:process";
 
 
 
@@ -62,12 +60,13 @@ export function classes(node: Node): string[] {
  * A short fingerprint of some of the site's files.
  *
  * @param files - Their paths, from the site's folder
+ * @param root - The site's folder, as Astro gives it
  * @returns The fingerprint
  */
-export function fingerprint(files: string[]): string {
+export function fingerprint(files: string[], root: URL): string {
   const hash = createHash("sha256");
 
-  files.forEach(file => hash.update(readFileSync(join(process.cwd(), file))));
+  files.forEach(file => hash.update(readFileSync(new URL(file, root))));
 
   return hash.digest("hex").slice(0, 16);
 }
@@ -101,7 +100,7 @@ export function satteri(name: string, { plugins, features = {}, files, configure
         }
 
         processor.options.features = { ...processor.options.features, ...features };
-        processor.options.fingerprints = { ...processor.options.fingerprints, [name]: fingerprint(files) };
+        processor.options.fingerprints = { ...processor.options.fingerprints, [name]: fingerprint(files, config.root) };
         processor.options.hastPlugins.push(...plugins);
         configure?.(config.markdown as unknown as Record<string, unknown>);
       },
