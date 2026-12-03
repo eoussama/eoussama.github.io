@@ -175,6 +175,22 @@ describe("describe", () => {
     }
   });
 
+  it("cuts between characters as they are drawn, never inside an emoji", () => {
+    const family = "👨‍👩‍👧";
+
+    expect(description(`word ${"x".repeat(153)}😀${"y".repeat(20)}`)).toBe(`word ${"x".repeat(153)}😀…`);
+    expect(description(`word ${"x".repeat(153)}${family}${"y".repeat(20)}`)).toBe(`word ${"x".repeat(153)}${family}…`);
+    expect(description(`${"あ".repeat(78)}${family}${"い".repeat(10)}`)).toBe(`${"あ".repeat(78)}${family}…`);
+  });
+
+  it("finds a clause's end past an emoji where it is", () => {
+    expect(description(`a ${"😀".repeat(20)}${"x".repeat(100)}, ${"z".repeat(60)}`)).toBe(`a ${"😀".repeat(20)}${"x".repeat(100)}…`);
+  });
+
+  it("counts an emoji made of several as one character", () => {
+    expect(description(`${"a".repeat(48)}👨‍👩‍👧`, ["More."])).toBe(`${"a".repeat(48)}👨‍👩‍👧 More.`);
+  });
+
   it("adds more sentences in turn until the description says enough, and no more", () => {
     expect(description("A short line.", ["A second sentence, long enough to say enough.", "Never added."])).toBe("A short line. A second sentence, long enough to say enough.");
     expect(description("A short line.", ["Still short.", "A third sentence, long enough."])).toBe("A short line. Still short. A third sentence, long enough.");

@@ -28,6 +28,19 @@ const DANGLING = new RegExp(`[\\s,;:–—(·-]+(?:${[
 /** Where a clause ends, for a cut to fall on. */
 const CLAUSE = /[,;:،؛]/u;
 
+const SEGMENTER = new Intl.Segmenter("en", { granularity: "grapheme" });
+
+/**
+ * A text's characters as they are drawn: an emoji made of several, or a letter and its
+ * accents, is one, so that no cut falls inside it.
+ *
+ * @param text - The text
+ * @returns Its characters
+ */
+function characters(text: string): string[] {
+  return Array.from(SEGMENTER.segment(text), ({ segment }) => segment);
+}
+
 /**
  * How wide a text is drawn, a Japanese character counting for two.
  *
@@ -37,7 +50,7 @@ const CLAUSE = /[,;:،؛]/u;
 function width(text: string): number {
   let sum = 0;
 
-  for (const char of text) {
+  for (const char of characters(text)) {
     sum += WIDE.test(char) ? 2 : 1;
   }
 
@@ -52,14 +65,11 @@ function width(text: string): number {
  * @returns The cut text, with an ellipsis
  */
 function cutWords(text: string): string {
-  const room = text.slice(0, MAX);
+  const room = characters(text).slice(0, MAX);
   const space = room.lastIndexOf(" ");
-  let cut = space > MAX / 2 ? room.slice(0, space) : room.slice(0, MAX - 1);
-  const clause = [...cut].findLastIndex(char => CLAUSE.test(char));
-
-  if (clause >= MAX * 0.7) {
-    cut = cut.slice(0, clause);
-  }
+  const kept = room.slice(0, space > MAX / 2 ? space : MAX - 1);
+  const clause = kept.findLastIndex(char => CLAUSE.test(char));
+  let cut = (clause >= MAX * 0.7 ? kept.slice(0, clause) : kept).join("");
 
   // One word at a time, while the rest still says enough.
   for (let next = cut.replace(DANGLING, ""); next !== cut && width(next) >= MIN; next = cut.replace(DANGLING, "")) {
@@ -76,19 +86,22 @@ function cutWords(text: string): string {
  * @returns The cut text
  */
 function cutPhrases(text: string): string {
-  let room = "";
+  const room: string[] = [];
+  let used = 0;
 
-  for (const char of text) {
-    if (width(room + char) > MAX - 2) {
+  for (const char of characters(text)) {
+    used += width(char);
+
+    if (used > MAX - 2) {
       break;
     }
 
-    room += char;
+    room.push(char);
   }
 
   const comma = room.lastIndexOf("、");
 
-  return `${(comma >= 0 && width(room.slice(0, comma)) >= MIN ? room.slice(0, comma) : room)}…`;
+  return `${(comma >= 0 && width(room.slice(0, comma).join("")) >= MIN ? room.slice(0, comma) : room).join("")}…`;
 }
 
 /**
