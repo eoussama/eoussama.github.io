@@ -1,4 +1,5 @@
 import { loadItems } from "./lists";
+import { choose, namedPages } from "./random-pick";
 
 
 
@@ -46,7 +47,8 @@ function fetchListed(): Promise<string[]> {
 }
 
 /**
- * One page at random, among the site's own pages a link names and the lists' pages.
+ * One page at random, among the site's own pages a link names and the lists' pages
+ * (random-pick.ts).
  *
  * @param from - The link, or the random page's own element, naming the site's pages
  * @param pages - The lists' pages
@@ -54,16 +56,7 @@ function fetchListed(): Promise<string[]> {
  * @returns Its address, or null with nothing to pick from
  */
 function pick(from: HTMLElement, pages: string[], skip: string[]): string | null {
-  let own: string[] = [];
-
-  try {
-    own = JSON.parse(from.dataset.random ?? "[]") as string[];
-  }
-  catch {}
-
-  const paths = [...new Set([...own, ...pages].filter(Boolean).map(page => new URL(page, location.href).pathname))].filter(path => !skip.includes(path));
-
-  return paths[Math.floor(Math.random() * paths.length)] ?? null;
+  return choose([...namedPages(from.dataset.random), ...pages], skip, location.href);
 }
 
 /**
