@@ -32,7 +32,9 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `pnpm exec astro preview --port ${PORT}`,
+    // Alongside any preview already open while writing, which Astro would otherwise
+    // refuse to start beside, and leaves that one as it is.
+    command: `pnpm exec astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
