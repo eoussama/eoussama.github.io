@@ -63,7 +63,7 @@ Jev slots in as a fourth option, a model-quality judgment at close to the cost a
 
 The headline numbers are 193.6 times faster and 444.6 times cheaper, and I wanted to know where they come from before repeating them. They come from four workflows TypeSafe built, measured against the average of two frontier models, and TypeSafe themselves say they expect those numbers to be "on the higher end of real world gains". Fair enough, so let's do the math ourselves, with their own published prices.
 
-Say a decision needs 2,000 tokens of state, a command plus some context, and an LLM judging it answers in about 30 tokens. TypeSafe quotes LLM input prices "from $0.20 to $10" per million tokens, with output around five times the input price. That gives:
+Say a decision needs 2,000 tokens of state, a command plus some context, and an LLM judging it answers in about 30 tokens. TypeSafe quotes LLM input prices "from $0.20 to $10" per million tokens, with output around five times the input price. For Jev, a decision is only its input, $$2{,}000 \times \$0.042 / 10^6$$, and for an LLM, it's the input plus the answer, $$2{,}000\,p + 30 \times 5p$$, with $$p$$ the input price per token. That gives:
 
 | Who decides | Cost per decision | Compared to Jev |
 | --- | --- | --- |
@@ -72,6 +72,19 @@ Say a decision needs 2,000 tokens of state, a command plus some context, and an 
 | A frontier LLM ($10 per million input) | $0.0215 | about 256x |
 
 That table is the whole honesty problem in one place. Against a frontier model, the savings are huge. Against a cheap one, they're about five times, nice, but not a revolution. The real answer to "how much does Jev save" is "compared to what?"
+
+```chart
+title: What checking every tool call costs, as the calls add up
+x: { label: tool calls checked }
+y: { label: US dollars, min: 0 }
+series:
+  - name: frontier LLM
+    points: [[0, 0.0], [100, 2.15], [200, 4.3], [300, 6.45], [400, 8.6], [500, 10.75], [600, 12.9], [700, 15.05], [800, 17.2], [900, 19.35], [1000, 21.5]]
+  - name: cheap LLM
+    points: [[0, 0.0], [100, 0.043], [200, 0.086], [300, 0.129], [400, 0.172], [500, 0.215], [600, 0.258], [700, 0.301], [800, 0.344], [900, 0.387], [1000, 0.43]]
+  - name: Jev
+    points: [[0, 0.0], [100, 0.0084], [200, 0.0168], [300, 0.0252], [400, 0.0336], [500, 0.042], [600, 0.0504], [700, 0.0588], [800, 0.0672], [900, 0.0756], [1000, 0.084]]
+```
 
 Scale it up to a session where each of 300 tool calls gets checked, and that's $0.025 with Jev, $0.13 with a cheap model and $6.45 with a frontier one. Speed matters as much as price here. TypeSafe puts Jev at 70 to 500 milliseconds per call, so 300 checks add 21 to 150 seconds of waiting in total, while the frontier models in their own comparison take 3 seconds at best, that's 15 minutes added to a session just for checks. A check that slow never gets added in the first place, which is exactly why most agents don't have one.
 

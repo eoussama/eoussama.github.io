@@ -16,6 +16,15 @@ Say you're sending a message to a friend who's really good at guessing. Whenever
 
 That's how compression works, and has since Claude Shannon worked it out back in 1948. Whatever is predictable costs almost nothing to store, whatever is surprising costs a lot, so the better you can predict what comes next, the smaller the file gets.
 
+```chart
+title: A sure guess is nearly free, a surprise is not
+x: { label: how sure the model was the word would come (%), min: 0 }
+y: { label: bits it takes to store, min: 0 }
+series:
+  - name: cost
+    points: [[1, 6.64], [2, 5.64], [3, 5.06], [5, 4.32], [7, 3.84], [10, 3.32], [15, 2.74], [20, 2.32], [30, 1.74], [40, 1.32], [50, 1.0], [60, 0.74], [70, 0.51], [80, 0.32], [90, 0.15], [100, 0.0]]
+```
+
 Now put a language model in the friend's place. After "The capital of France is", it's almost sure the next word is "Paris", so storing "Paris" costs next to nothing. To get the text back, you run the same model on the other end, it makes the exact same guesses, and the text comes back exactly as it was, not a word changed.
 
 And it works scarily well. DeepMind tried it with Chinchilla 70B on enwik9, the first gigabyte of an old English Wikipedia dump and the classic test file for compressors. gzip gets it down to 32% of its size, Chinchilla got it down to 8.3% (_part of that is probably memory though, Wikipedia was in its training data_). It even beat PNG on images and FLAC on audio, two formats built exactly for that, while being trained mostly on text.

@@ -18,7 +18,26 @@ Three reasons, in order of how much they matter to me:
 
 ## What fits
 
-The rule of thumb is pretty simple, a model's weights take roughly its number of parameters times the bits per parameter. Quantized to 4 bits (_which costs surprisingly little quality_), an 8-billion-parameter model needs around 5 GB of memory once you count the overhead, and a 3B model needs about half that.
+The rule of thumb is pretty simple, a model's weights take roughly its number of parameters times the bits per parameter:
+
+$$
+\text{memory in bytes} \approx \text{parameters} \times \frac{\text{bits per parameter}}{8}
+$$
+
+```chart
+title: The weights alone, by the model's size
+x: { label: billions of parameters, min: 0 }
+y: { label: GB, min: 0 }
+series:
+  - name: 16 bits
+    points: [[1, 2.0], [3, 6.0], [8, 16.0], [14, 28.0], [32, 64.0], [70, 140.0]]
+  - name: 8 bits
+    points: [[1, 1.0], [3, 3.0], [8, 8.0], [14, 14.0], [32, 32.0], [70, 70.0]]
+  - name: 4 bits
+    points: [[1, 0.5], [3, 1.5], [8, 4.0], [14, 7.0], [32, 16.0], [70, 35.0]]
+```
+
+Quantized to 4 bits (_which costs surprisingly little quality_), an 8-billion-parameter model needs around 5 GB of memory once you count the overhead, and a 3B model needs about half that.
 
 So on an ordinary laptop, the sweet spot right now is somewhere between 1B and 8B parameters, Llama 3.1 8B, the new Llama 3.2 1B and 3B, Qwen 2.5, Gemma 2. Anything bigger wants a real GPU, or a Mac with a lot of unified memory.
 
