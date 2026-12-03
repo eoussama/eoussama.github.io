@@ -27,8 +27,9 @@ const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
  * @returns Minutes, at least one
  */
 export function readingTime(body = ""): number {
-  // A chart's data is looked at, not read (lib/prose-charts.ts).
-  const text = body.replace(/^```chart\n[\s\S]*?^```$/gm, "");
+  // A chart's data is looked at, not read (lib/prose-charts.ts): a block fenced with three
+  // backticks or tildes or more, whatever its lines end with.
+  const text = body.replace(/\r\n?/g, "\n").replace(/^(`{3,}|~{3,})chart\b[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "");
   const cjk = text.match(JAPANESE)?.length ?? 0;
   const words = text.replace(JAPANESE, " ").split(/\s+/).filter(Boolean).length;
 
@@ -94,7 +95,11 @@ async function readPosts(lang: Lang): Promise<Post[]> {
  * @returns The posts that list it among their projects
  */
 export async function postsAbout(project: string, lang: Lang): Promise<Post[]> {
-  return (await getPosts(lang)).filter(post => post.entry.data.projects.includes(project));
+  // A post is about a project when its English version says so, or the version in the
+  // page's language: a translation needn't repeat the list.
+  const english = new Set((await getPosts(DEFAULT_LANG)).filter(post => post.entry.data.projects.includes(project)).map(post => post.slug));
+
+  return (await getPosts(lang)).filter(post => english.has(post.slug) || post.entry.data.projects.includes(project));
 }
 
 /**

@@ -116,6 +116,18 @@ describe("readingTime", () => {
     expect(readingTime(`\`\`\`chart\n${words(400)}\n\`\`\`note\n${words(400)}\n\`\`\`\n${words(200)}`)).toBe(1);
   });
 
+  it("leaves a chart out whatever its lines end with", () => {
+    expect(readingTime(`\`\`\`chart\r\n${words(1000)}\r\n\`\`\`\r\n${words(200)}`)).toBe(1);
+    expect(readingTime(`\`\`\`chart\r${words(1000)}\r\`\`\`\r${words(200)}`)).toBe(1);
+  });
+
+  it("leaves a chart out however it is fenced, and closes it only with its own fence", () => {
+    expect(readingTime(`~~~chart\n${words(1000)}\n~~~\n${words(200)}`)).toBe(1);
+    expect(readingTime(`\`\`\`\`chart\n${words(400)}\n\`\`\`\n${words(400)}\n\`\`\`\`  \n${words(200)}`)).toBe(1);
+    expect(readingTime(`\`\`\`chart title\n${words(1000)}\n\`\`\`\n${words(200)}`)).toBe(1);
+    expect(readingTime(`\`\`\`charts\n${words(400)}\n\`\`\`\n${words(200)}`)).toBe(3);
+  });
+
   it("reads a chart that doesn't start its line, and other code, as text", () => {
     expect(readingTime(`${words(10)} \`\`\`chart\n${words(390)}\n\`\`\``)).toBe(2);
     expect(readingTime(`\`\`\`js\n${words(400)}\n\`\`\``)).toBe(2);
@@ -220,6 +232,20 @@ describe("postsAbout", () => {
     expect(rows(await lib.postsAbout("dx", "ja")).map(([slug, lang]) => [slug, lang])).toEqual([["config", "ja"], ["lint", "en"]]);
     expect(rows(await lib.postsAbout("core", "en")).map(([slug]) => slug)).toEqual(["core", "lint"]);
     expect(await lib.postsAbout("circus", "en")).toEqual([]);
+  });
+
+  it("goes by the English version's list too, where a translation doesn't repeat it", async () => {
+    vi.stubEnv("DEV", false);
+    stub.setCollection("posts", [
+      post("about/en", { date: new Date("2026-02-01T00:00:00Z"), projects: ["dx"] }),
+      post("about/fr", { date: new Date("2026-02-01T00:00:00Z") }),
+      post("own/fr", { date: new Date("2026-01-01T00:00:00Z"), projects: ["dx"] }),
+      post("other/en", { date: new Date("2026-03-01T00:00:00Z"), projects: ["core"] }),
+      post("other/fr", { date: new Date("2026-03-01T00:00:00Z"), projects: ["core"] }),
+    ]);
+
+    expect(rows(await lib.postsAbout("dx", "fr")).map(([slug, lang]) => [slug, lang])).toEqual([["about", "fr"], ["own", "fr"]]);
+    expect(rows(await lib.postsAbout("dx", "en")).map(([slug]) => slug)).toEqual(["about"]);
   });
 });
 
