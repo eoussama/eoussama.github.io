@@ -20,7 +20,7 @@ So the small model's job shrinks down to three things, understand the question, 
 
 The ones that pay off the most:
 
-- **Retrieval over my own data**, the setup from my last post, Notion databases queried by their properties, Obsidian notes searched by section.
+- **Retrieval over my own data**, the setup from my [RAG post](../rag-over-notion-and-obsidian/), Notion databases queried by their properties, Obsidian notes searched by section.
 - **Web search**, for anything recent or public, so the model reads the results instead of its memory.
 - **Code**, for dates, sums, unit conversions, a model doing arithmetic in its head will get it wrong eventually, one that calls a function won't.
 
