@@ -136,7 +136,7 @@ describe("canonicalLang", () => {
   });
 
   it("finds a language only as a key of the lead", () => {
-    write(["projects", "dx.yaml"], "long:\n  en: Not in es: this one\n");
+    write(["projects", "dx.yaml"], "long:\n  en: \"Not in\n    es: this one\"\n");
 
     expect(canonicalLang("projects/dx/", "es")).toBe("en");
   });
@@ -148,10 +148,17 @@ describe("canonicalLang", () => {
     expect(canonicalLang("projects/dx/", "ar")).toBe("en");
   });
 
-  it("reads a lead indented with tabs", () => {
-    write(["projects", "dx.yaml"], "long:\n\ten: The lead.\n\tit: L'introduzione.");
+  it("reads a lead however its YAML writes it: Windows' line ends, a comment, on one line", () => {
+    for (const text of [
+      "name: dx\r\nlong:\r\n  en: The lead.\r\n  it: L'introduzione.\r\n",
+      "long: # Both.\n  en: The lead.\n  it: L'introduzione.\n",
+      "long: { en: The lead., it: L'introduzione. }\n",
+    ]) {
+      write(["projects", "dx.yaml"], text);
 
-    expect(canonicalLang("projects/dx/", "it")).toBe("it");
+      expect(canonicalLang("projects/dx/", "it"), text).toBe("it");
+      expect(canonicalLang("projects/dx/", "fr"), text).toBe("en");
+    }
   });
 
   it("reads only a project's own page as the project", () => {

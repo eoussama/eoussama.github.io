@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 
+import { parse } from "yaml";
+
 
 
 /*
@@ -53,9 +55,9 @@ function leadIn(id: string, lang: string): boolean {
     return true;
   }
 
-  const long = /^long:\n((?:[ \t].*\n?)*)/m.exec(readFileSync(file, "utf8"))?.[1];
+  const long = (parse(readFileSync(file, "utf8")) as { long?: Record<string, unknown> } | null)?.long;
 
-  return long === undefined || new RegExp(`^[ \\t]+${lang}:`, "m").test(long);
+  return !long || long[lang] !== undefined;
 }
 
 /**
