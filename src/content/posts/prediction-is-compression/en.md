@@ -8,7 +8,7 @@ tags: [AI, LLM, Compression]
 
 You've probably heard it by now, "LLMs are just compression". Ted Chiang called ChatGPT [a blurry JPEG of the web](https://www.newyorker.com/tech/annals-of-technology/chatgpt-is-a-blurry-jpeg-of-the-web) back in 2023, and DeepMind later put out a paper literally titled [Language Modeling Is Compression](https://arxiv.org/abs/2309.10668). Some people say it to sound deep, others to sound dismissive, and I wanted to know which part of it is actually true.
 
-Turns out it is true, just not in the way most people mean it. LLMs aren't special here, predicting and compressing are the same thing, and LLMs just happen to be the best predictors of text we have.
+A while back, I took apart the other line people love, "LLMs are just expensive autocomplete", and it came down to one thing, [autocomplete is prediction](../autocomplete-is-prediction/). This one comes down to the same thing. It is true, just not in the way most people mean it, LLMs aren't special here, predicting and compressing are the same thing, and LLMs just happen to be the best predictors of text we have.
 
 ## Guessing well is compressing
 
