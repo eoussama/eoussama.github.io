@@ -10,6 +10,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
 import { tryCatch } from "@eoussama/core";
+import { parse } from "yaml";
 
 import { fetchRepo, repoSlug } from "../src/lib/github-api.ts";
 
@@ -25,21 +26,20 @@ async function main() {
   const target = new URL("../src/data/github.json", import.meta.url);
 
   const files = (await readdir(projects)).filter(file => file.endsWith(".yaml"));
-  const slugs: string[] = [];
+  // Each repository once, however many projects name it, and however they write it.
+  const slugs = new Set<string>();
 
   for (const file of files) {
-    const text = await readFile(new URL(file, projects), "utf8");
-    // One repository on the line, or a list of them under it.
-    const one = /^repo:[ \t]*(\S+)/m.exec(text)?.[1];
-    const list = /^repo:\s*\n((?:[ \t]+- \S+\n?)+)/m.exec(text)?.[1] ?? "";
+    // One repository, a list of them, or none (null): as the content schema has it.
+    const { repo } = (parse(await readFile(new URL(file, projects), "utf8")) ?? {}) as { repo?: unknown };
 
-    [one, ...[...list.matchAll(/- (\S+)/g)].map(m => m[1])].filter((url): url is string => !!url).forEach(url => slugs.push(repoSlug(url)));
+    [repo].flat().filter((url): url is string => typeof url === "string").forEach(url => slugs.add(repoSlug(url)));
   }
 
   const snapshot: Snapshot = { fetchedAt: new Date().toISOString(), repos: {} };
   let failed = 0;
 
-  for (const slug of slugs.sort()) {
+  for (const slug of [...slugs].sort()) {
     const [error, stats] = await tryCatch(() => fetchRepo(slug, process.env.GITHUB_TOKEN));
 
     if (error) {
@@ -60,7 +60,7 @@ async function main() {
   }
 
   await writeFile(target, `${JSON.stringify(snapshot, null, 2)}\n`);
-  console.log(`Saved ${slugs.length} repositories to src/data/github.json`);
+  console.log(`Saved ${slugs.size} repositories to src/data/github.json`);
 }
 
 main();

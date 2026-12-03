@@ -17,18 +17,22 @@ vi.mock("~/lib/github-api", async importOriginal => ({ ...(await importOriginal<
 const PROJECTS = new URL("../../src/content/projects/", import.meta.url).href;
 const TARGET = new URL("../../src/data/github.json", import.meta.url).href;
 
-/** The projects' files: one repository on the line, a list of them, none, a list indented with a tab. */
+/**
+ * The projects' files: one repository on the line, a list of them (one named again,
+ * written another way), none, a list flush with its key, and an empty file.
+ */
 const FILES: Record<string, string> = {
   "zeta.yaml": "name: zeta\norder: 3\nrepo: https://github.com/eoussama/Zeta\nlinks:\n  - https://www.npmjs.com/package/zeta\n",
-  "circus.yaml": "name: circus\norg: nakamaorg\nrepo:\n  - https://github.com/nakamaorg/circus\n  - https://github.com/nakamaorg/circus-api/\nlive: https://circus.example\n",
-  "secret.yaml": "name: secret\nkind: private\nblurb:\n  en: Its repo: is private.\n",
-  "tabbed.yaml": "name: tabbed\nrepo:\n\t- https://github.com/eoussama/Tabbed",
+  "circus.yaml": "name: circus\norg: nakamaorg\nrepo:\n  - https://github.com/nakamaorg/circus\n  - https://github.com/nakamaorg/circus-api/\n  - https://github.com/eoussama/zeta/\nlive: https://circus.example\n",
+  "secret.yaml": "name: secret\nkind: private\nrepo: null\nblurb:\n  en: \"Its repo: is private.\"\n",
+  "flush.yaml": "name: flush\nrepo:\n- https://github.com/eoussama/Flush\n",
+  "empty.yaml": "",
   "README.md": "repo: https://github.com/eoussama/readme\n",
   "old.yml": "repo: https://github.com/eoussama/old\n",
 };
 
-/** Every repository the files name, in order. */
-const SLUGS = ["eoussama/tabbed", "eoussama/zeta", "nakamaorg/circus", "nakamaorg/circus-api"];
+/** Every repository the files name, once each, in order. */
+const SLUGS = ["eoussama/flush", "eoussama/zeta", "nakamaorg/circus", "nakamaorg/circus-api"];
 
 /**
  * What GitHub knows of a repository.
@@ -95,7 +99,8 @@ describe("github-snapshot", () => {
       ["zeta.yaml", "utf8"],
       ["circus.yaml", "utf8"],
       ["secret.yaml", "utf8"],
-      ["tabbed.yaml", "utf8"],
+      ["flush.yaml", "utf8"],
+      ["empty.yaml", "utf8"],
     ]);
   });
 
@@ -116,7 +121,7 @@ describe("github-snapshot", () => {
   it("saves what GitHub says of them, and when", async () => {
     await run("Saved 4 repositories to src/data/github.json", log);
 
-    const snapshot = { fetchedAt: "2026-12-03T10:00:00.000Z", repos: { "eoussama/tabbed": stats(1), "eoussama/zeta": stats(2), "nakamaorg/circus": stats(3), "nakamaorg/circus-api": stats(4) } };
+    const snapshot = { fetchedAt: "2026-12-03T10:00:00.000Z", repos: { "eoussama/flush": stats(1), "eoussama/zeta": stats(2), "nakamaorg/circus": stats(3), "nakamaorg/circus-api": stats(4) } };
 
     expect(writeFile).toHaveBeenCalledTimes(1);
     expect((writeFile.mock.calls[0]![0] as URL).href).toBe(TARGET);
@@ -128,7 +133,7 @@ describe("github-snapshot", () => {
     await run("Saved 4 repositories to src/data/github.json", log);
 
     expect(log.mock.calls).toEqual([
-      ["✓ eoussama/tabbed ★1"],
+      ["✓ eoussama/flush ★1"],
       ["✓ eoussama/zeta ★2"],
       ["✓ nakamaorg/circus ★3"],
       ["✓ nakamaorg/circus-api ★4"],
@@ -158,7 +163,7 @@ describe("github-snapshot", () => {
       ["✗ nakamaorg/circus: GitHub answered 404 for nakamaorg/circus"],
       ["2 repositories failed; the snapshot was left as it was."],
     ]);
-    expect(log.mock.calls).toEqual([["✓ eoussama/tabbed ★1"], ["✓ nakamaorg/circus-api ★4"]]);
+    expect(log.mock.calls).toEqual([["✓ eoussama/flush ★1"], ["✓ nakamaorg/circus-api ★4"]]);
     expect(writeFile).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(1);
   });
