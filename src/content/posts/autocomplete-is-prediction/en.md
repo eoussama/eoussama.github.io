@@ -28,15 +28,18 @@ The problem is that counting doesn't scale. To predict the next word of a whole 
 
 Frank Rosenblatt came up with it in 1958, and it's honestly simple. It takes a few numbers in, multiplies each one by a weight, adds them up with a bias, and decides:
 
-```text
-z = w1·x1 + w2·x2 + b
-ŷ = 1 if z > 0, otherwise 0
-```
+$$
+z = w_1 x_1 + w_2 x_2 + b
+$$
 
-- **The inputs** (`x1`, `x2`) are whatever you know about the situation, as numbers.
-- **The weights** (`w1`, `w2`) say how much each input matters, and in which direction.
-- **The bias** (`b`) says how easily it says yes, whatever the inputs are. Think of it as a threshold.
-- **The activation**, that "1 if z > 0" step at the end, turns the sum into a decision.
+$$
+\hat{y} = \begin{cases} 1 & \text{if } z > 0 \\ 0 & \text{otherwise} \end{cases}
+$$
+
+- **The inputs** ($$x_1$$, $$x_2$$) are whatever you know about the situation, as numbers.
+- **The weights** ($$w_1$$, $$w_2$$) say how much each input matters, and in which direction.
+- **The bias** ($$b$$) says how easily it says yes, whatever the inputs are. Think of it as a threshold.
+- **The activation**, that "1 if $$z > 0$$" step at the end, turns the sum into a decision.
 
 That's it, a weighted vote with a threshold. The interesting part is that nobody sets the weights by hand, the perceptron learns them from data.
 
@@ -44,12 +47,12 @@ That's it, a weighted vote with a threshold. The interesting part is that nobody
 
 Let's build the smallest autocomplete possible, one that decides whether to suggest "morning". It gets two inputs:
 
-- `x1`, is the previous word "good"? (1 or 0)
-- `x2`, is it before noon? (1 or 0)
+- $$x_1$$, is the previous word "good"? (1 or 0)
+- $$x_2$$, is it before noon? (1 or 0)
 
 And here's the data it learns from, it should only suggest "morning" when both are true:
 
-| Previous word is "good" (`x1`) | Before noon (`x2`) | Suggest "morning"? (`y`) |
+| Previous word is "good" ($$x_1$$) | Before noon ($$x_2$$) | Suggest "morning"? ($$y$$) |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | 0 | 1 | 0 |
@@ -58,101 +61,140 @@ And here's the data it learns from, it should only suggest "morning" when both a
 
 Rosenblatt's learning rule is just as simple as the perceptron itself. For each row, make a guess, compare it with the right answer, and nudge the weights by the difference:
 
-```text
-error = y − ŷ
-w1 = w1 + error · x1
-w2 = w2 + error · x2
-b  = b  + error
-```
+$$
+\begin{gathered}
+\text{error} = y - \hat{y} \\
+w_1 \leftarrow w_1 + \text{error} \cdot x_1 \\
+w_2 \leftarrow w_2 + \text{error} \cdot x_2 \\
+b \leftarrow b + \text{error}
+\end{gathered}
+$$
 
-If the guess was right, the error is 0 and nothing changes. If it said no when it should've said yes, the error is 1, and every weight whose input was on goes up, so next time, the sum comes out higher. And the other way around.
+Read the arrows as "becomes". If the guess was right, the error is 0 and nothing changes. If it said no when it should've said yes, the error is 1, and every weight whose input was on goes up, so next time, the sum comes out higher. And the other way around.
 
 Let's run it, starting with every weight and the bias at 0:
 
-- **Rows 1 to 3**, `z` is 0, so it says no, which is right, nothing changes.
-- **Row 4** ("good", before noon), `z` is still 0, so it says no, but the answer is yes. The error is 1, so `w1`, `w2` and `b` all go up to 1.
-- **Second pass, row 1** (neither), now `z = 1`, so it says yes, wrong. The error is −1, and since both inputs are 0, only the bias moves, down to 0.
+- **Rows 1 to 3**, $$z$$ is 0, so it says no, which is right, nothing changes.
+- **Row 4** ("good", before noon), $$z$$ is still 0, so it says no, but the answer is yes. The error is 1, so $$w_1$$, $$w_2$$ and $$b$$ all go up to 1.
+- **Second pass, row 1** (neither), now $$z = 1$$, so it says yes, wrong. The error is −1, and since both inputs are 0, only the bias moves, down to 0.
 
-And so on. By the sixth pass over the data, it doesn't make a single mistake anymore, with `w1 = 2`, `w2 = 1` and `b = −2`. Let's check:
+And so on. By the sixth pass over the data, it doesn't make a single mistake anymore, with $$w_1 = 2$$, $$w_2 = 1$$ and $$b = -2$$. Let's check:
 
-| `x1` | `x2` | `z = 2·x1 + 1·x2 − 2` | Suggests "morning"? |
+| $$x_1$$ | $$x_2$$ | $$z = 2x_1 + x_2 - 2$$ | Suggests "morning"? |
 | --- | --- | --- | --- |
 | 0 | 0 | −2 | No |
 | 0 | 1 | −1 | No |
 | 1 | 0 | 0 | No |
 | 1 | 1 | 1 | Yes |
 
-Notice the bias doing its job. Without it, saying no to the two middle rows would need `w1` and `w2` both at 0 or below, and then the last row couldn't add up to more than 0 either, so it could never say yes. The bias is what lets the perceptron say "not unless I have a good reason".
+Notice the bias doing its job. Without it, saying no to the two middle rows would need $$w_1$$ and $$w_2$$ both at 0 or below, and then the last row couldn't add up to more than 0 either, so it could never say yes. The bias is what lets the perceptron say "not unless I have a good reason".
 
-If you plot the four rows as points, what the perceptron learned is a straight line, `2·x1 + x2 − 2 = 0`, with the "yes" point on one side and the three "no" points on the other. And that's all a single perceptron can ever do, draw one straight line.
+If you plot the four rows as points, what the perceptron learned is a straight line, $$2x_1 + x_2 - 2 = 0$$, with the "yes" point on one side and the three "no" points on the other. And that's all a single perceptron can ever do, draw one straight line.
 
 ## Where one perceptron gives up
 
 Now change the rule, say the answer should be yes when exactly one of the two inputs is on, but not both. That's XOR:
 
-| `x1` | `x2` | `y` |
+| $$x_1$$ | $$x_2$$ | $$y$$ |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | 0 | 1 | 1 |
 | 1 | 0 | 1 |
 | 1 | 1 | 0 |
 
+```chart
+title: XOR's four rows, as points
+aspect: 1.6
+x: { label: x₁, min: -0.25, max: 1.25, ticks: [0, 1] }
+y: { label: x₂, min: -0.25, max: 1.25, ticks: [0, 1] }
+series:
+  - name: "yes (1)"
+    kind: points
+    points: [[0, 1], [1, 0]]
+  - name: "no (0)"
+    kind: points
+    points: [[0, 0], [1, 1]]
+```
+
 Try drawing one straight line that puts the two yes points on one side and the two no points on the other. You can't, and neither can the perceptron, no matter how long it trains. Marvin Minsky and Seymour Papert made a big deal of exactly this in their 1969 book *Perceptrons*, and the excitement around perceptrons cooled off for years after.
 
 The fix is to stack them. Put two perceptrons side by side, then a third one on top that reads their answers:
 
-```text
-h1 = 1 if x1 + x2 − 0.5 > 0     (at least one is on)
-h2 = 1 if −x1 − x2 + 1.5 > 0    (not both are on)
-ŷ  = 1 if h1 + h2 − 1.5 > 0     (both of the above)
-```
+| Neuron | Says 1 when | In words |
+| --- | --- | --- |
+| $$h_1$$ | $$x_1 + x_2 - 0.5 > 0$$ | at least one is on |
+| $$h_2$$ | $$-x_1 - x_2 + 1.5 > 0$$ | not both are on |
+| $$\hat{y}$$ | $$h_1 + h_2 - 1.5 > 0$$ | both of the above |
 
 At least one, and not both, that's exactly XOR. The two in the middle are called a hidden layer, and with layers, a network can draw as many lines as it needs, and combine them into any shape.
 
-But I picked those weights by hand. With three neurons that's fine, with millions, nobody can, so the network has to learn them, and here Rosenblatt's rule hits a wall. It only works when you know the right answer for a neuron, and for the hidden ones, nobody does. The data says what the output should be, it says nothing about what `h1` should be.
+But I picked those weights by hand. With three neurons that's fine, with millions, nobody can, so the network has to learn them, and here Rosenblatt's rule hits a wall. It only works when you know the right answer for a neuron, and for the hidden ones, nobody does. The data says what the output should be, it says nothing about what $$h_1$$ should be.
 
 ## How wrong, and which way
 
 The first problem is the step at the end. It's either 0 or 1, so a small change in a weight usually changes nothing at all, and that tells you nothing about which way to move it. So we swap it for something smooth, the sigmoid:
 
-```text
-σ(z) = 1 / (1 + e^(−z))
+$$
+\sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+It squeezes any number into something between 0 and 1. $$\sigma(0)$$ is 0.5, $$\sigma(2)$$ is about 0.88, $$\sigma(-2)$$ about 0.12. Now the output isn't a yes or a no anymore, it's how sure the network is, and that's exactly what a keyboard needs, "I'm 88% sure the next word is morning".
+
+```chart
+title: The step jumps, the sigmoid slides
+x: { label: z }
+y: { label: output, min: 0, max: 1 }
+series:
+  - name: sigmoid
+    points: [[-6, 0.0025], [-5.5, 0.0041], [-5, 0.0067], [-4.5, 0.011], [-4, 0.018], [-3.5, 0.0293], [-3, 0.0474], [-2.5, 0.0759], [-2, 0.1192], [-1.5, 0.1824], [-1, 0.2689], [-0.5, 0.3775], [0, 0.5], [0.5, 0.6225], [1, 0.7311], [1.5, 0.8176], [2, 0.8808], [2.5, 0.9241], [3, 0.9526], [3.5, 0.9707], [4, 0.982], [4.5, 0.989], [5, 0.9933], [5.5, 0.9959], [6, 0.9975]]
+  - name: step
+    points: [[-6, 0], [0, 0], [0, 1], [6, 1]]
 ```
 
-It squeezes any number into something between 0 and 1. `σ(0)` is 0.5, `σ(2)` is about 0.88, `σ(−2)` about 0.12. Now the output isn't a yes or a no anymore, it's how sure the network is, and that's exactly what a keyboard needs, "I'm 88% sure the next word is morning".
+Then we need a number for how wrong a guess was, the loss. The usual one is cross-entropy:
 
-Then we need a number for how wrong a guess was, the loss. The usual one is cross-entropy, which is `−ln(ŷ)` when the answer is yes, and `−ln(1 − ŷ)` when it's no. Being 50% sure costs 0.69, being 99% sure and right costs 0.01, and being 99% sure and wrong costs 4.6. Confidently wrong is punished hard, which is the point.
+$$
+L = \begin{cases} -\ln \hat{y} & \text{if the answer is yes} \\ -\ln(1 - \hat{y}) & \text{if it's no} \end{cases}
+$$
 
-Training now means bringing that loss down, and for that we need to know, for each weight, which way to move it to make the loss smaller. That's the gradient, and we get it with the chain rule, the loss depends on `ŷ`, which depends on `z`, which depends on the weight:
+Being 50% sure costs 0.69, being 99% sure and right costs 0.01, and being 99% sure and wrong costs 4.6. Confidently wrong is punished hard, which is the point.
 
-```text
-∂L/∂w1 = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w1
-```
+Training now means bringing that loss down, and for that we need to know, for each weight, which way to move it to make the loss smaller. That's the gradient, and we get it with the chain rule, the loss depends on $$\hat{y}$$, which depends on $$z$$, which depends on the weight:
+
+$$
+\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z} \cdot \frac{\partial z}{\partial w_1}
+$$
 
 With a sigmoid and cross-entropy, all of that simplifies beautifully:
 
-```text
-∂L/∂w1 = (ŷ − y) · x1
-∂L/∂w2 = (ŷ − y) · x2
-∂L/∂b  = (ŷ − y)
-```
+$$
+\begin{gathered}
+\frac{\partial L}{\partial w_1} = (\hat{y} - y)\, x_1 \\
+\frac{\partial L}{\partial w_2} = (\hat{y} - y)\, x_2 \\
+\frac{\partial L}{\partial b} = \hat{y} - y
+\end{gathered}
+$$
 
 Look familiar? It's Rosenblatt's rule again, except the error isn't just 0 or 1 anymore, it's how far off the guess was. Let's try it on our "good morning" row, with everything starting at 0 and a learning rate of 1:
 
-- `z = 0`, so `ŷ = σ(0) = 0.5`, and the right answer is 1, so `ŷ − y = −0.5`, and the loss is 0.69.
-- Each weight moves against its gradient, `w1 = 0 − 1 · (−0.5) · 1 = 0.5`, same for `w2`, and `b` also ends up at 0.5.
-- Now `z = 0.5 + 0.5 + 0.5 = 1.5`, so `ŷ = σ(1.5) ≈ 0.82`, and the loss drops to 0.20.
+- $$z = 0$$, so $$\hat{y} = \sigma(0) = 0.5$$, and the right answer is 1, so $$\hat{y} - y = -0.5$$, and the loss is 0.69.
+- Each weight moves against its gradient, $$w_1 = 0 - 1 \cdot (-0.5) \cdot 1 = 0.5$$, same for $$w_2$$, and $$b$$ also ends up at 0.5.
+- Now $$z = 0.5 + 0.5 + 0.5 = 1.5$$, so $$\hat{y} = \sigma(1.5) \approx 0.82$$, and the loss drops to 0.20.
 
 One step, and the network went from a coin flip to 82% sure. Do that over and over, across all the rows, and that's gradient descent.
 
 ## Backpropagation
 
-Now the hidden layer. The trick is to keep applying the chain rule, backwards through the network. The output's error is `ŷ − y`, like before. Each hidden neuron then gets its share of the blame, depending on how much it weighs in the output (its weight to the output) and how much its own output could still move (the sigmoid's slope, `h · (1 − h)`):
+Now the hidden layer. The trick is to keep applying the chain rule, backwards through the network. The output's error is $$\hat{y} - y$$, like before. Each hidden neuron then gets its share of the blame, depending on how much it weighs in the output (its weight to the output) and how much its own output could still move (the sigmoid's slope, $$h(1 - h)$$):
 
-```text
-δ  = ŷ − y                    (the output's error)
-δh = δ · w_out · h · (1 − h)  (a hidden neuron's share of it)
-```
+$$
+\begin{gathered}
+\delta = \hat{y} - y \\
+\delta_h = \delta \cdot w_{\text{out}} \cdot h\,(1 - h)
+\end{gathered}
+$$
+
+The first is the output's error, the second is a hidden neuron's share of it.
 
 And every weight's gradient is then the error of the neuron it feeds into, times the input that came through it. Errors flow backwards, from the output to the first layer, which is why it's called backpropagation. The idea had been around in different forms, but it was the 1986 paper by David Rumelhart, Geoffrey Hinton and Ronald Williams that made it stick, and it's still how pretty much every neural network is trained today.
 
@@ -215,7 +257,20 @@ Run it, and you get this:
 [1, 1] 0 0.0003
 ```
 
-The thing a single perceptron could never learn, learned, and nobody told the hidden neurons what to do. One heads-up if you play with it though, change the starting weights and it can get stuck around 0.5 for two of the rows (_XOR is famous for that_), with these ones, it doesn't.
+The thing a single perceptron could never learn, learned, and nobody told the hidden neurons what to do. It didn't happen smoothly either, here's the loss, averaged over the four rows, as it trains:
+
+```chart
+title: The XOR network's loss, pass after pass
+x: { label: passes over the data, max: 1000 }
+y: { label: loss, min: 0 }
+series:
+  - name: loss
+    points: [[0, 0.696], [25, 0.694], [50, 0.693], [75, 0.689], [100, 0.676], [125, 0.622], [150, 0.551], [175, 0.524], [200, 0.512], [225, 0.506], [250, 0.502], [275, 0.5], [300, 0.498], [325, 0.497], [350, 0.496], [375, 0.495], [400, 0.494], [425, 0.493], [450, 0.492], [475, 0.49], [500, 0.481], [510, 0.462], [520, 0.407], [525, 0.369], [530, 0.312], [540, 0.177], [550, 0.102], [560, 0.071], [575, 0.049], [600, 0.032], [625, 0.024], [650, 0.019], [675, 0.016], [700, 0.014], [725, 0.012], [750, 0.011], [775, 0.01], [800, 0.009], [825, 0.008], [850, 0.007], [875, 0.007], [900, 0.006], [925, 0.006], [950, 0.006], [975, 0.005], [1000, 0.005]]
+```
+
+For a few hundred passes, it's stuck answering about 0.58 for all three rows that have an input on, basically OR, then around pass 520, the hidden layer finds the split and the loss falls off a cliff.
+
+One heads-up if you play with it though, change the starting weights and it can stay stuck for good, with two of the rows around 0.5 (_XOR is famous for that_). With these ones, it gets out.
 
 ## Back to autocomplete
 
