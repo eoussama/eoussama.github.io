@@ -6,7 +6,9 @@ import { defineConfig } from "astro/config";
 import { canonicalLang } from "./src/lib/canonical";
 import { CODE_THEMES } from "./src/lib/code-themes";
 import csp from "./src/lib/csp";
+import proseCharts from "./src/lib/prose-charts";
 import proseLinks from "./src/lib/prose-links";
+import proseMath from "./src/lib/prose-math";
 
 
 
@@ -94,6 +96,10 @@ export default defineConfig({
     sitemap({ filter: listed }),
     // Links out of a post get the site's arrow and new tab; its headings link to themselves.
     proseLinks(site),
+    // A post's math, in TeX between double dollars, becomes MathML.
+    proseMath(),
+    // A post's ```chart blocks of data become charts.
+    proseCharts(),
     // What the pages may run and load, written into each once they are built.
     csp(),
   ],
@@ -101,6 +107,9 @@ export default defineConfig({
     plugins: [woff2Only],
   },
   markdown: {
+    // Not code to color: a chart's data, which is drawn instead (src/lib/prose-charts.ts).
+    // Math never is.
+    syntaxHighlight: { type: "shiki", excludeLangs: ["chart"] },
     shikiConfig: {
       // Catppuccin, adjusted to AA contrast; the page picks a mode with CSS.
       themes: CODE_THEMES,

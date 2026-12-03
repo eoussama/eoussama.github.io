@@ -27,8 +27,10 @@ const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
  * @returns Minutes, at least one
  */
 export function readingTime(body = ""): number {
-  const cjk = body.match(JAPANESE)?.length ?? 0;
-  const words = body.replace(JAPANESE, " ").split(/\s+/).filter(Boolean).length;
+  // A chart's data is looked at, not read (lib/prose-charts.ts).
+  const text = body.replace(/^```chart\n[\s\S]*?^```$/gm, "");
+  const cjk = text.match(JAPANESE)?.length ?? 0;
+  const words = text.replace(JAPANESE, " ").split(/\s+/).filter(Boolean).length;
 
   return Math.max(1, Math.round(words / 200 + cjk / 400));
 }

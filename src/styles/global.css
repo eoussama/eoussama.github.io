@@ -35,6 +35,12 @@
   --shade-far: rgba(30, 34, 48, 0.2);
   --shade-reach: 10px;
   --shade-blur: 16px;
+  /* A post's charts: three slots in a fixed order, the first the site's own accent,
+     each told apart from the others by color-blind eyes too, and against the page,
+     in each theme. Measured, not picked by eye (src/lib/prose-charts.ts). */
+  --chart-1: #5b4bc4;
+  --chart-2: #d4612a;
+  --chart-3: #0d8b78;
 
   color-scheme: light;
 }
@@ -58,6 +64,9 @@
   --shade-far: rgba(0, 0, 0, 0.6);
   --shade-reach: 12px;
   --shade-blur: 18px;
+  --chart-1: #9a8cee;
+  --chart-2: #e0773f;
+  --chart-3: #2fae98;
 
   color-scheme: dark;
 }
@@ -4781,6 +4790,253 @@ button.chip {
   background: var(--line);
 }
 
+/* ---------- Math: MathML, set as the site is built (src/lib/prose-math.ts) ---------- */
+
+/* The browser lays it out, in a font made for math where the system has one; always
+   left to right, as math reads, on a right-to-left page too. */
+.prose math {
+  font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math;
+  direction: ltr;
+}
+
+/* A formula set apart scrolls sideways on a narrow screen rather than run off it. */
+.prose .math-block {
+  margin: 0 0 22px;
+  padding-block: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ---------- Charts: drawn as the site is built (src/lib/prose-charts.ts) ---------- */
+
+/* The marks are an SVG stretched to the plot's box; the words are laid over it, so
+   they keep the page's type at any width. Always left to right, as their axes run. */
+.chart {
+  margin: 0 0 22px;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.chart [data-s="1"] {
+  --c: var(--chart-1);
+}
+
+.chart [data-s="2"] {
+  --c: var(--chart-2);
+}
+
+.chart [data-s="3"] {
+  --c: var(--chart-3);
+}
+
+.chart-title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+/* Room on the left for the values up the side, and on the right for half the last
+   value along the bottom. */
+.chart-box {
+  padding-inline: 38px 18px;
+}
+
+.chart-yl {
+  display: block;
+  margin: 0 0 8px -38px;
+}
+
+.chart-xl {
+  display: block;
+  margin-top: 6px;
+  text-align: end;
+}
+
+.chart-plot {
+  position: relative;
+  aspect-ratio: var(--chart-aspect, 16 / 9);
+  min-height: 150px;
+  margin-bottom: 24px;
+  touch-action: pan-y;
+}
+
+.chart-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Strokes keep their width however the box stretches the drawing. */
+.chart-plot path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.chart-axis {
+  stroke: color-mix(in srgb, var(--mut) 55%, transparent);
+  stroke-width: 1px;
+}
+
+.chart-line {
+  stroke: var(--c);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A point, ringed in the page's color, so it stays clear where it meets a line or
+   another point. */
+.chart-ring {
+  stroke: var(--bg);
+  stroke-width: 13px;
+  stroke-linecap: round;
+}
+
+.chart-dot {
+  stroke: var(--c);
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+
+.chart-cross {
+  display: none;
+  stroke: var(--mut);
+  stroke-width: 1px;
+}
+
+.chart-plot[data-at] .chart-cross {
+  display: inline;
+}
+
+.chart-tick {
+  position: absolute;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chart-ty {
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+.chart-tx {
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+}
+
+/* A line's name at its end, over it, or under it at the top of the plot. */
+.chart-end {
+  position: absolute;
+  color: var(--ink);
+  white-space: nowrap;
+  transform: translate(-100%, calc(-100% - 6px));
+}
+
+.chart-end[data-below] {
+  transform: translate(-100%, 6px);
+}
+
+/* The hover readout (src/scripts/charts.ts): the value first, the name after. It sits
+   beside the hairline, at the top of the plot, or beside the point it reads; on the
+   right, or on the left past the middle. */
+.chart-tip {
+  position: absolute;
+  top: 4px;
+  z-index: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 14px var(--shade-near);
+  white-space: nowrap;
+  transform: translateX(12px);
+  pointer-events: none;
+}
+
+.chart-tip[data-side="end"] {
+  transform: translateX(calc(-100% - 12px));
+}
+
+.chart-tip[data-point] {
+  transform: translate(14px, -50%);
+}
+
+.chart-tip[data-point][data-side="end"] {
+  transform: translate(calc(-100% - 14px), -50%);
+}
+
+.chart-tip p {
+  margin: 0;
+}
+
+.chart-tip strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A short stroke of the series' color for a line, a dot for points. */
+.chart-key {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-inline-end: 6px;
+  border-radius: 1px;
+  background: var(--c);
+  vertical-align: middle;
+}
+
+.chart-key[data-kind="points"] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.prose .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--ink);
+  list-style: none;
+}
+
+.prose .chart-legend li {
+  margin: 0;
+}
+
+.chart-data summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+/* Every value, under the chart: a long series scrolls in its own box. */
+.prose .chart-data table {
+  max-height: 300px;
+  margin: 8px 0 0;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.prose .chart-data th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+
 /* ---------- First load: the text rises out of its baseline ---------- */
 
 /* Held back until the reveal starts (and shown anyway after 1.5 s, should it not). */
@@ -5512,6 +5768,9 @@ a.anchor .rv-i,
     --soft: #e4dff8;
     --line: rgba(30, 34, 48, 0.16);
     --lg-acc: #5b4bc4;
+    --chart-1: #5b4bc4;
+    --chart-2: #d4612a;
+    --chart-3: #0d8b78;
   }
 
   html,

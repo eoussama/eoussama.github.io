@@ -180,7 +180,7 @@ function reveal(): () => void {
 
   // 1. The visible text, block by block. Our own boxes are left out, as the text is
   // taken in a little at a time.
-  const skip = (el: Element | null) => !el || !!el.closest("svg, script, style, noscript, .sr, .note, .small, .sig, .bar .tools, .slot, .ck, .dr, .kbd, .chip, pre, code.no-rv, .rv-t");
+  const skip = (el: Element | null) => !el || !!el.closest("svg, math, .chart, script, style, noscript, .sr, .note, .small, .sig, .bar .tools, .slot, .ck, .dr, .kbd, .chip, pre, code.no-rv, .rv-t");
   const BLOCK = "h1, h2, h3, p, li, dt, dd, figcaption, blockquote, .crumb, .nf-path";
   const filter = { acceptNode: (node: Node) => (node.nodeValue?.trim() && !skip(node.parentElement)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT };
 
@@ -620,7 +620,7 @@ function reveal(): () => void {
 
     blocks.forEach((list, block) => {
       if (!risesWhole(block)) {
-        marksOf.set(block, [...block.querySelectorAll<HTMLElement>(".dot, .arrow, .nf-dot, code, .lk-ic, .copy-ic")]
+        marksOf.set(block, [...block.querySelectorAll<HTMLElement>(".dot, .arrow, .nf-dot, code, math, .lk-ic, .copy-ic")]
           .filter(atom => !atom.matches(".lk-ic, .copy-ic") || getComputedStyle(atom).opacity !== "0"));
         list.forEach((node) => {
           const el = node.previousSibling;
@@ -911,8 +911,9 @@ function reveal(): () => void {
     };
 
     // A block of code arrives whole, in its place in the page's order: word by word, a
-    // long post's code would be thousands of pieces.
-    fresh("pre").filter(near).forEach(pre => insert({ block: pre, words: [], atoms: [pre] }));
+    // long post's code would be thousands of pieces. So do a chart and a formula set
+    // apart, whose words are parts of a drawing.
+    fresh("pre, .chart, .math-block").filter(near).forEach(pre => insert({ block: pre, words: [], atoms: [pre] }));
 
     // A list page's search and filters arrive whole too, after its lead and before the
     // list they narrow, rather than stand there while the words around them rise.
