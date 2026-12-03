@@ -87,7 +87,7 @@ function groupsOf(items: Item[], keys: [string, string][], labels: Record<string
     const counts = new Map<string, number>();
 
     items.forEach((item) => {
-      [item.facets[key] ?? []].flat().filter(Boolean).forEach((value) => {
+      [item.facets[key]].flat().filter(Boolean).forEach((value) => {
         counts.set(value, (counts.get(value) ?? 0) + 1);
       });
     });
