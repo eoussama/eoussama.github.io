@@ -113,7 +113,17 @@ function readout(figure: HTMLElement) {
 
   plot.addEventListener("pointermove", follow);
   plot.addEventListener("pointerdown", follow);
-  plot.addEventListener("pointerleave", hide);
+  // A finger leaves the plot as it lifts: its readout stays until a tap elsewhere.
+  plot.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") {
+      hide();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (at >= 0 && !plot.contains(event.target as Node)) {
+      hide();
+    }
+  });
   plot.addEventListener("blur", hide);
   plot.addEventListener("keydown", (event) => {
     const to = stepTo(event.key, at, stops.length);

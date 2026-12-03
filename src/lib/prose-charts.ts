@@ -97,7 +97,8 @@ function read(source: string): Spec {
   const title = typeof spec?.title === "string" ? spec.title.trim() : "";
   const finite = (n: unknown) => typeof n === "number" && Number.isFinite(n);
   const isPair = (point: unknown) => Array.isArray(point) && point.length === 2 && point.every(finite);
-  const isAxis = (axis: Axis) => typeof axis === "object"
+  const isAxis = (axis: Axis) => typeof axis === "object" && axis !== null && !Array.isArray(axis)
+    && (axis.label === undefined || typeof axis.label === "string")
     && [axis.min, axis.max].every(n => n === undefined || finite(n))
     && (axis.ticks === undefined || (Array.isArray(axis.ticks) && axis.ticks.every(finite)));
 
@@ -161,15 +162,23 @@ function step(span: number): number {
  * @param axis - What the chart says of the axis
  * @param values - The data along it
  * @param roundOut - Whether to round the data's range out to clean steps
+ * @param name - The axis, as an error names it: the chart's title and "x" or "y"
+ * @param name.title - The chart's title
+ * @param name.key - Which axis
  * @returns The axis
  */
-function scale(axis: Axis | undefined, values: number[], roundOut: boolean): Scale {
+function scale(axis: Axis | undefined, values: number[], roundOut: boolean, name: { title: string; key: string }): Scale {
   let min = axis?.min ?? Math.min(...values);
   let max = axis?.max ?? Math.max(...values);
 
-  if (min === max) {
+  // All the data at one value, with no range given: a step either side of it.
+  if (min === max && axis?.min === undefined && axis?.max === undefined) {
     min -= 1;
     max += 1;
+  }
+
+  if (!(min < max)) {
+    fail(name.title, `its ${name.key} axis runs from ${num(min)} to ${num(max)}: its min has to be below its max.`);
   }
 
   const by = step(max - min);
@@ -197,8 +206,8 @@ function scale(axis: Axis | undefined, values: number[], roundOut: boolean): Sca
  */
 function draw(spec: Spec): Element {
   const all = spec.series.flatMap(series => series.points);
-  const x = scale(spec.x, all.map(p => p[0]), false);
-  const y = scale(spec.y, all.map(p => p[1]), true);
+  const x = scale(spec.x, all.map(p => p[0]), false, { title: spec.title, key: "x" });
+  const y = scale(spec.y, all.map(p => p[1]), true, { title: spec.title, key: "y" });
   const sx = (v: number) => round((v - x.min) / (x.max - x.min) * SIZE);
   const sy = (v: number) => round(SIZE - (v - y.min) / (y.max - y.min) * SIZE);
   // Where on the plot's box a value is, for the words laid over it.
@@ -252,7 +261,9 @@ function draw(spec: Spec): Element {
   ]);
 
   // Every value, for whoever can't, or would rather not, read them off the marks.
-  const table = h("table", {}, [
+  // It scrolls once it's tall, so the keyboard can reach it, as the posts' other
+  // tables can (prose-links.ts).
+  const table = h("table", { tabIndex: 0, ariaLabel: spec.title }, [
     h("thead", {}, [h("tr", {}, [...(named ? [h("th", {}, ["Series"])] : []), h("th", {}, [x.label || "x"]), h("th", {}, [y.label || "y"])])]),
     h("tbody", {}, spec.series.flatMap(series => series.points.map(p => h("tr", {}, [...(named ? [h("td", {}, [series.name])] : []), h("td", {}, [num(p[0])]), h("td", {}, [num(p[1])])])))),
   ]);

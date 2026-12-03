@@ -253,7 +253,7 @@ describe("the chart plugin", () => {
       ]),
       h("details", { className: ["chart-data"] }, [
         h("summary", {}, ["The numbers"]),
-        h("table", {}, [
+        h("table", { tabIndex: 0, ariaLabel: "Sigmoid" }, [
           h("thead", {}, [h("tr", {}, [h("th", {}, ["z"]), h("th", {}, ["output"])])]),
           h("tbody", {}, [tr("−6", "0"), tr("0", "0.5"), tr("6", "1")]),
         ]),
@@ -300,7 +300,7 @@ describe("the chart plugin", () => {
       ]),
       h("details", { className: ["chart-data"] }, [
         h("summary", {}, ["The numbers"]),
-        h("table", {}, [
+        h("table", { tabIndex: 0, ariaLabel: "Mixed" }, [
           h("thead", {}, [h("tr", {}, [h("th", {}, ["Series"]), h("th", {}, ["x"]), h("th", {}, ["y"])])]),
           h("tbody", {}, [tr("fit", "0", "1"), tr("fit", "10", "9"), tr("data", "2", "3"), tr("data", "8", "7")]),
         ]),
@@ -410,8 +410,8 @@ describe("the chart plugin", () => {
       expect(paths(figure, "chart-dot")).toStrictEqual(["M500 500h0"]);
     });
 
-    it("opens a range the chart gives as one value out by one each way", () => {
-      const figure = draw({ title: "T", x: { min: 0, max: 1 }, y: { min: 3, max: 3 }, series: [line("a", [[0, 3], [1, 3]])] });
+    it("opens a range out by one each way where all the data is at one value", () => {
+      const figure = draw({ title: "T", x: { min: 0, max: 1 }, series: [line("a", [[0, 3], [1, 3]])] });
 
       expect(data(figure).y).toStrictEqual([2, 4]);
       expect(paths(figure, "chart-line")).toStrictEqual(["M0 500L1000 500"]);
@@ -599,6 +599,9 @@ describe("the chart plugin", () => {
         ["y", { max: "high" }],
         ["x", { ticks: 5 }],
         ["x", { ticks: [0, "one"] }],
+        ["x", null],
+        ["y", [0, 1]],
+        ["y", { label: 2024 }],
       ] as const;
 
       for (const [key, axis] of bad) {
@@ -606,6 +609,16 @@ describe("the chart plugin", () => {
       }
 
       expect(failure("title: T\ny: { max: .inf }\nseries: [{ name: a, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": its y axis takes a label, a min, a max and ticks, all but the label numbers.");
+    });
+
+    it("with an axis that runs backwards, or nowhere", () => {
+      const message = (key: string, from: string, to: string) => `prose-charts: "T": its ${key} axis runs from ${from} to ${to}: its min has to be below its max.`;
+
+      expect(failure({ title: "T", series, x: { min: 6, max: -6 } })).toBe(message("x", "6", "−6"));
+      expect(failure({ title: "T", series, y: { min: 3, max: 3 } })).toBe(message("y", "3", "3"));
+      // One end given, the other read off data that lies beyond it.
+      expect(failure({ title: "T", series, y: { min: 5 } })).toBe(message("y", "5", "1"));
+      expect(failure({ title: "T", series, x: { max: -1 } })).toBe(message("x", "0", "−1"));
     });
 
     it("with an aspect that isn't a number above 0", () => {

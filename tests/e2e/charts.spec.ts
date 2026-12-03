@@ -63,3 +63,26 @@ test.describe("a post's charts and math", () => {
     await expect(plot.locator(".chart-tip p").nth(1)).toHaveText("yes (1)");
   });
 });
+
+test.describe("a chart's readout on a phone", () => {
+  test.skip(({ isMobile }) => !isMobile, "Only a touch screen taps.");
+
+  test("stays after the finger lifts, and goes with a tap elsewhere", async ({ page }) => {
+    await page.goto("/p/posts/autocomplete-is-prediction/");
+
+    const plot = page.locator(".chart-plot").first();
+
+    await plot.scrollIntoViewIfNeeded();
+    const box = (await plot.boundingBox())!;
+
+    // The point at (0, 1), on axes from -0.25 to 1.25.
+    await page.touchscreen.tap(box.x + box.width * (0.25 / 1.5), box.y + box.height * (0.25 / 1.5));
+    await expect(plot.locator(".chart-tip p").first()).toHaveText("x₁ = 0, x₂ = 1");
+    // Still there once the tap is over.
+    await page.waitForFunction(() => !document.querySelector<HTMLElement>(".chart-tip")!.hidden);
+    await expect(plot.locator(".chart-tip")).toBeVisible();
+
+    await page.locator(".prose p").first().tap();
+    await expect(plot.locator(".chart-tip")).toBeHidden();
+  });
+});
