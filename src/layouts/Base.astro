@@ -75,7 +75,8 @@ const heavy = (content.match(/<[a-z]/gi) ?? []).length > 1000;
 
 /*
  * Pages of the site are prerendered as a link is pointed at (or touched), so they open
- * at once. Not the lists (they open over the page), new tabs, files, or other versions.
+ * at once. Not the lists (they open over the page), a random page (it would pick one
+ * nobody asked for), new tabs, files, or other versions.
  * Files are told apart by how their links end, not by an address pattern: Google reads
  * anything shaped like a path in a page's scripts as a page to crawl, and an address
  * pattern ("/*.(pdf|xml)") reads as one that isn't there.
@@ -87,7 +88,7 @@ const speculation = JSON.stringify({
     where: {
       and: [
         { href_matches: `${base}*` },
-        { not: { selector_matches: `[data-drawer], [target=_blank], [download], ${FILES}` } },
+        { not: { selector_matches: `[data-drawer], [data-random], [target=_blank], [download], ${FILES}` } },
         ...(base === "/" ? [{ not: { selector_matches: "[href^=\"/v/\"]" } }] : []),
       ],
     },
@@ -265,6 +266,7 @@ const speculation = JSON.stringify({
       import "~/scripts/vt";
       import "~/scripts/prefetch";
       import "~/scripts/loading";
+      import "~/scripts/random";
       import "~/scripts/top";
       import "~/scripts/minimap";
       import "~/scripts/chips";

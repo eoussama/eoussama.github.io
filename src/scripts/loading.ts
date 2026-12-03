@@ -1,9 +1,9 @@
 /*
  * A page on its way. On a slow connection the page a link opens can take a moment to
  * arrive, with nothing to say it is coming: so once a link to another page of the site
- * is followed, its chevron turns into a small spinning circle, the same size and colour,
- * until the page is left. A page put back from the back/forward cache gets its chevrons
- * back.
+ * is followed, its chevron (or, for a page picked at random, its crossed arrows) turns
+ * into a small spinning circle, the same size and colour, until the page is left. A page
+ * put back from the back/forward cache gets its icons back.
  *
  * Only a plain click that opens the page in place: not one handled on the page itself
  * (a list's drawer), one with a modifier key (a new tab or window), a file to download,
@@ -44,7 +44,7 @@ function leavesFor(event: MouseEvent, link: HTMLAnchorElement): boolean {
 // Listened to on the document, after the page's own handlers have had their say.
 document.addEventListener("click", (event) => {
   const link = (event.target as Element | null)?.closest?.("a");
-  const icon = link?.querySelector<SVGElement>(".lk-page");
+  const icon = link?.querySelector<SVGElement>(".lk-page, .lk-shuffle");
 
   if (!link || !icon || turned.has(icon) || !leavesFor(event, link)) {
     return;

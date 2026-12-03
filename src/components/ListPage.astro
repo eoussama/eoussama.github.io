@@ -9,6 +9,7 @@ import { ui } from "~/i18n/ui";
 import Base from "~/layouts/Base.astro";
 import { describe } from "~/lib/describe";
 import { FACETS, getList, LIST_PATHS } from "~/lib/lists";
+import { randomLink } from "~/lib/pages";
 import { listSchema } from "~/lib/schema";
 import { localized } from "~/lib/url";
 
@@ -89,7 +90,7 @@ const names = items.map(item => ({ name: item.owner ? `${item.owner}/${item.name
 
     <section class="row">
       <h2 class="lab" id="next"><a class="anchor" href="#next" aria-label={t.next + t.anchor}>{t.next}</a></h2>
-      <p class="val"><a class="link" href={localized(lang, LIST_PATHS[other])} data-drawer={other} data-carry={other}>{work ? t.allWritings(others) : t.allWorks(others)}<LinkIcon kind="list" /></a><span class="or">{t.or}</span><a class="link" href={localized(lang)}>{t.cHome}<LinkIcon kind="page" /></a></p>
+      <p class="val"><a class="link" href={localized(lang, LIST_PATHS[other])} data-drawer={other} data-carry={other}>{work ? t.allWritings(others) : t.allWorks(others)}<LinkIcon kind="list" /></a><span class="or">{t.or}</span><a class="link" {...randomLink(lang)}>{t.cRandom}<LinkIcon kind="shuffle" /></a><span class="or">{t.or}</span><a class="link" href={localized(lang)}>{t.cHome}<LinkIcon kind="page" /></a></p>
     </section>
   </article>
 </Base>

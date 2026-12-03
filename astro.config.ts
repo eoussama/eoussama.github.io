@@ -30,6 +30,7 @@ const PREFIXED = new Set(["ar", "ary", "fr", "es", "it", "ja"]);
 
 /**
  * Whether a page belongs in the sitemap: not a 404, which is not meant to be found, nor
+ * the random page, which only sends the visitor on (src/components/RandomPage.astro), nor
  * a list's parts, which its scripts fetch (src/components/ListPart.astro), nor a page
  * that names another as its original (src/lib/canonical.ts).
  *
@@ -37,7 +38,7 @@ const PREFIXED = new Set(["ar", "ary", "fr", "es", "it", "ja"]);
  * @returns True to list it
  */
 function listed(page: string): boolean {
-  if (/\/404\/?$/.test(page) || /\/(?:projects|posts)\/parts\/[^/]+\/$/.test(page)) {
+  if (/\/(?:404|random)\/?$/.test(page) || /\/(?:projects|posts)\/parts\/[^/]+\/$/.test(page)) {
     return false;
   }
 

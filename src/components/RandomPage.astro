@@ -1,0 +1,41 @@
+---
+import type { Lang } from "~/i18n/langs";
+
+import { ui } from "~/i18n/ui";
+import Base from "~/layouts/Base.astro";
+import { RANDOM_PATH, randomLink } from "~/lib/pages";
+import { localized } from "~/lib/url";
+
+
+
+/**
+ * The page that opens another at random: a project, a post or one of the site's own
+ * pages. Its script picks one as it opens and takes its place in the history with it
+ * (scripts/random.ts), so what shows here is only the moment that takes. The footers'
+ * and the command menu's links lead here, for a new tab or a shared link; a plain click
+ * on them goes straight to the page picked.
+ *
+ * Not a page to be found: the sitemap leaves it out (astro.config.ts), it says noindex,
+ * and no link to it is prerendered or fetched ahead (Base.astro, scripts/prefetch.ts),
+ * as that would pick a page nobody asked for.
+ */
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+---
+
+<Base lang={lang} path={RANDOM_PATH} title={`${t.cRandom} · ${t.name}`} description={t.rdLead} noindex>
+  <a slot="crumb" class="crumb" href={localized(lang)}>{t.name}</a>
+
+  <article class="page-random" data-random-page data-random={randomLink(lang)["data-random"]}>
+    <section class="row first">
+      <h2 class="lab">{t.cRandom}</h2>
+      <div class="hero">
+        <h1><span class="title">{t.rdLead}</span></h1>
+      </div>
+    </section>
+  </article>
+</Base>

@@ -13,6 +13,7 @@ import Base from "~/layouts/Base.astro";
 import { formatDate, formatSpan } from "~/lib/dates";
 import { describe } from "~/lib/describe";
 import { LIST_PATHS } from "~/lib/lists";
+import { randomLink } from "~/lib/pages";
 import { readingTime } from "~/lib/posts";
 import { fullName, getProjects, pick, projectPath } from "~/lib/projects";
 import { projectSchema } from "~/lib/schema";
@@ -219,7 +220,7 @@ function cut(text: string): number {
     <section class={role || project.started || project.active || chips.length || project.repos.length || site || project.links.length || Content ? "row tight" : "row"}>
       <h2 class="lab" id="next"><a class="anchor" href="#next" aria-label={t.next + t.anchor}>{t.next}</a></h2>
       <p class="val">
-        <a class="next" href={localized(lang, projectPath(next))}><span><span class="hl"><ProjectName owner={next.owner} name={next.name} /></span><LinkIcon kind="page" /></span></a><span class="or">{t.or}</span><a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work">{t.allWorks(projects.length)}<LinkIcon kind="list" /></a><span class="or">{t.or}</span><a class="link" href={localized(lang)}>{t.cHome}<LinkIcon kind="page" /></a>
+        <a class="next" href={localized(lang, projectPath(next))}><span><span class="hl"><ProjectName owner={next.owner} name={next.name} /></span><LinkIcon kind="page" /></span></a><span class="or">{t.or}</span><a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work">{t.allWorks(projects.length)}<LinkIcon kind="list" /></a><span class="or">{t.or}</span><a class="link" {...randomLink(lang)}>{t.cRandom}<LinkIcon kind="shuffle" /></a><span class="or">{t.or}</span><a class="link" href={localized(lang)}>{t.cHome}<LinkIcon kind="page" /></a>
       </p>
     </section>
   </article>

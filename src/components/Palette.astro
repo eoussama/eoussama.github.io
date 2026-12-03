@@ -8,7 +8,7 @@ import { PROFILE } from "~/data/profile";
 import { LANG_NAMES, LANGS } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
 import { LIST_PATHS } from "~/lib/lists";
-import { getPage, PAGES } from "~/lib/pages";
+import { getPage, PAGES, RANDOM_PATH, randomLink } from "~/lib/pages";
 import { getShortLinks } from "~/lib/short-links";
 import { localized, url } from "~/lib/url";
 import { versions } from "~/lib/versions";
@@ -47,12 +47,14 @@ type Item = {
   /** Whether it is the one in use now (the page's language), shown as a check mark. */
   current?: boolean;
   /** An icon after the label, for what the item does besides opening something. */
-  tail?: "copy" | "download" | "out";
+  tail?: "copy" | "download" | "out" | "shuffle";
   value?: string;
   lang?: Lang;
   dir?: string;
   langLink?: Lang;
   drawer?: "work" | "writing";
+  /** Whether it opens a page picked at random (scripts/random.ts). */
+  random?: boolean;
   keywords: string;
 };
 
@@ -69,6 +71,7 @@ const groups: { label: string; items: Item[]; list?: List }[] = [
       { label: t.allWorksLabel, href: localized(lang, LIST_PATHS.work), drawer: "work", key: "P", keywords: "projects work list" },
       { label: t.allWritingsLabel, href: localized(lang, LIST_PATHS.writing), drawer: "writing", key: "W", keywords: "posts writing blog list" },
       ...pages.map(({ id, data }) => ({ label: data.label, href: localized(lang, `${id}/`), keywords: `${id} ${data.title} ${data.description}` })),
+      { label: t.cRandom, href: localized(lang, RANDOM_PATH), random: true, tail: "shuffle", keywords: "random surprise any page shuffle" },
     ],
   },
   // Filled in once the lists are here (scripts/palette.ts).
@@ -159,9 +162,10 @@ let n = 0;
                     <span class="ck-hint">{item.hint}</span>
                     {/* A check mark for what is in use: the language of the page, and the theme (set as the menu opens, scripts/palette.ts). */}
                     {(item.current !== undefined || item.action === "theme") && <span class="ck-check" data-on={item.current ? "" : undefined} data-theme-check={item.action === "theme" ? item.value : undefined}><svg class="ck-tail" width="13" height="13" viewBox="0 0 11 11" aria-hidden="true"><path d="M1.8 5.9l2.5 2.4L9.2 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr">{t.cCurrent}</span></span>}
-                    {/* What the item does besides opening something, as one icon size: copy, download, or out to another site. */}
+                    {/* What the item does besides opening something, as one icon size: copy, download, out to another site, or a page picked at random. */}
                     {item.tail === "copy" && <svg class="ck-tail" width="13" height="13" viewBox="0 0 11 11" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="1.2" y="3.6" width="6.2" height="6.2" rx="1.1"></rect><path d="M3.6 3.6V2.3a1.1 1.1 0 0 1 1.1-1.1h4a1.1 1.1 0 0 1 1.1 1.1v4a1.1 1.1 0 0 1-1.1 1.1H7.4"></path></g></svg>}
                     {item.tail === "download" && <svg class="ck-tail" width="13" height="13" viewBox="0 0 11 11" aria-hidden="true"><path d="M5.5 1.6v5.4M3.1 4.7l2.4 2.4 2.4-2.4M2 9.4h7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>}
+                    {item.tail === "shuffle" && <svg class="ck-tail" width="13" height="13" viewBox="0 0 11 11" aria-hidden="true"><path d="M7.3 1.5h2.2v2.2M1.9 9.1l7.6-7.6M9.5 7.3v2.2H7.3M6.8 6.8l2.7 2.7M1.9 1.9l2.3 2.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>}
                     {item.tail === "out" && <svg class="ck-tail ck-out" width="13" height="13" viewBox="0 0 11 11" aria-hidden="true"><path d="M2.5 8.5l6-6M3.5 2.5h5v5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>}
                     {/* Said, as the site's other links out say it (Ext.astro); the search reads data-kw, not this. */}
                     {item.external && <span class="sr">{t.newTab}</span>}
@@ -170,7 +174,7 @@ let n = 0;
                 );
 
                 return item.href
-                  ? <a class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" href={item.external ? links.href(item.href) : item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} download={item.download} hreflang={item.langLink} data-lang-link={item.langLink} data-drawer={item.drawer} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords}>{inner}</a>
+                  ? <a class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" href={item.external ? links.href(item.href) : item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} download={item.download} hreflang={item.langLink} data-lang-link={item.langLink} data-drawer={item.drawer} data-random={item.random ? randomLink(lang)["data-random"] : undefined} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords}>{inner}</a>
                   : <button type="button" class="ck-item" id={id} role="option" aria-selected="false" tabindex="-1" data-action={item.action} data-value={item.value} aria-keyshortcuts={item.key} data-keyshortcut={item.key} data-kw={keywords} data-off={item.action === "shortcuts" ? t.keysOff : undefined} data-on={item.action === "shortcuts" ? t.keysOn : undefined}>{inner}</button>;
               })}
             </div>

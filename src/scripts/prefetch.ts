@@ -12,9 +12,9 @@
  * links to, and the speculation rules do not either.
  *
  * It follows the same rules as the speculation rules: pages of the site only, not the
- * lists (they open over the page), new tabs, files, or other versions. And nothing is
- * fetched ahead for a visitor who asked to save data, or on a 2G connection, where a
- * page fetched and never opened costs more than a quicker page saves.
+ * lists (they open over the page), a random page, new tabs, files, or other versions.
+ * And nothing is fetched ahead for a visitor who asked to save data, or on a 2G
+ * connection, where a page fetched and never opened costs more than a quicker page saves.
  */
 
 /** How long the pointer rests on a link before its page is fetched, in milliseconds. */
@@ -39,7 +39,7 @@ if (!HTMLScriptElement.supports?.("speculationrules") && !thrifty) {
   const pageOf = (target: EventTarget | null): string | null => {
     const link = target instanceof Element ? target.closest("a") : null;
 
-    if (!link || link.matches("[data-drawer], [target=_blank], [download]") || link.origin !== location.origin) {
+    if (!link || link.matches("[data-drawer], [data-random], [target=_blank], [download]") || link.origin !== location.origin) {
       return null;
     }
 

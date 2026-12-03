@@ -4,12 +4,29 @@ import type { Lang } from "~/i18n/langs";
 
 import { getCollection } from "astro:content";
 
+import { localized } from "./url";
+
 
 
 /** The site's own pages beyond the lists, in the order the home page names them. */
 export const PAGES = ["now", "cv"] as const;
 
 export type PageId = (typeof PAGES)[number];
+
+/** The page that opens another at random (RandomPage.astro), inside the site, before the language prefix. */
+export const RANDOM_PATH = "random/";
+
+/**
+ * What a link to a random page needs: the random page, for a new tab, and the site's own
+ * pages it may pick, in the link's language. The projects and posts its script takes
+ * from the lists (scripts/random.ts).
+ *
+ * @param lang - The language
+ * @returns The link's attributes
+ */
+export function randomLink(lang: Lang): { "href": string; "data-random": string } {
+  return { "href": localized(lang, RANDOM_PATH), "data-random": JSON.stringify(PAGES.map(id => localized(lang, `${id}/`))) };
+}
 
 /** A section of a page: a row, its heading in the margin. */
 export type Section = { id: string; heading: string; html: string };

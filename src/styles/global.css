@@ -547,8 +547,9 @@ a:is(:hover, :focus-visible) > .lk-ic {
   }
 }
 
-/* Links within the site: a drawer for a list, a chevron for a page, pointing the way
-   the page reads. Left out of the name a link lends to the next page's title. */
+/* Links within the site: a drawer for a list, a chevron for a page, crossed arrows for
+   a page picked at random, pointing the way the page reads. Left out of the name a link
+   lends to the next page's title. */
 .lk-ic:dir(rtl) {
   transform: scaleX(-1);
 }
