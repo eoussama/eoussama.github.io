@@ -166,13 +166,13 @@ function named(...cells: string[]): Node {
 }
 
 /**
- * The table of a chart's numbers.
+ * The table of a chart's numbers, out of the box it scrolls in.
  *
  * @param figure - The chart's figure
  * @returns The table
  */
 function table(figure: Node): Node {
-  return find(figure, "chart-data")[0]!.children![1]!;
+  return find(figure, "table-box")[0]!.children![0]!;
 }
 
 /**
@@ -304,9 +304,11 @@ describe("the chart plugin", () => {
       ]),
       h("details", { className: ["chart-data"] }, [
         h("summary", {}, ["The numbers"]),
-        h("table", { tabIndex: 0, ariaLabel: "Sigmoid" }, [
-          h("thead", {}, [h("tr", {}, [h("th", {}, ["z"]), h("th", {}, ["output"])])]),
-          h("tbody", {}, [tr("−6", "0"), tr("0", "0.5"), tr("6", "1")]),
+        h("div", { className: ["table-box"] }, [
+          h("table", { tabIndex: 0, ariaLabel: "Sigmoid" }, [
+            h("thead", {}, [h("tr", {}, [h("th", {}, ["z"]), h("th", {}, ["output"])])]),
+            h("tbody", {}, [tr("−6", "0"), tr("0", "0.5"), tr("6", "1")]),
+          ]),
         ]),
       ]),
     ]));
@@ -351,9 +353,11 @@ describe("the chart plugin", () => {
       ]),
       h("details", { className: ["chart-data"] }, [
         h("summary", {}, ["The numbers"]),
-        h("table", { tabIndex: 0, ariaLabel: "Mixed" }, [
-          h("thead", {}, [h("tr", {}, [h("th", {}, ["Series"]), h("th", {}, ["x"]), h("th", {}, ["y"])])]),
-          h("tbody", {}, [tr("fit", "0", "1"), tr("fit", "10", "9"), tr("data", "2", "3"), tr("data", "8", "7")]),
+        h("div", { className: ["table-box"] }, [
+          h("table", { tabIndex: 0, ariaLabel: "Mixed" }, [
+            h("thead", {}, [h("tr", {}, [h("th", {}, ["Series"]), h("th", {}, ["x"]), h("th", {}, ["y"])])]),
+            h("tbody", {}, [tr("fit", "0", "1"), tr("fit", "10", "9"), tr("data", "2", "3"), tr("data", "8", "7")]),
+          ]),
         ]),
       ]),
     ]));

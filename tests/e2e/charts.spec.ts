@@ -145,3 +145,22 @@ test.describe("a chart's readout on a phone", () => {
     await expect(plot.locator(".chart-tip")).toBeHidden();
   });
 });
+
+test.describe("a chart's numbers on a phone", () => {
+  test.skip(({ isMobile }) => !isMobile, "Only a narrow screen leaves a table too wide for it.");
+
+  test("fill the column, and scroll in their box with the keys once the table has focus", async ({ page }) => {
+    await page.goto("/p/posts/autocomplete-is-prediction/");
+
+    // The heatmap's: a column for each of its eleven columns, wider than a phone.
+    const numbers = page.locator(".chart-data").last();
+    const box = numbers.locator(".table-box");
+
+    await numbers.locator("summary").click();
+    await numbers.locator("table").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => box.evaluate(one => [one.scrollLeft > 0, one.scrollTop > 0])).toStrictEqual([true, true]);
+    expect(await box.evaluate(one => one.querySelector("table")!.offsetWidth >= one.clientWidth)).toBe(true);
+  });
+});

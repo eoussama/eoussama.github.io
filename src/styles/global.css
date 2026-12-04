@@ -4666,20 +4666,25 @@ button.chip {
   line-height: inherit;
 }
 
-/* Tables scroll sideways on a narrow screen rather than squeezing their columns. */
-.prose table {
-  display: block;
-  max-width: 100%;
+/* Tables fill the column, in a box that scrolls them sideways on a narrow screen rather
+   than squeeze their columns (prose-links.ts). Each cell keeps its own rule, so a header
+   that stays put as the rows scroll keeps its rule with it. */
+.prose .table-box {
   margin: 0 0 22px;
   overflow-x: auto;
-  border-collapse: collapse;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 16px;
   line-height: 24px;
 }
 
 .prose th,
 .prose td {
-  padding: 6px 14px 6px 0;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--line);
   text-align: start;
   vertical-align: top;
@@ -4687,7 +4692,12 @@ button.chip {
 
 .prose th {
   color: var(--mut);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* Every other row faintly striped, to keep the eye on one across a wide table. */
+.prose tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .prose :not(pre) > code {
@@ -5301,10 +5311,13 @@ button.chip {
 }
 
 /* Every value, under the chart: a long series scrolls in its own box. */
-.prose .chart-data table {
+.prose .chart-data .table-box {
   max-height: 300px;
   margin: 8px 0 0;
   overflow-y: auto;
+}
+
+.prose .chart-data table {
   font-size: 14px;
 }
 

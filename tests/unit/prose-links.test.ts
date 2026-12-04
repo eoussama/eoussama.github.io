@@ -340,14 +340,24 @@ describe("the scrollable tables plugin", () => {
   }
 
   /**
-   * The region a table is named in.
+   * The box a table with no name scrolls in.
+   *
+   * @param table - The table
+   * @returns The box
+   */
+  function boxed(table: Node): Node {
+    return el("div", { className: ["table-box"] }, [table]);
+  }
+
+  /**
+   * The box a named table scrolls in, a region by its name.
    *
    * @param name - Its name
    * @param table - The table
-   * @returns The region
+   * @returns The box
    */
   function region(name: string, table: Node): Node {
-    return el("div", { role: "region", ariaLabel: name }, [table]);
+    return el("div", { className: ["table-box"], role: "region", ariaLabel: name }, [table]);
   }
 
   it("names a table by its caption, before any heading", () => {
@@ -369,23 +379,23 @@ describe("the scrollable tables plugin", () => {
 
     expect(scroll(table, [el("h1", {}, [txt("One")]), table], 1)).toStrictEqual(region("One", focusable()));
     expect(scroll(table, [el("h6", {}, [txt("Six")]), table], 1)).toStrictEqual(region("Six", focusable()));
-    expect(scroll(table, [el("h7", {}, [txt("Seven")]), el("hr"), el("xh2", {}, [txt("No")]), el("h2x", {}, [txt("No")]), table], 4)).toStrictEqual(focusable());
+    expect(scroll(table, [el("h7", {}, [txt("Seven")]), el("hr"), el("xh2", {}, [txt("No")]), el("h2x", {}, [txt("No")]), table], 4)).toStrictEqual(boxed(focusable()));
   });
 
-  it("only lets a table with no name take focus", () => {
+  it("boxes a table with no name in a box with none", () => {
     const table = el("table", { className: ["wide"] }, [BODY]);
 
-    expect(scroll(table, undefined, undefined)).toStrictEqual(focusable());
-    expect(scroll(table, [el("p", {}, [txt("p")]), table], 1)).toStrictEqual(focusable());
-    expect(scroll(table, [table, el("h2", {}, [txt("After")])], 0)).toStrictEqual(focusable());
-    expect(scroll(table, [el("h2", {}, [txt("Before")]), table], undefined)).toStrictEqual(focusable());
+    expect(scroll(table, undefined, undefined)).toStrictEqual(boxed(focusable()));
+    expect(scroll(table, [el("p", {}, [txt("p")]), table], 1)).toStrictEqual(boxed(focusable()));
+    expect(scroll(table, [table, el("h2", {}, [txt("After")])], 0)).toStrictEqual(boxed(focusable()));
+    expect(scroll(table, [el("h2", {}, [txt("Before")]), table], undefined)).toStrictEqual(boxed(focusable()));
   });
 
   it("names no table by a blank caption, even under a heading", () => {
     const children = [el("caption", {}, [txt("  ")]), BODY];
     const table = el("table", { className: ["wide"] }, children);
 
-    expect(scroll(table, [el("h2", {}, [txt("Heading")]), table], 1)).toStrictEqual(focusable(children));
+    expect(scroll(table, [el("h2", {}, [txt("Heading")]), table], 1)).toStrictEqual(boxed(focusable(children)));
   });
 });
 

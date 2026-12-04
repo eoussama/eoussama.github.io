@@ -714,21 +714,22 @@ function legendOf(series: { name: string; kind: string }[]): Element[] {
 }
 
 /**
- * Every value, for whoever can't, or would rather not, read them off the marks. It
- * scrolls once it's tall, so the keyboard can reach it, as the posts' other tables can
+ * Every value, for whoever can't, or would rather not, read them off the marks: a table
+ * as wide as the column, in a box that scrolls it once it's tall or wide, and that the
+ * keyboard scrolls once it reaches the table, as the posts' other tables are
  * (prose-links.ts).
  *
  * @param title - The chart's title, the table's name for screen readers
  * @param head - The columns' names
  * @param rows - The rows, each a name (a header of its own, where `named`) and values
  * @param named - Whether each row's first cell names it
- * @returns The table
+ * @returns The table, in its box
  */
 function tableOf(title: string, head: string[], rows: string[][], named = false): Element {
-  return h("table", { tabIndex: 0, ariaLabel: title }, [
+  return h("div", { className: ["table-box"] }, [h("table", { tabIndex: 0, ariaLabel: title }, [
     h("thead", {}, [h("tr", {}, head.map(cell => h("th", {}, [cell])))]),
     h("tbody", {}, rows.map(([first, ...rest]) => h("tr", {}, [h(named ? "th" : "td", {}, [first!]), ...rest.map(cell => h("td", {}, [cell]))]))),
-  ]);
+  ])]);
 }
 
 /**
