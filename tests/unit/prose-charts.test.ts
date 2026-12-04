@@ -797,7 +797,9 @@ describe("a bar chart", () => {
     ]);
     expect(paths(figure, "chart-grid")).toStrictEqual(["M0 1000H1000M0 750H1000M0 500H1000M0 250H1000M0 0H1000"]);
     expect(words(figure, "chart-ty").map(([label]) => label)).toStrictEqual(["0", "1", "2", "3", "4"]);
-    expect(words(figure, "chart-name")).toStrictEqual([["a", "left: 0%; width: 50%"], ["b", "left: 50%; width: 50%"]]);
+    expect(find(figure, "chart-names")).toStrictEqual([h("div", { className: ["chart-names"], ariaHidden: "true" }, [h("span", { className: ["chart-name"] }, ["a"]), h("span", { className: ["chart-name"] }, ["b"])])]);
+    // Under the plot in a row of their own, over the axis's name.
+    expect(find(figure, "chart-box")[0]!.children!.map(child => (child.properties!.className as string[])[0])).toStrictEqual(["chart-yl", "chart-plot", "chart-names", "chart-xl"]);
     expect(find(figure, "chart-cross")).toStrictEqual([]);
     expect(find(figure, "chart-legend")).toStrictEqual([]);
     expect(words(figure, "chart-xl")).toStrictEqual([["file", undefined]]);
@@ -1185,7 +1187,6 @@ describe("the forms' edges", () => {
 
     expect(find(columns, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
     expect(find(bins, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
-    expect(find(columns, "chart-name")[0]).toStrictEqual(h("span", { className: ["chart-tick", "chart-tx", "chart-name"], style: "left: 0%; width: 50%" }, ["a"]));
 
     for (const figure of [columns, bins, draw(heatmap()), draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
       expect(strays(figure)).toStrictEqual([]);

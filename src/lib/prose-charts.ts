@@ -653,21 +653,16 @@ function frame(grid: string, marks: Element[] = []): Element {
 }
 
 /**
- * A word along an axis: a value along the bottom or up the side, centered on its place,
- * or a category's name, laid over the whole of its band under its bars.
+ * A word along an axis: a value along the bottom or up the side, or a heatmap's column
+ * or row name, centered on its place.
  *
  * @param key - The axis: "x" along the bottom, "y" up the side
- * @param at - Where along it, from 0 to 1: across from the left, or down from the top;
- * for a category's name, where its band starts
+ * @param at - Where along it, from 0 to 1: across from the left, or down from the top
  * @param text - What it reads
- * @param width - Its band's share of the width, for a category's name
  * @returns The word
  */
-function tick(key: "x" | "y", at: number, text: string, width?: number): Element {
-  return h("span", {
-    className: ["chart-tick", `chart-t${key}`, ...(width === undefined ? [] : ["chart-name"])],
-    style: `${key === "x" ? "left" : "top"}: ${share(at)}${width === undefined ? "" : `; width: ${share(width)}`}`,
-  }, [text]);
+function tick(key: "x" | "y", at: number, text: string): Element {
+  return h("span", { className: ["chart-tick", `chart-t${key}`], style: `${key === "x" ? "left" : "top"}: ${share(at)}` }, [text]);
 }
 
 /**
@@ -726,8 +721,12 @@ function tableOf(title: string, head: string[], rows: string[][], named = false)
   ]);
 }
 
-/** A chart's parts, drawn, that its figure holds, and what its readout reads, if it has one. */
-type Drawn = { plot: Element; legend: Element[]; table: Element; chart?: Chart };
+/**
+ * A chart's parts, drawn, that its figure holds: what its box holds between its axes'
+ * names (its plot, and any names laid out beside it), its legend and its table; and what
+ * its readout reads, if it has one.
+ */
+type Drawn = { box: Element[]; legend: Element[]; table: Element; chart?: Chart };
 
 /**
  * A chart on a pair of number axes: lines, points and areas.
@@ -799,12 +798,12 @@ function drawXY(spec: Extract<Spec, { form: "xy" }>): Drawn {
   const crowded = ends.some((a, j) => ends.slice(j + 1).some(b => Math.abs(sy(a.end[1]) - sy(b.end[1])) < 90 && Math.abs(sx(a.end[0]) - sx(b.end[0])) < 250));
 
   return {
-    plot: plotOf(spec.title, [
+    box: [plotOf(spec.title, [
       frame(side.grid + x.ticks.map(t => `M${sx(t)} 0V${SIZE}`).join(""), marks),
       ...side.ticks,
       ...bottomTicks(x),
       ...(crowded ? [] : ends.map(({ series, end, falls }) => h("span", { className: ["chart-end"], dataBelow: falls ? "" : undefined, style: `left: ${share(sx(end[0]) / SIZE)}; top: ${share(sy(end[1]) / SIZE)}` }, [series.name]))),
-    ]),
+    ])],
     legend: legendOf(spec.series),
     table: tableOf(spec.title, [...(named ? ["Series"] : []), label(spec.x) || "x", label(spec.y) || "y"], spec.series.flatMap(series => series.points.map(p => [...(named ? [series.name] : []), num(p[0]), num(p[1])]))),
     chart: { form: "xy", x: [x.min, x.max], y: [y.min, y.max], xLabel: label(spec.x), yLabel: label(spec.y), series: spec.series } satisfies Chart,
@@ -813,12 +812,12 @@ function drawXY(spec: Extract<Spec, { form: "xy" }>): Drawn {
 
 /**
  * A bar chart's plot, its bars standing up from the bottom: side by side in each
- * category, or stacked, the first series at the bottom.
+ * category, or stacked, the first series at the bottom; its categories' names under it.
  *
  * @param spec - The chart
- * @returns Its plot, and what its readout reads
+ * @returns Its plot and its names, and what its readout reads
  */
-function drawColumns(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot" | "chart"> {
+function drawColumns(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "box" | "chart"> {
   const y = barScale(spec, "y");
   const side = sideTicks(y);
   const n = spec.categories.length;
@@ -841,12 +840,13 @@ function drawColumns(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot" 
   });
 
   return {
-    plot: plotOf(spec.title, [
-      frame(side.grid),
-      ...bands,
-      ...side.ticks,
-      ...spec.categories.map((category, i) => tick("x", i / n, category, 1 / n)),
-    ]),
+    box: [
+      plotOf(spec.title, [frame(side.grid), ...bands, ...side.ticks]),
+      // The categories' names under the plot, each as wide as its band, in a row of their
+      // own: a long one wraps, and the row grows with it, rather than run into the axis's
+      // name under it. The table has them for screen readers, as the plot's other words.
+      h("div", { className: ["chart-names"], ariaHidden: "true" }, spec.categories.map(category => h("span", { className: ["chart-name"] }, [category]))),
+    ],
     chart: { form: "bars", categories: spec.categories, series: spec.series } satisfies Chart,
   };
 }
@@ -859,7 +859,7 @@ function drawColumns(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot" 
  * @param spec - The chart
  * @returns Its plot
  */
-function drawRows(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot"> {
+function drawRows(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "box"> {
   const all = tops(spec);
   const x = barScale(spec, "x");
   const width = (value: number) => `--w: ${round(value / x.max * 10000) / 10000}`;
@@ -882,7 +882,7 @@ function drawRows(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot"> {
     return h("div", { className: ["chart-row"] }, [h("span", { className: ["chart-name"] }, [category]), h("div", { className: ["chart-track"] }, bars)]);
   });
 
-  return { plot: h("div", { className: ["chart-rows"], role: "img", ariaLabel: spec.title }, rows) };
+  return { box: [h("div", { className: ["chart-rows"], role: "img", ariaLabel: spec.title }, rows)] };
 }
 
 /**
@@ -917,12 +917,12 @@ function drawHistogram(spec: Extract<Spec, { form: "histogram" }>): Drawn {
   const across = (v: number) => fraction(v, x.min, x.max);
 
   return {
-    plot: plotOf(spec.title, [
+    box: [plotOf(spec.title, [
       frame(side.grid),
       ...spec.bins.map(([from, to, count]) => h("div", { className: ["chart-bin"], dataMark: "", dataS: "1", style: `left: ${share(across(from))}; width: ${share(across(to) - across(from))}; height: ${share(count / y.max)}` })),
       ...side.ticks,
       ...bottomTicks(x),
-    ]),
+    ])],
     legend: [],
     table: tableOf(spec.title, ["From", "To", label(spec.y) || "Count"], spec.bins.map(bin => bin.map(num))),
     chart: { form: "histogram", x: [x.min, x.max], xLabel: label(spec.x), name: label(spec.y) || "count", bins: spec.bins } satisfies Chart,
@@ -947,11 +947,11 @@ function drawHeatmap(spec: Extract<Spec, { form: "heatmap" }>): Drawn {
   const y = label(spec.y);
 
   return {
-    plot: plotOf(spec.title, [
+    box: [plotOf(spec.title, [
       h("div", { className: ["chart-cells"], style: `grid-template-columns: repeat(${spec.columns.length}, 1fr); grid-template-rows: repeat(${spec.rows.length}, 1fr)` }, spec.cells.flat().map(value => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${share(fraction(value, low, high))}` }))),
       ...spec.rows.flatMap((row, r) => (shown(r, spec.rows.length) ? [tick("y", middle(r, spec.rows.length), row)] : [])),
       ...spec.columns.flatMap((column, c) => (shown(c, spec.columns.length) ? [tick("x", middle(c, spec.columns.length), column)] : [])),
-    ]),
+    ])],
     legend: [h("div", { className: ["chart-ramp"], ariaHidden: "true" }, [h("span", {}, [num(low)]), h("span", { className: ["chart-ramp-bar"] }), h("span", {}, [num(high)])])],
     table: tableOf(spec.title, [`${y || "row"} ↓ ${x || "column"} →`, ...spec.columns], spec.rows.map((row, r) => [row, ...spec.cells[r]!.map(num)]), true),
     chart: { form: "heatmap", xLabel: x, yLabel: y, rows: spec.rows, columns: spec.columns, cells: spec.cells } satisfies Chart,
@@ -983,7 +983,7 @@ function draw(spec: Spec): Element {
     h("figcaption", { className: ["chart-title"] }, [spec.title]),
     h("div", { className: ["chart-box"] }, [
       ...(y ? [h("span", { className: ["chart-yl"] }, [y])] : []),
-      drawn.plot,
+      ...drawn.box,
       ...(x ? [h("span", { className: ["chart-xl"] }, [x])] : []),
     ]),
     ...drawn.legend,

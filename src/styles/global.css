@@ -5087,13 +5087,27 @@ button.chip {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
-/* A category's name under its bars, over the whole of their band, the last one's too,
-   wrapping within it. */
-.chart-tx.chart-name {
-  transform: none;
+/* The categories' names under the bars, each as wide as its band, wrapping within it, in
+   a row of their own that grows with the longest: as far under the plot, and over the
+   axis's name, as another chart's values along the bottom are. */
+.chart-plot:has(+ .chart-names) {
+  margin-bottom: 6px;
+}
+
+.chart-names {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
   text-align: center;
-  white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.chart-names + .chart-xl {
+  margin-top: 0;
 }
 
 /* A histogram's bins, a gap between each, up from the bottom. */
