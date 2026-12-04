@@ -5144,6 +5144,58 @@ button.chip {
   outline-offset: 1px;
 }
 
+/* Its rows' names, in a column of their own beside its cells, as wide as the longest, up
+   to 10em, past which one wraps; and at least as wide as other charts keep for their
+   values up the side, so the cells start where those charts' plots do. */
+.chart-box:has(> .chart-side) {
+  display: grid;
+  grid-template:
+    "yl yl"
+    "side plot"
+    ". xl"
+    / minmax(30px, max-content) minmax(0, 1fr);
+  column-gap: 8px;
+  padding-inline-start: 0;
+}
+
+.chart-box:has(> .chart-side) > .chart-yl {
+  grid-area: yl;
+  margin-left: 0;
+}
+
+/* As wide as the room left beside the names, however narrow: a grid would otherwise
+   size a box with a shape by its least height. */
+.chart-box:has(> .chart-side) > .chart-plot {
+  min-width: 0;
+  grid-area: plot;
+  justify-self: stretch;
+}
+
+/* As far under the plot as anywhere else: a grid's margins don't collapse. */
+.chart-box:has(> .chart-side) > .chart-xl {
+  grid-area: xl;
+  margin-top: 0;
+}
+
+/* Each name at its row's middle, a gap between the rows as between the cells. The
+   column is as tall as the cells, the plot's room under them for its columns' names
+   left out, and no taller for its own names, which stand out of their rows as far as
+   they need to. */
+.chart-side {
+  display: grid;
+  grid-area: side;
+  height: 0;
+  min-height: calc(100% - 24px);
+  max-width: 10em;
+  row-gap: 2px;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
 /* Its key: the range's ends, either side of the shading between them. */
 .chart-ramp {
   display: flex;

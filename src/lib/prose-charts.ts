@@ -653,8 +653,8 @@ function frame(grid: string, marks: Element[] = []): Element {
 }
 
 /**
- * A word along an axis: a value along the bottom or up the side, or a heatmap's column
- * or row name, centered on its place.
+ * A word along an axis: a value along the bottom or up the side, or a heatmap's column's
+ * name, centered on its place.
  *
  * @param key - The axis: "x" along the bottom, "y" up the side
  * @param at - Where along it, from 0 to 1: across from the left, or down from the top
@@ -947,11 +947,16 @@ function drawHeatmap(spec: Extract<Spec, { form: "heatmap" }>): Drawn {
   const y = label(spec.y);
 
   return {
-    box: [plotOf(spec.title, [
-      h("div", { className: ["chart-cells"], style: `grid-template-columns: repeat(${spec.columns.length}, 1fr); grid-template-rows: repeat(${spec.rows.length}, 1fr)` }, spec.cells.flat().map(value => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${share(fraction(value, low, high))}` }))),
-      ...spec.rows.flatMap((row, r) => (shown(r, spec.rows.length) ? [tick("y", middle(r, spec.rows.length), row)] : [])),
-      ...spec.columns.flatMap((column, c) => (shown(c, spec.columns.length) ? [tick("x", middle(c, spec.columns.length), column)] : [])),
-    ])],
+    box: [
+      // Its rows' names, in a column of their own beside the cells, as wide as the
+      // longest, each in its row: a word names a row as well as a number does. The table
+      // has them for screen readers, as the plot's other words.
+      h("div", { className: ["chart-side"], ariaHidden: "true", style: `grid-template-rows: repeat(${spec.rows.length}, minmax(0, 1fr))` }, spec.rows.flatMap((row, r) => (shown(r, spec.rows.length) ? [h("span", { style: `grid-row: ${r + 1}` }, [row])] : []))),
+      plotOf(spec.title, [
+        h("div", { className: ["chart-cells"], style: `grid-template-columns: repeat(${spec.columns.length}, 1fr); grid-template-rows: repeat(${spec.rows.length}, 1fr)` }, spec.cells.flat().map(value => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${share(fraction(value, low, high))}` }))),
+        ...spec.columns.flatMap((column, c) => (shown(c, spec.columns.length) ? [tick("x", middle(c, spec.columns.length), column)] : [])),
+      ]),
+    ],
     legend: [h("div", { className: ["chart-ramp"], ariaHidden: "true" }, [h("span", {}, [num(low)]), h("span", { className: ["chart-ramp-bar"] }), h("span", {}, [num(high)])])],
     table: tableOf(spec.title, [`${y || "row"} ↓ ${x || "column"} →`, ...spec.columns], spec.rows.map((row, r) => [row, ...spec.cells[r]!.map(num)]), true),
     chart: { form: "heatmap", xLabel: x, yLabel: y, rows: spec.rows, columns: spec.columns, cells: spec.cells } satisfies Chart,

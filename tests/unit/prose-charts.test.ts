@@ -176,6 +176,16 @@ function table(figure: Node): Node {
 }
 
 /**
+ * A heatmap's rows' names, beside its cells.
+ *
+ * @param figure - The chart's figure
+ * @returns Each one's name and the row it is in
+ */
+function rowNames(figure: Node): [string, unknown][] {
+  return find(figure, "chart-side")[0]!.children!.map(span => [textContent(span), span.properties!.style]);
+}
+
+/**
  * What a chart's failure says.
  *
  * @param source - The chart's block, or the chart as data
@@ -847,7 +857,7 @@ describe("a bar chart", () => {
   it("names a heatmap's rows and columns by numbers as they are written", () => {
     const figure = draw("title: T\nrows: [1.0, 0.50]\ncolumns: [0.10, 2]\ncells: [[0, 1], [1, 0]]");
 
-    expect(words(figure, "chart-ty").map(([name]) => name)).toStrictEqual(["1.0", "0.50"]);
+    expect(rowNames(figure).map(([name]) => name)).toStrictEqual(["1.0", "0.50"]);
     expect(words(figure, "chart-tx").map(([name]) => name)).toStrictEqual(["0.10", "2"]);
   });
 
@@ -1041,7 +1051,10 @@ describe("a heatmap", () => {
     const cell = (t: string) => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${t}` });
 
     expect(find(figure, "chart-cells")).toStrictEqual([h("div", { className: ["chart-cells"], style: "grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr)" }, ["0%", "50%", "100%", "100%", "25%", "0%"].map(cell))]);
-    expect(words(figure, "chart-ty")).toStrictEqual([["top", "top: 25%"], ["bottom", "top: 75%"]]);
+    expect(find(figure, "chart-side")).toStrictEqual([h("div", { className: ["chart-side"], ariaHidden: "true", style: "grid-template-rows: repeat(2, minmax(0, 1fr))" }, [h("span", { style: "grid-row: 1" }, ["top"]), h("span", { style: "grid-row: 2" }, ["bottom"])])]);
+    // Beside the plot in a column of their own, under the axis's name.
+    expect(find(figure, "chart-box")[0]!.children!.map(child => (child.properties!.className as string[])[0])).toStrictEqual(["chart-yl", "chart-side", "chart-plot", "chart-xl"]);
+    expect(find(figure, "chart-ty")).toStrictEqual([]);
     expect(words(figure, "chart-tx")).toStrictEqual([["0", "left: 16.67%"], ["0.5", "left: 50%"], ["1", "left: 83.33%"]]);
     expect(find(figure, "chart-ramp")).toStrictEqual([h("div", { className: ["chart-ramp"], ariaHidden: "true" }, [h("span", {}, ["0"]), h("span", { className: ["chart-ramp-bar"] }), h("span", {}, ["1"])])]);
     expect(figure.properties!.dataChart).toBe("{\"form\":\"heatmap\",\"xLabel\":\"x₁\",\"yLabel\":\"x₂\",\"rows\":[\"top\",\"bottom\"],\"columns\":[\"0\",\"0.5\",\"1\"],\"cells\":[[0,0.5,1],[1,0.25,0]]}");
@@ -1069,9 +1082,10 @@ describe("a heatmap", () => {
     const grid = (rows: number, columns: number) => draw({ title: "T", rows: names.slice(0, rows), columns: names.slice(0, columns), cells: names.slice(0, rows).map(() => Array.from({ length: columns }, (_, i) => i)) });
     const labels = (figure: Node, className: string) => words(figure, className).map(([label]) => label);
 
-    expect(labels(grid(11, 9), "chart-ty")).toStrictEqual(["n0", "n2", "n4", "n6", "n8", "n10"]);
+    // Each in its own row, the ones between left empty.
+    expect(rowNames(grid(11, 9))).toStrictEqual([["n0", "grid-row: 1"], ["n2", "grid-row: 3"], ["n4", "grid-row: 5"], ["n6", "grid-row: 7"], ["n8", "grid-row: 9"], ["n10", "grid-row: 11"]]);
     expect(labels(grid(11, 9), "chart-tx")).toStrictEqual(["n0", "n2", "n4", "n6", "n8"]);
-    expect(labels(grid(8, 8), "chart-ty")).toStrictEqual(names.slice(0, 8));
+    expect(rowNames(grid(8, 8)).map(([name]) => name)).toStrictEqual(names.slice(0, 8));
     expect(labels(grid(8, 8), "chart-tx")).toStrictEqual(names.slice(0, 8));
   });
 
@@ -1244,10 +1258,7 @@ describe("the forms' smaller edges", () => {
     expect(find(figure, "chart-bin").map(bin => bin.properties!.style)).toStrictEqual(["left: 0%; width: 50%; height: 30%", "left: 50%; width: 50%; height: 90%"]);
   });
 
-  it("names a heatmap's rows and columns as ticks", () => {
-    const figure = draw(heatmap());
-
-    expect(find(figure, "chart-ty")[0]).toStrictEqual(ty("25%", "top"));
-    expect(find(figure, "chart-tx")[0]).toStrictEqual(tx("16.67%", "0"));
+  it("names a heatmap's columns as ticks", () => {
+    expect(find(draw(heatmap()), "chart-tx")[0]).toStrictEqual(tx("16.67%", "0"));
   });
 });
