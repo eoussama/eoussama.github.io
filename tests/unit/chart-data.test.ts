@@ -9,7 +9,8 @@ import { num, REACH, stepTo, stopAt, stopsOf, valueAt } from "~/scripts/chart-da
 const line = (name: string, points: [number, number][]): Series => ({ name, kind: "line", points });
 const dots = (name: string, points: [number, number][]): Series => ({ name, kind: "points", points });
 const area = (name: string, points: [number, number][]): Series => ({ name, kind: "area", points });
-const chart = (series: Series[], labels: { xLabel?: string; yLabel?: string } = {}): Chart => ({ x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
+const chart = (series: Series[], labels: { xLabel?: string; yLabel?: string } = {}): Chart => ({ form: "xy", x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
+const bars: Chart = { form: "bars", categories: ["a", "b", "c", "d"], series: [{ name: "s", values: [1, 2, 3, 4] }, { name: "t", values: [4, 3, 2, 1] }] };
 const box = { width: 400, height: 200 };
 
 /**
@@ -109,6 +110,15 @@ describe("stopsOf", () => {
       expect(stopsOf(chart([dots("a", [[-1, -2.5]])]))[0]!.heading).toBe("x = −1, y = −2.5");
     });
   });
+
+  it("stops a bar chart at each category, its middle, with each series' value there", () => {
+    expect(read(bars)).toStrictEqual([
+      [0.125, null, "a", [[0, "bars", "s", 1], [1, "bars", "t", 4]]],
+      [0.375, null, "b", [[0, "bars", "s", 2], [1, "bars", "t", 3]]],
+      [0.625, null, "c", [[0, "bars", "s", 3], [1, "bars", "t", 2]]],
+      [0.875, null, "d", [[0, "bars", "s", 4], [1, "bars", "t", 1]]],
+    ]);
+  });
 });
 
 describe("stopAt", () => {
@@ -135,6 +145,11 @@ describe("stopAt", () => {
   it("finds none among no stops", () => {
     expect(stopAt(lines, [], { x: 0, y: 0 }, box)).toBe(-1);
     expect(stopAt(points, [], { x: 0, y: 0 }, box)).toBe(-1);
+  });
+
+  it("finds the category the pointer is over, and none off the plot", () => {
+    expect([0, 99, 100, 399].map(x => stopAt(bars, stopsOf(bars), { x, y: 50 }, box))).toStrictEqual([0, 0, 1, 3]);
+    expect([-1, 400].map(x => stopAt(bars, stopsOf(bars), { x, y: 50 }, box))).toStrictEqual([-1, -1]);
   });
 });
 
@@ -165,7 +180,7 @@ describe("stepTo", () => {
 });
 
 describe("charts whose axes don't start at 0", () => {
-  const shifted = (series: Series[]): Chart => ({ x: [2, 12], y: [-5, 5], xLabel: "", yLabel: "", series });
+  const shifted = (series: Series[]): Chart => ({ form: "xy", x: [2, 12], y: [-5, 5], xLabel: "", yLabel: "", series });
 
   it("places each stop across and down from the axes' own starts", () => {
     expect(stopsOf(shifted([dots("a", [[7, 0], [4.5, 2.5]])])).map(stop => [stop.across, stop.down])).toStrictEqual([[0.25, 0.25], [0.5, 0.5]]);
@@ -174,6 +189,10 @@ describe("charts whose axes don't start at 0", () => {
 });
 
 describe("stopAt, at the edges", () => {
+  it("finds no category for a pointer well before the plot", () => {
+    expect(stopAt(bars, stopsOf(bars), { x: -150, y: 50 }, box)).toBe(-1);
+  });
+
   it("reads a chart of lines and points as lines, at any distance", () => {
     const mixed = chart([line("a", [[0, 0], [10, 10]]), dots("b", [[5, 5]])]);
 

@@ -10,8 +10,9 @@ import { num, SIZE, stepTo, stopAt, stopsOf } from "./chart-data";
  * has a value, and a note beside it, at the top of the plot, reads every series' value
  * there, the value first and the name after. Over a chart of points, the note sits
  * beside the point nearest the pointer, once it is within reach, and reads where it is.
- * With the chart in focus, the arrow keys step through the same places. It reads nothing
- * the table under each chart doesn't already hold. What it reads is worked out in
+ * Over a bar chart, the bars under the pointer lift, and the note reads them. With the
+ * chart in focus, the arrow keys step through the same places. It reads nothing the
+ * table under each chart doesn't already hold. What it reads is worked out in
  * chart-data.ts.
  */
 
@@ -24,16 +25,20 @@ function readout(figure: HTMLElement) {
   const chart = JSON.parse(figure.dataset.chart ?? "null") as Chart | null;
   const plot = figure.querySelector<HTMLElement>(".chart-plot");
   const tip = plot?.querySelector<HTMLElement>(".chart-tip");
-  const cross = plot?.querySelector<SVGPathElement>(".chart-cross");
 
-  if (!chart || !plot || !tip || !cross) {
+  if (!chart || !plot || !tip) {
     return;
   }
 
+  const cross = plot.querySelector<SVGPathElement>(".chart-cross");
+  // What lifts at each stop, in the same order: a bar chart's bands. None on a chart of
+  // lines and points, which has the hairline.
+  const marks = [...plot.querySelectorAll<HTMLElement>("[data-mark]")];
   const stops = stopsOf(chart);
   let at = -1;
 
   const hide = () => {
+    marks[at]?.removeAttribute("data-on");
     at = -1;
     tip.hidden = true;
     delete plot.dataset.at;
@@ -50,6 +55,7 @@ function readout(figure: HTMLElement) {
 
     const head = document.createElement("p");
 
+    marks[at]?.removeAttribute("data-on");
     at = index;
     head.textContent = stop.heading;
     tip.replaceChildren(head, ...stop.rows.map((row) => {
@@ -73,14 +79,16 @@ function readout(figure: HTMLElement) {
       return line;
     }));
 
-    // Beside the hairline, or the point: on its right, or its left past the middle.
+    // Beside the hairline, the bars or the point: on its right, or its left past the
+    // middle.
     tip.style.left = `${stop.across * 100}%`;
     tip.style.top = stop.down === null ? "" : `${stop.down * 100}%`;
     tip.dataset.side = stop.across > 0.6 ? "end" : "";
     tip.toggleAttribute("data-point", stop.down !== null);
     tip.hidden = false;
+    marks[index]?.setAttribute("data-on", "");
 
-    if (stop.down === null) {
+    if (cross && stop.down === null) {
       plot.dataset.at = "";
       cross.setAttribute("d", `M${stop.across * SIZE} 0V${SIZE}`);
     }

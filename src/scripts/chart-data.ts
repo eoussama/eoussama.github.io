@@ -7,15 +7,20 @@
 /** A series on two number axes: a line, points, or an area under a line. */
 export type Series = { name: string; kind: "line" | "points" | "area"; points: [number, number][] };
 
-/** A chart as its figure hands it over (lib/prose-charts.ts). */
-export type Chart = { x: [number, number]; y: [number, number]; xLabel: string; yLabel: string; series: Series[] };
+/** A bar chart's series: a value for each of its categories. */
+export type Bars = { name: string; values: number[] };
+
+/** A chart as its figure hands it over (lib/prose-charts.ts), by its form. */
+export type Chart
+  = | { form: "xy"; x: [number, number]; y: [number, number]; xLabel: string; yLabel: string; series: Series[] }
+    | { form: "bars"; categories: string[]; series: Bars[] };
 
 /**
  * One line of the readout: a series' value at a stop, after a key shaped as its marks
  * are, its name after it. A point's has no value, as the stop's heading says where it
  * is.
  */
-export type Row = { slot: number; kind: Series["kind"]; name: string; value: number | null };
+export type Row = { slot: number; kind: Series["kind"] | "bars"; name: string; value: number | null };
 
 /**
  * A place the readout stops at: where on the plot's box it is, from 0 to 1 across, and
@@ -33,13 +38,23 @@ export const SIZE = 1000;
 const FORMAT = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 
 /**
+ * A number's text with a true minus sign, its exponent's too.
+ *
+ * @param text - The text
+ * @returns It, each hyphen a minus
+ */
+export function minus(text: string): string {
+  return text.replaceAll("-", "−");
+}
+
+/**
  * A number as the chart writes it, with a true minus sign.
  *
  * @param n - The number
  * @returns Its text
  */
 export function num(n: number): string {
-  return FORMAT.format(n).replace("-", "−");
+  return minus(FORMAT.format(n));
 }
 
 /**
@@ -55,6 +70,17 @@ export function fraction(value: number, min: number, max: number): number {
 }
 
 /**
+ * The middle of one of a run of equal shares, from 0 to 1: a category's band.
+ *
+ * @param i - Which share, from 0
+ * @param count - How many there are
+ * @returns Its middle
+ */
+export function middle(i: number, count: number): number {
+  return (i + 0.5) / count;
+}
+
+/**
  * A place held to a run of them.
  *
  * @param n - The place
@@ -66,13 +92,13 @@ function clamp(n: number, count: number): number {
 }
 
 /**
- * Whether a chart has points alone, which the readout reads where each is, rather than
- * along a line.
+ * Whether a chart on number axes has points alone, which the readout reads where each
+ * is, rather than along a line.
  *
  * @param chart - The chart
  * @returns True for points alone
  */
-function pointsOnly(chart: Chart): boolean {
+function pointsOnly(chart: Extract<Chart, { form: "xy" }>): boolean {
   return chart.series.every(series => series.kind === "points");
 }
 
@@ -102,15 +128,14 @@ export function valueAt(points: [number, number][], x: number): number | null {
 }
 
 /**
- * The places the readout stops at, in the order the keys step through them. With a line
- * or an area in the chart, every x the data has a value at, in order across, each with
- * every series' value there (a point only where it is); for points alone, every point,
- * in order across.
+ * The stops of a chart on two number axes. With a line or an area in it, every x the
+ * data has a value at, in order across, each with every series' value there (a point
+ * only where it is); for points alone, every point, in order across.
  *
  * @param chart - The chart
  * @returns The stops
  */
-export function stopsOf(chart: Chart): Stop[] {
+function xyStops(chart: Extract<Chart, { form: "xy" }>): Stop[] {
   const across = (x: number) => fraction(x, ...chart.x);
   const down = (y: number) => 1 - fraction(y, ...chart.y);
   const at = (x: number) => `${chart.xLabel || "x"} = ${num(x)}`;
@@ -135,8 +160,31 @@ export function stopsOf(chart: Chart): Stop[] {
 }
 
 /**
+ * The places the readout stops at, in the order the keys step through them: across a
+ * chart on number axes or a bar chart.
+ *
+ * @param chart - The chart
+ * @returns The stops
+ */
+export function stopsOf(chart: Chart): Stop[] {
+  switch (chart.form) {
+    case "xy":
+      return xyStops(chart);
+
+    case "bars":
+      return chart.categories.map((category, i) => ({
+        across: middle(i, chart.categories.length),
+        down: null,
+        heading: category,
+        rows: chart.series.map((series, slot) => ({ slot, kind: "bars", name: series.name, value: series.values[i]! })),
+      }));
+  }
+}
+
+/**
  * The stop the pointer is on: on a chart of lines, the one nearest across it, at any
- * distance; of points, the nearest within reach. The first of those as near.
+ * distance; of points, the nearest within reach; on a bar, the one it is over. The first
+ * of those as near.
  *
  * @param chart - The chart
  * @param stops - Its stops
@@ -149,13 +197,22 @@ export function stopsOf(chart: Chart): Stop[] {
  * @returns The stop's index, or -1 for none
  */
 export function stopAt(chart: Chart, stops: Stop[], pointer: { x: number; y: number }, box: { width: number; height: number }): number {
-  const points = pointsOnly(chart);
-  const distances = stops.map(stop => points
-    ? Math.hypot(stop.across * box.width - pointer.x, stop.down! * box.height - pointer.y)
-    : Math.abs(stop.across * box.width - pointer.x));
-  const best = distances.indexOf(Math.min(...distances));
+  const across = pointer.x / box.width;
 
-  return points && !(distances[best]! <= REACH) ? -1 : best;
+  switch (chart.form) {
+    case "bars":
+      return across >= 0 && across < 1 ? Math.floor(across * stops.length) : -1;
+
+    case "xy": {
+      const points = pointsOnly(chart);
+      const distances = stops.map(stop => points
+        ? Math.hypot(stop.across * box.width - pointer.x, stop.down! * box.height - pointer.y)
+        : Math.abs(stop.across * box.width - pointer.x));
+      const best = distances.indexOf(Math.min(...distances));
+
+      return points && !(distances[best]! <= REACH) ? -1 : best;
+    }
+  }
 }
 
 /**

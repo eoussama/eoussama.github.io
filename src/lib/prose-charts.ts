@@ -1,11 +1,11 @@
 import type { AstroIntegration } from "astro";
 
-import type { Chart, Series } from "../scripts/chart-data";
+import type { Bars, Chart, Series } from "../scripts/chart-data";
 import type { Element, Node } from "./satteri";
 
 import { parse } from "yaml";
 
-import { fraction, num, SIZE } from "../scripts/chart-data";
+import { fraction, minus, num, SIZE } from "../scripts/chart-data";
 import { classes, h, satteri } from "./satteri";
 
 
@@ -28,18 +28,22 @@ import { classes, h, satteri } from "./satteri";
  * default), points (`kind: points`) or an area (`kind: area`), the space under a line
  * washed in its color; areas may stack (`stacked: true`), each on the ones before it.
  *
+ * A bar chart names its `categories`, and each series has a value for each, from 0 up
+ * (`values`); its bars stand side by side, or stack (`stacked: true`), up from the
+ * bottom, or across from the side (`horizontal: true`), each with its value at its tip.
+ *
  * At most three series, each in its place in the palette's fixed order (global.css),
  * named in a legend from two on, and labeled at a line's end where the ends don't crowd
- * each other. An axis takes its range and ticks from the data, rounded out to clean
- * steps up the side, unless the chart gives its own.
+ * each other. A number axis takes its range and ticks from the data, rounded out to
+ * clean steps up the side, unless the chart gives its own.
  *
  * Drawn as the site is built, into the page: lines, points and areas are an SVG
- * stretched to the plot's box, with strokes that keep their width, and every word is
- * HTML laid over it, so the text keeps the page's font and size at any width. Nothing in
- * it is a style or a script for the site's security policy to allow. The hover readout
- * is a small script's (scripts/charts.ts), and every value is in the table under the
- * chart too. A chart that doesn't read right, or says what it doesn't take, fails the
- * build.
+ * stretched to the plot's box, with strokes that keep their width; bars are boxes laid
+ * over it, so they keep their width and their rounded ends; and every word is HTML, so
+ * the text keeps the page's font and size at any width. Nothing in it is a style or a
+ * script for the site's security policy to allow. The hover readout is a small script's
+ * (scripts/charts.ts), and every value is in the table under the chart too. A chart that
+ * doesn't read right, or says what it doesn't take, fails the build.
  */
 
 type Context = { textContent: (node: Node) => string };
@@ -47,19 +51,34 @@ type Context = { textContent: (node: Node) => string };
 type Axis = { label?: string; min?: number; max?: number; ticks?: number[] };
 type Scale = { min: number; max: number; ticks: number[] };
 
-type Spec = { title: string; x?: Axis; y?: Axis; aspect?: number; stacked: boolean; series: Series[] };
+type Shared = { title: string; x?: Axis; y?: Axis; aspect?: number };
+type Spec
+  = | Shared & { form: "xy"; stacked: boolean; series: Series[] }
+    | Shared & { form: "bars"; stacked: boolean; horizontal: boolean; categories: string[]; series: Bars[] };
+type Form = Spec["form"];
 
 /** The palette's slots, each validated against the others in both themes (global.css). */
 const MAX_SERIES = 3;
+/** A bar chart's categories, at most: past this, a table says it better. */
+const MAX_CATEGORIES = 12;
 
-/** What a chart takes. */
-const KEYS = ["title", "x", "y", "aspect", "series", "stacked"];
+/** What every form of chart takes. */
+const SHARED = ["title", "x", "y", "aspect"];
 
-/** What a series takes. */
-const SERIES_KEYS = ["name", "kind", "points"];
+/** What each form of chart takes. */
+const KEYS: Record<Form, string[]> = {
+  xy: [...SHARED, "series", "stacked"],
+  bars: [...SHARED, "categories", "series", "stacked", "horizontal"],
+};
+
+/** What a series takes, in each form of chart that has them. */
+const SERIES_KEYS = { xy: ["name", "kind", "points"], bars: ["name", "values"] };
 
 /** What an axis takes. */
 const AXIS_KEYS = ["label", "min", "max", "ticks"];
+
+/** Each form, as an error names it. */
+const NAMES: Record<Form, string> = { xy: "chart", bars: "bar chart" };
 
 /**
  * A coordinate, rounded to what the SVG needs.
@@ -163,18 +182,35 @@ function label(axis: Axis | undefined): string {
 }
 
 /**
- * Reads a chart's series: one to three, each named, each saying nothing a series doesn't
- * take.
+ * A list of names, as categories are given: words, or numbers, which reach it as they
+ * are written (read).
+ *
+ * @param given - What the chart gives
+ * @param most - How many it may have
+ * @returns The names, or null when they aren't one to that many
+ */
+function names(given: unknown, most: number): string[] | null {
+  const read = Array.isArray(given) && given.length <= most
+    ? given.map(name => (typeof name === "string" ? name.trim() : ""))
+    : [];
+
+  return read.length && read.every(Boolean) ? read : null;
+}
+
+/**
+ * Reads a chart's series: one to three, each named, each saying nothing its form's
+ * series don't take.
  *
  * @param raw - The chart, as its YAML reads
  * @param title - Its title
+ * @param form - Its form
  * @returns The series, each as its YAML reads, its name trimmed
  */
-function seriesOf(raw: Record<string, unknown>, title: string): (Record<string, unknown> & { name: string })[] {
+function seriesOf(raw: Record<string, unknown>, title: string, form: keyof typeof SERIES_KEYS): (Record<string, unknown> & { name: string })[] {
   const { series } = raw;
 
   if (!Array.isArray(series) || series.length === 0 || series.length > MAX_SERIES) {
-    fail(title, `a chart has one to ${MAX_SERIES} series.`);
+    fail(title, `a ${NAMES[form]} has one to ${MAX_SERIES} series.`);
   }
 
   return series.map((one: unknown, i) => {
@@ -184,7 +220,7 @@ function seriesOf(raw: Record<string, unknown>, title: string): (Record<string, 
       fail(title, `series ${i + 1} needs a name.`);
     }
 
-    only(title, one as object, SERIES_KEYS, `"${name.trim()}"`);
+    only(title, one as object, SERIES_KEYS[form], `"${name.trim()}"`);
 
     return { ...one as Record<string, unknown>, name: name.trim() };
   });
@@ -199,7 +235,7 @@ function seriesOf(raw: Record<string, unknown>, title: string): (Record<string, 
  * @returns Its series
  */
 function readXY(raw: Record<string, unknown>, title: string, stacked: boolean): Series[] {
-  const series = seriesOf(raw, title).map(({ name, kind = "line", points }) => {
+  const series = seriesOf(raw, title, "xy").map(({ name, kind = "line", points }) => {
     if (kind !== "line" && kind !== "points" && kind !== "area") {
       fail(title, `"${name}" is a line, points or an area, not ${String(kind)}.`);
     }
@@ -223,7 +259,33 @@ function readXY(raw: Record<string, unknown>, title: string, stacked: boolean): 
 }
 
 /**
- * Reads a chart's block, and checks it is one.
+ * Reads a bar chart's categories and series.
+ *
+ * @param raw - The chart, as its YAML reads
+ * @param title - Its title
+ * @returns Its categories, and its series
+ */
+function readBars(raw: Record<string, unknown>, title: string): { categories: string[]; series: Bars[] } {
+  const categories = names(raw.categories, MAX_CATEGORIES);
+
+  if (!categories) {
+    fail(title, `its categories are one to ${MAX_CATEGORIES} names.`);
+  }
+
+  const series = seriesOf(raw, title, "bars").map(({ name, values }) => {
+    if (!Array.isArray(values) || values.length !== categories.length || !values.every(value => finite(value) && value >= 0)) {
+      fail(title, `"${name}" needs a value for each category, a number from 0 up.`);
+    }
+
+    return { name, values: values as number[] };
+  });
+
+  return { categories, series };
+}
+
+/**
+ * Reads a chart's block, and checks it is one. Its form is told by what it gives:
+ * categories, or else series on number axes.
  *
  * @param source - The block's text
  * @returns The chart
@@ -244,7 +306,17 @@ function read(source: string): Spec {
     fail("", "a chart needs a title, which its caption and its name for screen readers are.");
   }
 
-  only(title, raw, KEYS, "a chart");
+  // A name written as a number reads as it is written, 3.10 not 3.1, with a true minus
+  // sign: the YAML read again, every value as its text.
+  const written = parse(source, { schema: "failsafe" }) as Record<string, string[]>;
+
+  if (Array.isArray(raw.categories)) {
+    raw.categories = raw.categories.map((name: unknown, i) => (finite(name) ? minus(written.categories![i]!) : name));
+  }
+
+  const form: Form = "categories" in raw ? "bars" : "xy";
+
+  only(title, raw, KEYS[form], `a ${NAMES[form]}`);
 
   const axes = { x: raw.x as Axis | undefined, y: raw.y as Axis | undefined };
 
@@ -264,13 +336,92 @@ function read(source: string): Spec {
     fail(title, "its aspect is its width over its height, a number above 0.");
   }
 
-  if (raw.stacked !== undefined && typeof raw.stacked !== "boolean") {
-    fail(title, "its stacked is true or false.");
+  const flag = (key: string) => {
+    if (raw[key] !== undefined && typeof raw[key] !== "boolean") {
+      fail(title, `its ${key} is true or false.`);
+    }
+
+    return raw[key] === true;
+  };
+  const shared = { title, ...axes, aspect: raw.aspect as number | undefined };
+
+  switch (form) {
+    case "xy": {
+      const stacked = flag("stacked");
+
+      return { ...shared, form, stacked, series: readXY(raw, title, stacked) };
+    }
+
+    case "bars": {
+      const horizontal = flag("horizontal");
+      const spec = { ...shared, form, stacked: flag("stacked"), horizontal, ...readBars(raw, title) };
+
+      labelOnly(spec, horizontal ? "y" : "x", "categories'");
+      checkBars(spec, horizontal ? "x" : "y");
+
+      // Across, nothing is drawn of either: the values are at the bars' tips, and the
+      // rows are as tall as their bars.
+      if (horizontal && (spec.x?.ticks !== undefined || spec.aspect !== undefined)) {
+        fail(title, "bars across take no ticks and no aspect: each has its value at its tip, and each row is as tall as its bars.");
+      }
+
+      return spec;
+    }
+  }
+}
+
+/**
+ * Checks that an axis along names takes nothing but its label.
+ *
+ * @param spec - The chart
+ * @param key - The axis
+ * @param whose - What it runs along, as an error names it: "categories'"
+ */
+function labelOnly(spec: Spec, key: "x" | "y", whose: string): void {
+  const axis = spec[key];
+
+  if (axis && (axis.min !== undefined || axis.max !== undefined || axis.ticks !== undefined)) {
+    fail(spec.title, `its ${key} axis runs along its ${whose} names, so it takes only a label.`);
+  }
+}
+
+/**
+ * The tops of a bar chart's bars: the tallest of each category's, or their sum where
+ * they stack.
+ *
+ * @param spec - The chart
+ * @returns The tops
+ */
+function tops(spec: Extract<Spec, { form: "bars" }>): number[] {
+  return spec.categories.map((_, i) => {
+    const values = spec.series.map(series => series.values[i]!);
+
+    return spec.stacked ? snap(values.reduce((a, b) => a + b, 0)) : Math.max(...values);
+  });
+}
+
+/**
+ * Checks the axis a bar chart's bars grow along: bars start at 0, so it does, and it
+ * runs past the tallest of them, which is above 0 unless the axis says where it ends.
+ *
+ * @param spec - The chart
+ * @param up - The axis
+ */
+function checkBars(spec: Extract<Spec, { form: "bars" }>, up: "x" | "y"): void {
+  const axis = spec[up];
+  const top = Math.max(...tops(spec));
+
+  if (axis?.min !== undefined && axis.min !== 0) {
+    fail(spec.title, `bars start at 0, and so does its ${up} axis.`);
   }
 
-  const stacked = raw.stacked === true;
+  if (axis?.max !== undefined && axis.max < top) {
+    fail(spec.title, `its ${up} axis stops at ${num(axis.max)}, below its tallest bar, at ${num(top)}.`);
+  }
 
-  return { title, ...axes, aspect: raw.aspect as number | undefined, stacked, series: readXY(raw, title, stacked) };
+  if (axis?.max === undefined && top === 0) {
+    fail(spec.title, `its bars are all 0, so its ${up} axis needs a max to draw them against.`);
+  }
 }
 
 /**
@@ -334,6 +485,17 @@ function scale(axis: Axis | undefined, values: number[], roundOut: boolean, name
 }
 
 /**
+ * The axis a bar chart's bars grow along: from 0, rounded out past the tallest.
+ *
+ * @param spec - The chart
+ * @param key - The axis
+ * @returns The axis
+ */
+function barScale(spec: Extract<Spec, { form: "bars" }>, key: "x" | "y"): Scale {
+  return scale({ ...spec[key], min: 0 }, tops(spec), true, { title: spec.title, key });
+}
+
+/**
  * A series' place in the palette, as the styles name it.
  *
  * @param i - The series' index
@@ -376,7 +538,7 @@ function plotOf(title: string, children: Element[]): Element {
  * @param marks - The marks
  * @returns The drawing
  */
-function frame(grid: string, marks: Element[]): Element {
+function frame(grid: string, marks: Element[] = []): Element {
   return h("svg", { viewBox: `0 0 ${SIZE} ${SIZE}`, preserveAspectRatio: "none", ariaHidden: "true" }, [
     h("path", { className: ["chart-grid"], d: grid }),
     h("path", { className: ["chart-axis"], d: `M0 ${SIZE}H${SIZE}` }),
@@ -385,15 +547,21 @@ function frame(grid: string, marks: Element[]): Element {
 }
 
 /**
- * A value along an axis: along the bottom or up the side, centered on its place.
+ * A word along an axis: a value along the bottom or up the side, centered on its place,
+ * or a category's name, laid over the whole of its band under its bars.
  *
  * @param key - The axis: "x" along the bottom, "y" up the side
- * @param at - Where along it, from 0 to 1: across from the left, or down from the top
+ * @param at - Where along it, from 0 to 1: across from the left, or down from the top;
+ * for a category's name, where its band starts
  * @param text - What it reads
- * @returns The value
+ * @param width - Its band's share of the width, for a category's name
+ * @returns The word
  */
-function tick(key: "x" | "y", at: number, text: string): Element {
-  return h("span", { className: ["chart-tick", `chart-t${key}`], style: `${key === "x" ? "left" : "top"}: ${share(at)}` }, [text]);
+function tick(key: "x" | "y", at: number, text: string, width?: number): Element {
+  return h("span", {
+    className: ["chart-tick", `chart-t${key}`, ...(width === undefined ? [] : ["chart-name"])],
+    style: `${key === "x" ? "left" : "top"}: ${share(at)}${width === undefined ? "" : `; width: ${share(width)}`}`,
+  }, [text]);
 }
 
 /**
@@ -441,18 +609,19 @@ function legendOf(series: { name: string; kind: string }[]): Element[] {
  *
  * @param title - The chart's title, the table's name for screen readers
  * @param head - The columns' names
- * @param rows - The rows
+ * @param rows - The rows, each a name (a header of its own, where `named`) and values
+ * @param named - Whether each row's first cell names it
  * @returns The table
  */
-function tableOf(title: string, head: string[], rows: string[][]): Element {
+function tableOf(title: string, head: string[], rows: string[][], named = false): Element {
   return h("table", { tabIndex: 0, ariaLabel: title }, [
     h("thead", {}, [h("tr", {}, head.map(cell => h("th", {}, [cell])))]),
-    h("tbody", {}, rows.map(row => h("tr", {}, row.map(cell => h("td", {}, [cell]))))),
+    h("tbody", {}, rows.map(([first, ...rest]) => h("tr", {}, [h(named ? "th" : "td", {}, [first!]), ...rest.map(cell => h("td", {}, [cell]))]))),
   ]);
 }
 
-/** A chart's parts, drawn, that its figure holds, and what its readout reads. */
-type Drawn = { plot: Element; legend: Element[]; table: Element; chart: Chart };
+/** A chart's parts, drawn, that its figure holds, and what its readout reads, if it has one. */
+type Drawn = { plot: Element; legend: Element[]; table: Element; chart?: Chart };
 
 /**
  * A chart on a pair of number axes: lines, points and areas.
@@ -460,7 +629,7 @@ type Drawn = { plot: Element; legend: Element[]; table: Element; chart: Chart };
  * @param spec - The chart
  * @returns Its parts
  */
-function drawXY(spec: Spec): Drawn {
+function drawXY(spec: Extract<Spec, { form: "xy" }>): Drawn {
   // A stacked area's line runs along the top of the ones under it.
   const lines = spec.stacked
     ? spec.series.map((series, i) => series.points.map(([px], j) => [px, snap(spec.series.slice(0, i + 1).reduce((sum, one) => sum + one.points[j]![1], 0))] as [number, number]))
@@ -532,7 +701,99 @@ function drawXY(spec: Spec): Drawn {
     ]),
     legend: legendOf(spec.series),
     table: tableOf(spec.title, [...(named ? ["Series"] : []), label(spec.x) || "x", label(spec.y) || "y"], spec.series.flatMap(series => series.points.map(p => [...(named ? [series.name] : []), num(p[0]), num(p[1])]))),
-    chart: { x: [x.min, x.max], y: [y.min, y.max], xLabel: label(spec.x), yLabel: label(spec.y), series: spec.series } satisfies Chart,
+    chart: { form: "xy", x: [x.min, x.max], y: [y.min, y.max], xLabel: label(spec.x), yLabel: label(spec.y), series: spec.series } satisfies Chart,
+  };
+}
+
+/**
+ * A bar chart's plot, its bars standing up from the bottom: side by side in each
+ * category, or stacked, the first series at the bottom.
+ *
+ * @param spec - The chart
+ * @returns Its plot, and what its readout reads
+ */
+function drawColumns(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot" | "chart"> {
+  const y = barScale(spec, "y");
+  const side = sideTicks(y);
+  const n = spec.categories.length;
+  const height = (value: number) => share(value / y.max);
+
+  const bands = spec.categories.map((_, i) => {
+    let under = 0;
+    const bars = spec.stacked
+      ? [h("div", { className: ["chart-stack"] }, spec.series.flatMap((series, s) => {
+          const value = series.values[i]!;
+          const bar = h("div", { className: ["chart-bar"], dataS: slot(s), style: `bottom: ${height(under)}; height: ${height(value)}` });
+
+          under += value;
+
+          return value > 0 ? [bar] : [];
+        }))]
+      : spec.series.map((series, s) => h("div", { className: ["chart-bar"], dataS: slot(s), style: `height: ${height(series.values[i]!)}` }));
+
+    return h("div", { className: ["chart-band"], dataMark: "", style: `left: ${share(i / n)}; width: ${share(1 / n)}` }, bars);
+  });
+
+  return {
+    plot: plotOf(spec.title, [
+      frame(side.grid),
+      ...bands,
+      ...side.ticks,
+      ...spec.categories.map((category, i) => tick("x", i / n, category, 1 / n)),
+    ]),
+    chart: { form: "bars", categories: spec.categories, series: spec.series } satisfies Chart,
+  };
+}
+
+/**
+ * A bar chart's plot, its bars running across from the side, a row for each category,
+ * each bar with its value at its tip: every value is read off the bars, so it takes no
+ * readout and no ticks.
+ *
+ * @param spec - The chart
+ * @returns Its plot
+ */
+function drawRows(spec: Extract<Spec, { form: "bars" }>): Pick<Drawn, "plot"> {
+  const all = tops(spec);
+  const x = barScale(spec, "x");
+  const width = (value: number) => `--w: ${round(value / x.max * 10000) / 10000}`;
+
+  const rows = spec.categories.map((category, i) => {
+    const bars = spec.stacked
+      ? [h("div", { className: ["chart-across"] }, [
+          h("div", { className: ["chart-stack"], style: width(all[i]!) }, spec.series.flatMap((series, s) => {
+            const value = series.values[i]!;
+
+            return value > 0 ? [h("div", { className: ["chart-bar"], dataS: slot(s), style: `width: ${share(value / all[i]!)}` })] : [];
+          })),
+          h("span", { className: ["chart-value"] }, [num(all[i]!)]),
+        ])]
+      : spec.series.map((series, s) => h("div", { className: ["chart-across"] }, [
+          h("div", { className: ["chart-bar"], dataS: slot(s), style: width(series.values[i]!) }),
+          h("span", { className: ["chart-value"] }, [num(series.values[i]!)]),
+        ]));
+
+    return h("div", { className: ["chart-row"] }, [h("span", { className: ["chart-name"] }, [category]), h("div", { className: ["chart-track"] }, bars)]);
+  });
+
+  return { plot: h("div", { className: ["chart-rows"], role: "img", ariaLabel: spec.title }, rows) };
+}
+
+/**
+ * A bar chart: its plot, up or across, a legend keyed as bars, and a table with a row
+ * for each category and a column for each series.
+ *
+ * @param spec - The chart
+ * @returns Its parts
+ */
+function drawBars(spec: Extract<Spec, { form: "bars" }>): Drawn {
+  const [along, up] = (spec.horizontal ? [spec.y, spec.x] : [spec.x, spec.y]).map(label);
+  const head = spec.series.length > 1 ? spec.series.map(series => series.name) : [up || "Value"];
+
+  return {
+    ...(spec.horizontal ? drawRows(spec) : drawColumns(spec)),
+    legend: legendOf(spec.series.map(series => ({ name: series.name, kind: "bars" }))),
+    table: tableOf(spec.title, [along || "Category", ...head], spec.categories.map((category, i) => [category, ...spec.series.map(series => num(series.values[i]!))]), true),
   };
 }
 
@@ -543,7 +804,7 @@ function drawXY(spec: Spec): Drawn {
  * @returns Its figure
  */
 function draw(spec: Spec): Element {
-  const drawn = drawXY(spec);
+  const drawn = spec.form === "xy" ? drawXY(spec) : drawBars(spec);
   const x = label(spec.x);
   const y = label(spec.y);
 
@@ -552,7 +813,7 @@ function draw(spec: Spec): Element {
     dir: "ltr",
     style: spec.aspect ? `--chart-aspect: ${spec.aspect}` : undefined,
     // What the hover readout reads (scripts/charts.ts).
-    dataChart: JSON.stringify(drawn.chart),
+    dataChart: drawn.chart ? JSON.stringify(drawn.chart) : undefined,
   }, [
     h("figcaption", { className: ["chart-title"] }, [spec.title]),
     h("div", { className: ["chart-box"] }, [

@@ -156,6 +156,16 @@ function tr(...cells: string[]): Node {
 }
 
 /**
+ * A row of the chart's table, named by its first cell.
+ *
+ * @param cells - Its cells, its name first
+ * @returns The row
+ */
+function named(...cells: string[]): Node {
+  return h("tr", {}, [h("th", {}, [cells[0]!]), ...cells.slice(1).map(cell => h("td", {}, [cell]))]);
+}
+
+/**
  * The table of a chart's numbers.
  *
  * @param figure - The chart's figure
@@ -253,7 +263,7 @@ describe("the chart plugin", () => {
       className: ["chart"],
       dir: "ltr",
       style: "--chart-aspect: 1.5",
-      dataChart: "{\"x\":[-6,6],\"y\":[0,1],\"xLabel\":\"z\",\"yLabel\":\"output\",\"series\":[{\"name\":\"sigmoid\",\"kind\":\"line\",\"points\":[[-6,0],[0,0.5],[6,1]]}]}",
+      dataChart: "{\"form\":\"xy\",\"x\":[-6,6],\"y\":[0,1],\"xLabel\":\"z\",\"yLabel\":\"output\",\"series\":[{\"name\":\"sigmoid\",\"kind\":\"line\",\"points\":[[-6,0],[0,0.5],[6,1]]}]}",
     }, [
       h("figcaption", { className: ["chart-title"] }, ["Sigmoid"]),
       h("div", { className: ["chart-box"] }, [
@@ -296,7 +306,7 @@ describe("the chart plugin", () => {
     expect(draw({ title: "Mixed", series: [line("fit", [[0, 1], [10, 9]]), dots("data", [[2, 3], [8, 7]])] })).toStrictEqual(h("figure", {
       className: ["chart"],
       dir: "ltr",
-      dataChart: "{\"x\":[0,10],\"y\":[0,10],\"xLabel\":\"\",\"yLabel\":\"\",\"series\":[{\"name\":\"fit\",\"kind\":\"line\",\"points\":[[0,1],[10,9]]},{\"name\":\"data\",\"kind\":\"points\",\"points\":[[2,3],[8,7]]}]}",
+      dataChart: "{\"form\":\"xy\",\"x\":[0,10],\"y\":[0,10],\"xLabel\":\"\",\"yLabel\":\"\",\"series\":[{\"name\":\"fit\",\"kind\":\"line\",\"points\":[[0,1],[10,9]]},{\"name\":\"data\",\"kind\":\"points\",\"points\":[[2,3],[8,7]]}]}",
     }, [
       h("figcaption", { className: ["chart-title"] }, ["Mixed"]),
       h("div", { className: ["chart-box"] }, [
@@ -661,14 +671,6 @@ describe("the chart plugin", () => {
       expect(failure({ title: "T", series: [line("a", [[0, 3], [1, 3]])], y: { max: 3 } })).toBe(message("y", "3", "3"));
     });
 
-    it("that says what a chart doesn't take", () => {
-      expect(failure(chart([line("a", [[0, 0], [1, 1]])], { horizontal: true }))).toBe("prose-charts: \"T\": a chart takes no \"horizontal\", only title, x, y, aspect, series and stacked.");
-    });
-
-    it("with a stack that isn't true or false", () => {
-      expect(failure(chart([{ name: "a", kind: "area", points: [[0, 0], [1, 1]] }], { stacked: "yes" }))).toBe("prose-charts: \"T\": its stacked is true or false.");
-    });
-
     it("with an aspect that isn't a number above 0", () => {
       for (const aspect of [0, -1, "wide"]) {
         expect(failure({ title: "T", series, aspect })).toBe("prose-charts: \"T\": its aspect is its width over its height, a number above 0.");
@@ -676,6 +678,24 @@ describe("the chart plugin", () => {
 
       expect(failure("title: T\naspect: .inf\nseries: [{ name: a, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": its aspect is its width over its height, a number above 0.");
     });
+  });
+});
+
+describe("a chart of any form", () => {
+  it("fails on what its form doesn't take, naming what it does", () => {
+    expect(failure(chart([line("a", [[0, 0], [1, 1]])], { horizontal: true }))).toBe("prose-charts: \"T\": a chart takes no \"horizontal\", only title, x, y, aspect, series and stacked.");
+    expect(failure({ title: "T", categories: ["a"], series: [{ name: "s", values: [1] }], range: [0, 1] })).toBe("prose-charts: \"T\": a bar chart takes no \"range\", only title, x, y, aspect, categories, series, stacked and horizontal.");
+  });
+
+  it("fails on a switch that isn't true or false", () => {
+    expect(failure(chart([{ name: "a", kind: "area", points: [[0, 0], [1, 1]] }], { stacked: "yes" }))).toBe("prose-charts: \"T\": its stacked is true or false.");
+    expect(failure({ title: "T", categories: ["a"], series: [{ name: "s", values: [1] }], horizontal: 1 })).toBe("prose-charts: \"T\": its horizontal is true or false.");
+  });
+
+  it("takes a switch set to false as off", () => {
+    const figure = draw({ title: "T", categories: ["a"], series: [{ name: "s", values: [1] }], horizontal: false, stacked: false });
+
+    expect(find(figure, "chart-band")[0]!.children).toStrictEqual([bar("1", "height: 100%")]);
   });
 });
 
@@ -743,7 +763,206 @@ describe("an area", () => {
   });
 });
 
-describe("the edges", () => {
+/**
+ * A bar chart of two categories, a and b.
+ *
+ * @param series - Its series
+ * @param rest - Anything else it says
+ * @returns The chart, as data
+ */
+function bars(series: object[], rest: object = {}) {
+  return { title: "T", categories: ["a", "b"], series, ...rest };
+}
+
+/**
+ * A bar standing up, as drawn.
+ *
+ * @param s - Its series' slot
+ * @param style - Its style
+ * @returns The bar
+ */
+function bar(s: string, style: string): Node {
+  return h("div", { className: ["chart-bar"], dataS: s, style });
+}
+
+describe("a bar chart", () => {
+  it("stands a bar up for each category, on an axis from 0, rounded out", () => {
+    const figure = draw(bars([{ name: "s", values: [2, 4] }], { x: { label: "file" }, y: { label: "bits" } }));
+
+    expect(find(figure, "chart-band")).toStrictEqual([
+      h("div", { className: ["chart-band"], dataMark: "", style: "left: 0%; width: 50%" }, [bar("1", "height: 50%")]),
+      h("div", { className: ["chart-band"], dataMark: "", style: "left: 50%; width: 50%" }, [bar("1", "height: 100%")]),
+    ]);
+    expect(paths(figure, "chart-grid")).toStrictEqual(["M0 1000H1000M0 750H1000M0 500H1000M0 250H1000M0 0H1000"]);
+    expect(words(figure, "chart-ty").map(([label]) => label)).toStrictEqual(["0", "1", "2", "3", "4"]);
+    expect(words(figure, "chart-name")).toStrictEqual([["a", "left: 0%; width: 50%"], ["b", "left: 50%; width: 50%"]]);
+    expect(find(figure, "chart-cross")).toStrictEqual([]);
+    expect(find(figure, "chart-legend")).toStrictEqual([]);
+    expect(words(figure, "chart-xl")).toStrictEqual([["file", undefined]]);
+    expect(words(figure, "chart-yl")).toStrictEqual([["bits", undefined]]);
+  });
+
+  it("hands the readout its categories and series", () => {
+    expect(draw(bars([{ name: "s", values: [2, 4] }])).properties!.dataChart).toBe("{\"form\":\"bars\",\"categories\":[\"a\",\"b\"],\"series\":[{\"name\":\"s\",\"values\":[2,4]}]}");
+  });
+
+  it("stands the series side by side in each category, and names them in a legend", () => {
+    const figure = draw(bars([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 0] }]));
+
+    expect(find(figure, "chart-band").map(band => band.children)).toStrictEqual([[bar("1", "height: 50%"), bar("2", "height: 25%")], [bar("1", "height: 100%"), bar("2", "height: 0%")]]);
+    expect(find(figure, "chart-key").map(key => [key.properties!.dataS, key.properties!.dataKind])).toStrictEqual([["1", "bars"], ["2", "bars"]]);
+  });
+
+  it("stacks the series, the first at the bottom, leaving out a part of 0", () => {
+    const figure = draw(bars([{ name: "s", values: [1, 2] }, { name: "t", values: [3, 0] }], { stacked: true }));
+
+    expect(find(figure, "chart-band").map(band => band.children)).toStrictEqual([
+      [h("div", { className: ["chart-stack"] }, [bar("1", "bottom: 0%; height: 25%"), bar("2", "bottom: 25%; height: 75%")])],
+      [h("div", { className: ["chart-stack"] }, [bar("1", "bottom: 0%; height: 50%")])],
+    ]);
+    expect(data(figure)).toMatchObject({ categories: ["a", "b"] });
+  });
+
+  it("trims its series' names, in the legend, the table and the readout", () => {
+    const figure = draw(bars([{ name: " s ", values: [2, 4] }, { name: "t ", values: [1, 0] }]));
+
+    expect(textContent(find(figure, "chart-legend")[0]!)).toBe("st");
+    expect(table(figure).children![0]).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["Category"]), h("th", {}, ["s"]), h("th", {}, ["t"])])]));
+    expect(data(figure).series).toStrictEqual([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 0] }]);
+  });
+
+  it("names the categories by numbers as they are written", () => {
+    expect(words(draw({ title: "T", categories: [2023, -1.5, " c "], series: [{ name: "s", values: [1, 1, 1] }] }), "chart-name").map(([name]) => name)).toStrictEqual(["2023", "−1.5", "c"]);
+    // As the YAML has them, not as their numbers would be written again.
+    const versions = draw("title: T\ncategories: [3.8, 3.10, 1e3, -1e-7, linux-1.2]\nseries: [{ name: s, values: [1, 1, 1, 1, 1] }]");
+
+    expect(words(versions, "chart-name").map(([name]) => name)).toStrictEqual(["3.8", "3.10", "1e3", "−1e−7", "linux-1.2"]);
+    expect(data(versions)).toMatchObject({ categories: ["3.8", "3.10", "1e3", "−1e−7", "linux-1.2"] });
+  });
+
+  it("lists the values by category, with a column for each series where there are more than one", () => {
+    const one = draw(bars([{ name: "s", values: [2, 4] }], { x: { label: "file" }, y: { label: "bits" } }));
+    const two = draw(bars([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 0.5] }]));
+    const head = (figure: Node) => table(figure).children![0];
+    const body = (figure: Node) => table(figure).children![1];
+
+    expect(head(one)).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["file"]), h("th", {}, ["bits"])])]));
+    expect(body(one)).toStrictEqual(h("tbody", {}, [named("a", "2"), named("b", "4")]));
+    expect(head(two)).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["Category"]), h("th", {}, ["s"]), h("th", {}, ["t"])])]));
+    expect(body(two)).toStrictEqual(h("tbody", {}, [named("a", "2", "1"), named("b", "4", "0.5")]));
+    expect(head(draw(bars([{ name: "s", values: [2, 4] }])))).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["Category"]), h("th", {}, ["Value"])])]));
+  });
+
+  describe("across", () => {
+    /**
+     * A bar running across, with its value at its tip, as drawn.
+     *
+     * @param s - Its series' slot
+     * @param w - Its length, as a share of the room
+     * @param value - Its value
+     * @returns The bar
+     */
+    function across(s: string, w: string, value: string): Node {
+      return h("div", { className: ["chart-across"] }, [h("div", { className: ["chart-bar"], dataS: s, style: `--w: ${w}` }), h("span", { className: ["chart-value"] }, [value])]);
+    }
+
+    it("runs a bar across for each category, its value at its tip, with no readout", () => {
+      const figure = draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, x: { label: "bits" }, y: { label: "file" } }));
+
+      expect(find(figure, "chart-rows")).toStrictEqual([h("div", { className: ["chart-rows"], role: "img", ariaLabel: "T" }, [
+        h("div", { className: ["chart-row"] }, [h("span", { className: ["chart-name"] }, ["a"]), h("div", { className: ["chart-track"] }, [across("1", "0.5", "2")])]),
+        h("div", { className: ["chart-row"] }, [h("span", { className: ["chart-name"] }, ["b"]), h("div", { className: ["chart-track"] }, [across("1", "1", "4")])]),
+      ])]);
+      expect(figure.properties).not.toHaveProperty("dataChart");
+      expect(find(figure, "chart-plot")).toStrictEqual([]);
+      expect(words(figure, "chart-xl")).toStrictEqual([["bits", undefined]]);
+      expect(words(figure, "chart-yl")).toStrictEqual([["file", undefined]]);
+      expect(table(figure).children![0]).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["file"]), h("th", {}, ["bits"])])]));
+    });
+
+    it("runs the series one under another in each category", () => {
+      const figure = draw(bars([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 0] }], { horizontal: true }));
+
+      expect(find(figure, "chart-track").map(track => track.children)).toStrictEqual([[across("1", "0.5", "2"), across("2", "0.25", "1")], [across("1", "1", "4"), across("2", "0", "0")]]);
+    });
+
+    it("fails on ticks or an aspect, which bars across don't draw", () => {
+      const message = "prose-charts: \"T\": bars across take no ticks and no aspect: each has its value at its tip, and each row is as tall as its bars.";
+
+      expect(failure(bars([{ name: "s", values: [2, 4] }], { horizontal: true, x: { ticks: [0, 2, 4] } }))).toBe(message);
+      expect(failure(bars([{ name: "s", values: [2, 4] }], { horizontal: true, aspect: 2 }))).toBe(message);
+      expect(find(draw(bars([{ name: "s", values: [2, 4] }], { x: { max: 8 }, horizontal: true })), "chart-bar").map(one => one.properties!.style)).toStrictEqual(["--w: 0.25", "--w: 0.5"]);
+    });
+
+    it("stacks the series end to end, the stack's total at its tip", () => {
+      const figure = draw(bars([{ name: "s", values: [1, 2] }, { name: "t", values: [3, 0] }], { horizontal: true, stacked: true }));
+
+      expect(find(figure, "chart-track").map(track => track.children)).toStrictEqual([
+        [h("div", { className: ["chart-across"] }, [h("div", { className: ["chart-stack"], style: "--w: 1" }, [bar("1", "width: 25%"), bar("2", "width: 75%")]), h("span", { className: ["chart-value"] }, ["4"])])],
+        [h("div", { className: ["chart-across"] }, [h("div", { className: ["chart-stack"], style: "--w: 0.5" }, [bar("1", "width: 100%")]), h("span", { className: ["chart-value"] }, ["2"])])],
+      ]);
+    });
+  });
+
+  describe("fails", () => {
+    it("without one to twelve categories, each a name", () => {
+      for (const categories of [null, "a", [], [""], ["a", null], ["a", true], Array.from({ length: 13 }, (_, i) => `c${i}`)]) {
+        expect(failure({ title: "T", categories, series: [{ name: "s", values: [1] }] })).toBe("prose-charts: \"T\": its categories are one to 12 names.");
+      }
+    });
+
+    it("without one to three series", () => {
+      expect(failure(bars([]))).toBe("prose-charts: \"T\": a bar chart has one to 3 series.");
+      expect(failure(bars(Array.from({ length: 4 }, (_, i) => ({ name: `s${i}`, values: [1, 1] }))))).toBe("prose-charts: \"T\": a bar chart has one to 3 series.");
+    });
+
+    it("with a series that says what bars don't take", () => {
+      expect(failure(bars([{ name: "s", kind: "line", values: [1, 1] }]))).toBe("prose-charts: \"T\": \"s\" takes no \"kind\", only name and values.");
+      expect(failure(bars([{ name: " s ", values: [1, 1], points: [[0, 0]] }]))).toBe("prose-charts: \"T\": \"s\" takes no \"points\", only name and values.");
+    });
+
+    it("without a value from 0 up for each category", () => {
+      for (const values of [undefined, [1], [1, 2, 3], [1, -1], [1, "2"], [1, null]]) {
+        expect(failure(bars([{ name: "s", values }]))).toBe("prose-charts: \"T\": \"s\" needs a value for each category, a number from 0 up.");
+      }
+    });
+
+    it("with a range, or ticks, along the categories", () => {
+      expect(failure(bars([{ name: "s", values: [1, 1] }], { x: { min: 0 } }))).toBe("prose-charts: \"T\": its x axis runs along its categories' names, so it takes only a label.");
+      expect(failure(bars([{ name: "s", values: [1, 1] }], { horizontal: true, y: { ticks: [1] } }))).toBe("prose-charts: \"T\": its y axis runs along its categories' names, so it takes only a label.");
+      expect(failure(bars([{ name: "s", values: [1, 1] }], { x: { max: 1 } }))).toBe("prose-charts: \"T\": its x axis runs along its categories' names, so it takes only a label.");
+    });
+
+    it("with bars that don't start at 0", () => {
+      expect(failure(bars([{ name: "s", values: [1, 1] }], { y: { min: 1 } }))).toBe("prose-charts: \"T\": bars start at 0, and so does its y axis.");
+      expect(failure(bars([{ name: "s", values: [1, 1] }], { horizontal: true, x: { min: -1 } }))).toBe("prose-charts: \"T\": bars start at 0, and so does its x axis.");
+    });
+
+    it("with a bar past its axis's max, a stack counted whole", () => {
+      expect(failure(bars([{ name: "s", values: [2, 4] }], { y: { max: 3 } }))).toBe("prose-charts: \"T\": its y axis stops at 3, below its tallest bar, at 4.");
+      expect(failure(bars([{ name: "s", values: [2, 1] }, { name: "t", values: [2, 1] }], { stacked: true, y: { max: 3.5 } }))).toBe("prose-charts: \"T\": its y axis stops at 3.5, below its tallest bar, at 4.");
+      expect(find(draw(bars([{ name: "s", values: [2, 4] }], { y: { min: 0, max: 4 } })), "chart-bar")).toHaveLength(2);
+    });
+  });
+});
+
+describe("the forms' edges", () => {
+  /**
+   * The words of a plot that aren't in any element of their own.
+   *
+   * @param figure - The chart's figure
+   * @returns The plot's and the figure's own text nodes
+   */
+  function strays(figure: Node): Node[] {
+    return [...find(figure, "chart-plot")[0]?.children ?? [], ...figure.children!].filter(child => child.type !== "element");
+  }
+
+  it("takes twelve categories", () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => `c${i}`);
+
+    expect(find(draw({ title: "T", categories: twelve, series: [{ name: "s", values: twelve.map(() => 1) }] }), "chart-band")).toHaveLength(12);
+  });
+
   it("fails a stacked area shorter than the one under it", () => {
     const a = { name: "a", kind: "area", points: [[0, 1], [5, 2], [10, 3]] };
 
@@ -761,5 +980,62 @@ describe("the edges", () => {
 
     expect(data(figure).y[0]).toBe(0);
     expect(find(figure, "chart-fill")[0]!.tagName).toBe("path");
+  });
+
+  it("rounds a bar chart's axis out, and fails one whose bars are all 0", () => {
+    const columns = draw(bars([{ name: "s", values: [2, 3.7] }]));
+    const rows = draw(bars([{ name: "s", values: [2, 3.7] }], { horizontal: true }));
+
+    expect(find(columns, "chart-bar").map(bar => bar.properties!.style)).toStrictEqual(["height: 50%", "height: 92.5%"]);
+    expect(find(rows, "chart-bar").map(bar => bar.properties!.style)).toStrictEqual(["--w: 0.5", "--w: 0.925"]);
+    expect(failure(bars([{ name: "s", values: [0, 0] }]))).toBe("prose-charts: \"T\": its bars are all 0, so its y axis needs a max to draw them against.");
+    expect(failure(bars([{ name: "s", values: [0, 0] }], { horizontal: true }))).toBe("prose-charts: \"T\": its bars are all 0, so its x axis needs a max to draw them against.");
+    expect(find(draw(bars([{ name: "s", values: [0, 0] }], { y: { max: 1 } })), "chart-bar").map(one => one.properties!.style)).toStrictEqual(["height: 0%", "height: 0%"]);
+    expect(failure(bars([{ name: "s", values: [0, 0] }], { y: { max: 0 } }))).toBe("prose-charts: \"T\": its y axis runs from 0 to 0: its min has to be below its max.");
+  });
+
+  it("draws the bars' gridlines and baseline, and nothing stray", () => {
+    const svg = (grid: string) => h("svg", { viewBox: "0 0 1000 1000", preserveAspectRatio: "none", ariaHidden: "true" }, [
+      h("path", { className: ["chart-grid"], d: grid }),
+      h("path", { className: ["chart-axis"], d: "M0 1000H1000" }),
+    ]);
+    const columns = draw(bars([{ name: "s", values: [2, 4] }]));
+    const grid = "M0 1000H1000M0 750H1000M0 500H1000M0 250H1000M0 0H1000";
+
+    expect(find(columns, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
+    expect(find(columns, "chart-name")[0]).toStrictEqual(h("span", { className: ["chart-tick", "chart-tx", "chart-name"], style: "left: 0%; width: 50%" }, ["a"]));
+
+    for (const figure of [columns, draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
+      expect(strays(figure)).toStrictEqual([]);
+    }
+  });
+
+  it("trims the names of the axes along names, and names none it isn't given", () => {
+    const columns = draw(bars([{ name: "s", values: [2, 4] }], { x: { label: " file " } }));
+    const rows = draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, y: { label: " file " } }));
+
+    expect(words(columns, "chart-xl")).toStrictEqual([["file", undefined]]);
+    expect(words(rows, "chart-yl")).toStrictEqual([["file", undefined]]);
+    expect(find(draw(bars([{ name: "s", values: [2, 4] }])), "chart-xl")).toStrictEqual([]);
+    expect(find(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true })), "chart-yl")).toStrictEqual([]);
+  });
+});
+
+describe("the forms' smaller edges", () => {
+  it("takes an axis along names given with no label, as one with none", () => {
+    expect(find(draw(bars([{ name: "s", values: [2, 4] }], { x: {} })), "chart-xl")).toStrictEqual([]);
+    expect(find(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, y: {} })), "chart-yl")).toStrictEqual([]);
+  });
+
+  it("heads the table of a bar chart by its trimmed names, or by Category", () => {
+    const head = (figure: Node) => table(figure).children![0]!.children![0]!.children!.map(textContent);
+
+    expect(head(draw(bars([{ name: "s", values: [2, 4] }], { x: { label: " file " } })))).toStrictEqual(["file", "Value"]);
+    expect(head(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true })))).toStrictEqual(["Category", "Value"]);
+    expect(head(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, y: { label: " file " } })))).toStrictEqual(["file", "Value"]);
+  });
+
+  it("keys the bars across in the legend as bars", () => {
+    expect(find(draw(bars([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 1] }], { horizontal: true })), "chart-key").map(key => key.properties!.dataKind)).toStrictEqual(["bars", "bars"]);
   });
 });

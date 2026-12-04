@@ -4822,6 +4822,9 @@ button.chip {
 /* The marks are an SVG stretched to the plot's box; the words are laid over it, so
    they keep the page's type at any width. Always left to right, as their axes run. */
 .chart {
+  /* The baseline, and the line bars across run from. */
+  --chart-rule: color-mix(in srgb, var(--mut) 55%, transparent);
+
   margin: 0 0 22px;
   color: var(--mut);
   font-size: 14px;
@@ -4894,7 +4897,7 @@ button.chip {
 }
 
 .chart-axis {
-  stroke: color-mix(in srgb, var(--mut) 55%, transparent);
+  stroke: var(--chart-rule);
   stroke-width: 1px;
 }
 
@@ -5019,11 +5022,141 @@ button.chip {
   border-radius: 50%;
 }
 
-/* Areas keyed by a block of their color. */
+/* Bars and areas keyed by a block of their color. */
+.chart-key[data-kind="bars"],
 .chart-key[data-kind="area"] {
   width: 10px;
   height: 10px;
   border-radius: 2px;
+}
+
+/* ---- Bars: boxes laid over the plot, not drawn in its stretched SVG, so a bar keeps
+   its width cap and its rounded end, and a gap of the page's color keeps touching ones
+   apart. ---- */
+
+/* A category's bars, side by side, up from the bottom, 24px wide at most. */
+.chart-band {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 6px 6px 0 0;
+}
+
+.chart-band > * {
+  flex: 0 1 24px;
+}
+
+.chart-band > .chart-bar {
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-bar {
+  background: var(--c);
+}
+
+/* Bars stacked: each part from where the one under it ends, a gap between them, the
+   top one's end rounded. */
+.chart-band > .chart-stack {
+  position: relative;
+  height: 100%;
+}
+
+.chart-band .chart-stack > .chart-bar {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.chart-band .chart-stack > .chart-bar + .chart-bar {
+  border-bottom: 2px solid var(--bg);
+}
+
+.chart-band .chart-stack > .chart-bar:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+/* The readout's category, lit behind its bars. */
+.chart-band[data-on] {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* A category's name under its bars, over the whole of their band, the last one's too,
+   wrapping within it. */
+.chart-tx.chart-name {
+  transform: none;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Bars across: a row for each category, its name on the left, its bars running from
+   the name's side, each with its value at its tip, in the room kept past the longest. */
+.chart-box:has(> .chart-rows) {
+  padding-inline: 0;
+}
+
+.chart-box:has(> .chart-rows) > .chart-yl {
+  margin-left: 0;
+}
+
+.chart-rows {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+}
+
+.chart-row {
+  display: contents;
+}
+
+.chart-row > .chart-name {
+  max-width: 12em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.chart-track {
+  --room: 4.5em;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--chart-rule);
+}
+
+.chart-across {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Each as long as its value says, whatever room the value at its tip takes: a value
+   wider than the room runs past it rather than shortens the bar. */
+.chart-across > .chart-bar,
+.chart-across > .chart-stack {
+  flex-shrink: 0;
+  width: calc((100% - var(--room)) * var(--w));
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+}
+
+.chart-across > .chart-stack {
+  display: flex;
+  overflow: hidden;
+}
+
+.chart-across .chart-stack > .chart-bar + .chart-bar {
+  border-left: 2px solid var(--bg);
+}
+
+.chart-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .prose .chart-legend {
@@ -5053,7 +5186,9 @@ button.chip {
   font-size: 14px;
 }
 
-.prose .chart-data th {
+/* The columns' names stay over the rows as they scroll; the rows' own names scroll with
+   them. */
+.prose .chart-data thead th {
   position: sticky;
   top: 0;
   background: var(--bg);
@@ -5846,8 +5981,8 @@ a.anchor .rv-i,
 
   /* The bullets are drawn as backgrounds, which browsers leave off paper unless asked
      (Chrome's "Background graphics", off by default); so are code's highlights, and a
-     chart's keys. */
-  :is(.dot, .nf-dot, pre, code, .chart-key) {
+     chart's bars and keys. */
+  :is(.dot, .nf-dot, pre, code, .chart-bar, .chart-key) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
