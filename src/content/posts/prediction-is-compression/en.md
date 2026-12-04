@@ -33,7 +33,21 @@ And it works scarily well. DeepMind tried it with Chinchilla 70B on enwik9, the 
 
 The one that got me is [ts_zip](https://bellard.org/ts_zip/), by Fabrice Bellard (_the person behind FFmpeg and QEMU_). It's an actual compressor for text files, with a small language model inside, RWKV, 169 million parameters. On that same gigabyte of Wikipedia, it gets down to about 135 MB, where xz, the usual go-to for squeezing text, stops at about 213 MB.
 
-There's a catch though, and it's kind of the whole point. To decompress, you need the exact same model, and the model is a file too, about 169 MB of it. Count it, and ts_zip loses to xz on that one file, it only pays off once lots of files share the same model. It's also slow, about 1 MB per second even on an RTX 4090, and without a GPU, it's barely usable.
+Bellard lists it against xz on a few of the classic test files, two books, Wikipedia, and the Linux source code, and it wins on every one of them, on the two books, it takes about half the space xz does:
+
+```chart
+title: How many bits each byte takes, xz against ts_zip
+horizontal: true
+x: { label: bits per byte (8 is not compressed at all), min: 0 }
+categories: [alice29.txt, book1, enwik8, enwik9, linux-1.2.13.tar]
+series:
+  - name: xz
+    values: [2.551, 2.717, 1.989, 1.707, 1.441]
+  - name: ts_zip
+    values: [1.142, 1.431, 1.106, 1.084, 1.021]
+```
+
+There's a catch though, and it's kind of the whole point. To decompress, you need the exact same model, and the model is a file too, about 169 MB of it. Count it, and ts_zip loses to xz even on that gigabyte of Wikipedia, it only pays off once lots of files share the same model. It's also slow, about 1 MB per second even on an RTX 4090, and without a GPU, it's barely usable.
 
 Chinchilla has the same problem, only much bigger. Its weights are around 140 GB, so once you count them, its 8.3% turns into about 14,000%. A compressed file is only as small as the file plus whatever you need to open it.
 

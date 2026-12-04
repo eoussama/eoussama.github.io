@@ -16,7 +16,7 @@ test.describe("a post's charts and math", () => {
   test("draw each chart, with its legend and its numbers", async ({ page }) => {
     const charts = page.locator(".prose .chart");
 
-    await expect(charts).toHaveCount(3);
+    await expect(charts).toHaveCount(4);
     await expect(charts.nth(1).locator(".chart-title")).toHaveText("The step jumps, the sigmoid slides");
     await expect(charts.nth(1).locator(".chart-legend li")).toHaveText(["sigmoid", "step"]);
 
@@ -61,6 +61,65 @@ test.describe("a post's charts and math", () => {
     await page.keyboard.press("Home");
     await expect(plot.locator(".chart-tip p").first()).toHaveText("x₁ = 0, x₂ = 1");
     await expect(plot.locator(".chart-tip p").nth(1)).toHaveText("yes (1)");
+  });
+
+  test("step through a heatmap's cells with the keys, along its rows and across them", async ({ page }) => {
+    const plot = page.locator(".chart-plot").nth(3);
+    const tip = plot.locator(".chart-tip p");
+
+    await expect(plot.locator(".chart-cell")).toHaveCount(121);
+    await plot.focus();
+    await page.keyboard.press("Home");
+    await expect(tip).toHaveText(["x₁ = 0, x₂ = 1", "1"]);
+    await expect(plot.locator(".chart-cell").first()).toHaveAttribute("data-on", "");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("End");
+    await expect(tip).toHaveText(["x₁ = 1, x₂ = 0.9", "0"]);
+    await expect(plot.locator(".chart-cell").nth(21)).toHaveAttribute("data-on", "");
+    await expect(plot.locator(".chart-cell[data-on]")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(plot.locator(".chart-tip")).toBeHidden();
+    await expect(plot.locator(".chart-cell[data-on]")).toHaveCount(0);
+  });
+
+  test("read out the heatmap's cell under the pointer", async ({ page, isMobile }) => {
+    test.skip(isMobile, "A phone has no pointer to hover with.");
+
+    const plot = page.locator(".chart-plot").nth(3);
+
+    await plot.scrollIntoViewIfNeeded();
+    const box = (await plot.boundingBox())!;
+
+    // The bottom left cell, at (0, 0).
+    await page.mouse.move(box.x + 4, box.y + box.height - 4);
+    await expect(plot.locator(".chart-tip p")).toHaveText(["x₁ = 0, x₂ = 0", "0"]);
+    await expect(plot.locator(".chart-cell").nth(110)).toHaveAttribute("data-on", "");
+  });
+});
+
+test.describe("a post's other charts", () => {
+  test("stack areas, and read out each one's own value", async ({ page }) => {
+    await page.goto("/p/posts/local-language-models/");
+
+    const plot = page.locator(".chart-plot").nth(1);
+
+    await expect(plot.locator(".chart-fill")).toHaveCount(2);
+    await plot.focus();
+    await page.keyboard.press("End");
+    await expect(plot.locator(".chart-tip p").first()).toHaveText("K tokens in the context = 128");
+    await expect(plot.locator(".chart-tip strong")).toHaveText(["4", "17.18"]);
+  });
+
+  test("run bars across, each with its value at its tip, and no readout to wait for", async ({ page }) => {
+    await page.goto("/p/posts/prediction-is-compression/");
+
+    const chart = page.locator(".prose .chart:has(.chart-rows)");
+
+    await expect(chart.locator(".chart-row")).toHaveCount(5);
+    await expect(chart.locator(".chart-value").first()).toHaveText("2.551");
+    await expect(chart.locator(".chart-value").last()).toHaveText("1.021");
+    await expect(chart).not.toHaveAttribute("data-chart");
+    await expect(chart.locator(".chart-legend li")).toHaveText(["xz", "ts_zip"]);
   });
 });
 

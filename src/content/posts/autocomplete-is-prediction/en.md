@@ -272,6 +272,32 @@ For a few hundred passes, it's stuck answering about 0.58 for all three rows tha
 
 One heads-up if you play with it though, change the starting weights and it can stay stuck for good, with two of the rows around 0.5 (_XOR is famous for that_). With these ones, it gets out.
 
+And since the trained network is just a function, nothing stops you from asking it about inputs that aren't 0 or 1. Here's what it answers across the whole square, the stronger the color, the surer the yes:
+
+```chart
+title: What the trained network answers, across the whole square
+x: { label: x₁ }
+y: { label: x₂ }
+aspect: 1.6
+range: [0, 1]
+columns: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+rows: [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0]
+cells:
+  - [1, 1, 1, 1, 0.96, 0.53, 0.06, 0.01, 0, 0, 0]
+  - [1, 1, 1, 1, 1, 0.96, 0.53, 0.06, 0.01, 0, 0]
+  - [1, 1, 1, 1, 1, 1, 0.96, 0.53, 0.06, 0.01, 0]
+  - [1, 1, 1, 1, 1, 1, 1, 0.96, 0.53, 0.06, 0.01]
+  - [1, 1, 1, 1, 1, 1, 1, 1, 0.96, 0.53, 0.06]
+  - [0.92, 1, 1, 1, 1, 1, 1, 1, 1, 0.96, 0.53]
+  - [0.18, 0.91, 1, 1, 1, 1, 1, 1, 1, 1, 0.96]
+  - [0.01, 0.17, 0.91, 1, 1, 1, 1, 1, 1, 1, 1]
+  - [0, 0.01, 0.16, 0.91, 1, 1, 1, 1, 1, 1, 1]
+  - [0, 0, 0.01, 0.16, 0.9, 1, 1, 1, 1, 1, 1]
+  - [0, 0, 0, 0.01, 0.15, 0.9, 1, 1, 1, 1, 1]
+```
+
+A band of yes across the middle, and no in the two corners. The edges of that band are the two lines the hidden neurons learned, and they're not the ones I picked by hand. Here, $$h_1$$ stays on until $$x_1 + x_2$$ passes about 1.5 (_not both_), $$h_2$$ until it passes about 0.44 (_neither_), and the output says yes when $$h_1$$ is on and $$h_2$$ is off. Same XOR, different wiring, and nobody drew those lines, the training found them.
+
 ## Back to autocomplete
 
 So what does any of this have to do with ChatGPT? Pretty much everything, it's the same thing, only bigger:
