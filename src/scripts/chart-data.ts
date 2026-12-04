@@ -1,16 +1,28 @@
 /*
  * What a chart's hover readout reads (charts.ts), apart from the page it runs in, so
- * the unit tests can hold it to account: the places it stops at, a line's value between
- * its points, the stop nearest the pointer, and where the arrow keys lead.
+ * the unit tests can hold it to account: the places it stops at, where each is and what
+ * it reads, the stop under or nearest the pointer, and where the keys lead.
  */
 
-export type Series = { name: string; kind: "line" | "points"; points: [number, number][] };
+/** A series on two number axes: a line, points, or an area under a line. */
+export type Series = { name: string; kind: "line" | "points" | "area"; points: [number, number][] };
 
-/** A chart as its figure hands it over (lib/prose-charts.ts): its ranges, labels and series. */
+/** A chart as its figure hands it over (lib/prose-charts.ts). */
 export type Chart = { x: [number, number]; y: [number, number]; xLabel: string; yLabel: string; series: Series[] };
 
-/** A series' value at a place the readout stops at. */
-export type Row = { slot: number; series: Series; x: number; y: number };
+/**
+ * One line of the readout: a series' value at a stop, after a key shaped as its marks
+ * are, its name after it. A point's has no value, as the stop's heading says where it
+ * is.
+ */
+export type Row = { slot: number; kind: Series["kind"]; name: string; value: number | null };
+
+/**
+ * A place the readout stops at: where on the plot's box it is, from 0 to 1 across, and
+ * down for a point (none for a stop read off at the top of the plot), what it is called,
+ * and what it reads.
+ */
+export type Stop = { across: number; down: number | null; heading: string; rows: Row[] };
 
 /** How near the pointer comes to a point for it to be read out, in pixels. */
 export const REACH = 24;
@@ -28,6 +40,40 @@ const FORMAT = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
  */
 export function num(n: number): string {
   return FORMAT.format(n).replace("-", "−");
+}
+
+/**
+ * Where a value lies along a range: 0 at its min, 1 at its max.
+ *
+ * @param value - The value
+ * @param min - The range's min
+ * @param max - The range's max
+ * @returns Its place
+ */
+export function fraction(value: number, min: number, max: number): number {
+  return (value - min) / (max - min);
+}
+
+/**
+ * A place held to a run of them.
+ *
+ * @param n - The place
+ * @param count - How many there are
+ * @returns It, from 0 to the last
+ */
+function clamp(n: number, count: number): number {
+  return Math.min(Math.max(n, 0), count - 1);
+}
+
+/**
+ * Whether a chart has points alone, which the readout reads where each is, rather than
+ * along a line.
+ *
+ * @param chart - The chart
+ * @returns True for points alone
+ */
+function pointsOnly(chart: Chart): boolean {
+  return chart.series.every(series => series.kind === "points");
 }
 
 /**
@@ -56,61 +102,60 @@ export function valueAt(points: [number, number][], x: number): number | null {
 }
 
 /**
- * Whether a chart is read off at places across, as lines are, rather than point by point.
+ * The places the readout stops at, in the order the keys step through them. With a line
+ * or an area in the chart, every x the data has a value at, in order across, each with
+ * every series' value there (a point only where it is); for points alone, every point,
+ * in order across.
  *
  * @param chart - The chart
- * @returns True when it has a line
+ * @returns The stops
  */
-export function hasLines(chart: Chart): boolean {
-  return chart.series.some(series => series.kind === "line");
-}
+export function stopsOf(chart: Chart): Stop[] {
+  const across = (x: number) => fraction(x, ...chart.x);
+  const down = (y: number) => 1 - fraction(y, ...chart.y);
+  const at = (x: number) => `${chart.xLabel || "x"} = ${num(x)}`;
 
-/**
- * The places the readout stops at, in order across: every x the data has a value at,
- * for lines, with every series' value there; every point, for points alone.
- *
- * @param chart - The chart
- * @returns The stops, each the rows it reads out
- */
-export function stopsOf(chart: Chart): Row[][] {
-  if (!hasLines(chart)) {
-    return chart.series.flatMap((series, slot) => series.points.map(([x, y]) => [{ slot, series, x, y }])).sort((a, b) => a[0]!.x - b[0]!.x);
+  if (pointsOnly(chart)) {
+    return chart.series
+      .flatMap((series, slot) => series.points.map(([x, y]) => ({ x, stop: { across: across(x), down: down(y), heading: `${at(x)}, ${chart.yLabel || "y"} = ${num(y)}`, rows: [{ slot, kind: series.kind, name: series.name, value: null }] } })))
+      .sort((a, b) => a.x - b.x)
+      .map(({ stop }) => stop);
   }
 
-  return [...new Set(chart.series.flatMap(series => series.points.map(p => p[0])))].sort((a, b) => a - b).map(x => chart.series.flatMap((series, slot) => {
-    const y = series.kind === "line" ? valueAt(series.points, x) : series.points.find(p => p[0] === x)?.[1] ?? null;
+  return [...new Set(chart.series.flatMap(series => series.points.map(p => p[0])))].sort((a, b) => a - b).map(x => ({
+    across: across(x),
+    down: null,
+    heading: at(x),
+    rows: chart.series.flatMap((series, slot) => {
+      const y = series.kind === "points" ? series.points.find(p => p[0] === x)?.[1] ?? null : valueAt(series.points, x);
 
-    return y === null ? [] : [{ slot, series, x, y }];
+      return y === null ? [] : [{ slot, kind: series.kind, name: series.name, value: y }];
+    }),
   }));
 }
 
 /**
- * The readout's first line: where a line's values are read off, or where a point is.
+ * The stop the pointer is on: on a chart of lines, the one nearest across it, at any
+ * distance; of points, the nearest within reach. The first of those as near.
  *
  * @param chart - The chart
- * @param row - The stop's first row
- * @returns The line
- */
-export function heading(chart: Chart, row: Row): string {
-  const x = `${chart.xLabel || "x"} = ${num(row.x)}`;
-
-  return hasLines(chart) ? x : `${x}, ${chart.yLabel || "y"} = ${num(row.y)}`;
-}
-
-/**
- * The stop nearest the pointer, the first of those as near; for points, only one
- * within reach.
- *
- * @param stops - The stops
- * @param far - How far the pointer is from a stop, in pixels
- * @param lines - Whether the chart has lines, read off at any distance
+ * @param stops - Its stops
+ * @param pointer - Where the pointer is on the plot's box, in pixels
+ * @param pointer.x - Across, from its left
+ * @param pointer.y - Down, from its top
+ * @param box - The plot's box, in pixels
+ * @param box.width - Its width
+ * @param box.height - Its height
  * @returns The stop's index, or -1 for none
  */
-export function nearest(stops: Row[][], far: (rows: Row[]) => number, lines: boolean): number {
-  const distances = stops.map(far);
+export function stopAt(chart: Chart, stops: Stop[], pointer: { x: number; y: number }, box: { width: number; height: number }): number {
+  const points = pointsOnly(chart);
+  const distances = stops.map(stop => points
+    ? Math.hypot(stop.across * box.width - pointer.x, stop.down! * box.height - pointer.y)
+    : Math.abs(stop.across * box.width - pointer.x));
   const best = distances.indexOf(Math.min(...distances));
 
-  return best >= 0 && (lines || distances[best]! <= REACH) ? best : -1;
+  return points && !(distances[best]! <= REACH) ? -1 : best;
 }
 
 /**
@@ -125,5 +170,6 @@ export function nearest(stops: Row[][], far: (rows: Row[]) => number, lines: boo
 export function stepTo(key: string, at: number, count: number): number | undefined {
   const to = ({ ArrowRight: at + 1, ArrowLeft: at < 0 ? count - 1 : at - 1, Home: 0, End: count - 1 } as Record<string, number>)[key];
 
-  return to === undefined ? undefined : Math.min(Math.max(to, 0), count - 1);
+  return to === undefined ? undefined : clamp(to, count);
 }
+

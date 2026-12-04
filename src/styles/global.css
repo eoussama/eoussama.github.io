@@ -4916,6 +4916,12 @@ button.chip {
   stroke-width: 9px;
 }
 
+/* An area: a wash of its color, under its line. */
+.chart-plot .chart-fill {
+  fill: var(--c);
+  fill-opacity: 0.14;
+}
+
 .chart-cross {
   display: none;
   stroke: var(--mut);
@@ -5011,6 +5017,13 @@ button.chip {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+
+/* Areas keyed by a block of their color. */
+.chart-key[data-kind="area"] {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
 }
 
 .prose .chart-legend {
@@ -5832,8 +5845,9 @@ a.anchor .rv-i,
   }
 
   /* The bullets are drawn as backgrounds, which browsers leave off paper unless asked
-     (Chrome's "Background graphics", off by default); so are code's highlights. */
-  :is(.dot, .nf-dot, pre, code) {
+     (Chrome's "Background graphics", off by default); so are code's highlights, and a
+     chart's keys. */
+  :is(.dot, .nf-dot, pre, code, .chart-key) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

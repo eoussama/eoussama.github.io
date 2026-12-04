@@ -86,8 +86,8 @@ function words(figure: Node, className: string): [string, unknown][] {
  * @param figure - The chart's figure
  * @returns Its data
  */
-function data(figure: Node): { x: number[]; y: number[] } {
-  return JSON.parse(figure.properties!.dataChart as string) as { x: number[]; y: number[] };
+function data(figure: Node): { x: number[]; y: number[]; series: unknown[] } {
+  return JSON.parse(figure.properties!.dataChart as string) as { x: number[]; y: number[]; series: unknown[] };
 }
 
 /**
@@ -153,6 +153,33 @@ function tx(left: string, label: string): Node {
  */
 function tr(...cells: string[]): Node {
   return h("tr", {}, cells.map(cell => h("td", {}, [cell])));
+}
+
+/**
+ * The table of a chart's numbers.
+ *
+ * @param figure - The chart's figure
+ * @returns The table
+ */
+function table(figure: Node): Node {
+  return find(figure, "chart-data")[0]!.children![1]!;
+}
+
+/**
+ * What a chart's failure says.
+ *
+ * @param source - The chart's block, or the chart as data
+ * @returns The message
+ */
+function failure(source: string | object): string {
+  try {
+    draw(source);
+  }
+  catch (error) {
+    return (error as Error).message;
+  }
+
+  throw new Error("The chart was drawn.");
 }
 
 describe("proseCharts", () => {
@@ -331,7 +358,7 @@ describe("the chart plugin", () => {
   it("writes numbers in English, with a true minus sign, to four decimals at most", () => {
     const figure = draw(chart([dots("a", [[1234.56789, -2.5]])], { x: { min: 0, max: 2000, ticks: [] }, y: { min: -5, max: 0, ticks: [] } }));
 
-    expect(find(figure, "chart-data")[0]!.children![1]!.children![1]).toStrictEqual(h("tbody", {}, [tr("1,234.5679", "−2.5")]));
+    expect(table(figure).children![1]).toStrictEqual(h("tbody", {}, [tr("1,234.5679", "−2.5")]));
   });
 
   it("puts the names of the axes beside the plot only when it has them", () => {
@@ -339,7 +366,7 @@ describe("the chart plugin", () => {
 
     expect(find(figure, "chart-box")[0]!.children!.map(child => (child.properties!.className as string[])[0])).toStrictEqual(["chart-yl", "chart-plot"]);
     expect(data(figure)).toMatchObject({ xLabel: "", yLabel: "count" });
-    expect(find(figure, "chart-data")[0]!.children![1]!.children![0]).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["x"]), h("th", {}, ["count"])])]));
+    expect(table(figure).children![0]).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["x"]), h("th", {}, ["count"])])]));
   });
 
   describe("its axes", () => {
@@ -393,6 +420,13 @@ describe("the chart plugin", () => {
         ["0.3", "left: 100%"],
       ]);
       expect(paths(figure, "chart-grid")[0]).toContain("M0 0V1000M166.67 0V1000M333.33 0V1000M500 0V1000M666.67 0V1000M833.33 0V1000M1000 0V1000");
+    });
+
+    it("keeps a tick at the start of a range its steps don't divide evenly in floating point", () => {
+      // -0.3 / 0.1 is -2.9999999999999996, a hair over -3.
+      const figure = draw({ title: "T", y: { min: 0, max: 1 }, series: [line("a", [[-0.3, 0], [0.3, 1]])] });
+
+      expect(words(figure, "chart-tx").map(([label]) => label)).toStrictEqual(["−0.3", "−0.2", "−0.1", "0", "0.1", "0.2", "0.3"]);
     });
 
     it("rounds out only the end of the side the chart leaves open", () => {
@@ -522,23 +556,6 @@ describe("the chart plugin", () => {
   });
 
   describe("fails a chart that doesn't read right", () => {
-    /**
-     * What a chart's failure says.
-     *
-     * @param source - The chart's block, or the chart as data
-     * @returns The message
-     */
-    function failure(source: string | object): string {
-      try {
-        draw(source);
-      }
-      catch (error) {
-        return (error as Error).message;
-      }
-
-      throw new Error("The chart was drawn.");
-    }
-
     const series = [line("a", [[0, 0], [1, 1]])];
 
     it("when its YAML doesn't read", () => {
@@ -567,13 +584,22 @@ describe("the chart plugin", () => {
       expect(failure({ title: "T", series: [{ name: 5, points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 1 needs a name.");
     });
 
-    it("with a series neither a line nor points", () => {
-      expect(failure({ title: "T", series: [{ name: "a", kind: "bars", points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": \"a\" is a line or points, not bars.");
-      expect(failure({ title: "T", series: [{ name: "a", kind: null, points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": \"a\" is a line or points, not null.");
+    it("with a series neither a line, points nor an area", () => {
+      expect(failure({ title: "T", series: [{ name: "a", kind: "pie", points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": \"a\" is a line, points or an area, not pie.");
+      expect(failure({ title: "T", series: [{ name: "a", kind: null, points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": \"a\" is a line, points or an area, not null.");
     });
 
-    it("with points that aren't [x, y] pairs of numbers, or a line of one point", () => {
-      const message = "prose-charts: \"T\": \"a\" needs its points as [x, y] pairs of numbers, two at least for a line.";
+    it("with a series that says what a line doesn't take", () => {
+      expect(failure({ title: "T", series: [{ name: "a", kind: "bars", points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": \"a\" is a line, points or an area, not bars.");
+      expect(failure({ title: "T", series: [{ name: "a", values: [1, 2] }] })).toBe("prose-charts: \"T\": \"a\" takes no \"values\", only name, kind and points.");
+      // A comma left unquoted in the braces ends the name, and the rest is a key.
+      expect(failure("title: T\nseries: [{ name: weights, at 4 bits, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": \"weights\" takes no \"at 4 bits\", only name, kind and points.");
+    });
+
+    it("with points that aren't [x, y] pairs of numbers, or a line or an area of one point", () => {
+      const message = "prose-charts: \"T\": \"a\" needs its points as [x, y] pairs of numbers, two at least for a line or an area.";
+
+      expect(failure({ title: "T", series: [{ name: "a", kind: "area", points: [[0, 0]] }] })).toBe(message);
       const bad = [
         { name: "a" },
         { name: "a", points: 5 },
@@ -616,6 +642,12 @@ describe("the chart plugin", () => {
       expect(failure("title: T\ny: { max: .inf }\nseries: [{ name: a, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": its y axis takes a label, a min, a max and ticks, all but the label numbers.");
     });
 
+    it("with an axis that says what an axis doesn't take", () => {
+      expect(failure({ title: "T", series, x: { label: "a", step: 1 } })).toBe("prose-charts: \"T\": its x axis takes no \"step\", only label, min, max and ticks.");
+      // A comma left unquoted in the braces ends the label, and the rest is a key.
+      expect(failure("title: T\nx: { label: tokens (1K is 1,024) }\nseries: [{ name: a, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": its x axis takes no \"024)\", only label, min, max and ticks.");
+    });
+
     it("with an axis that runs backwards, or nowhere", () => {
       const message = (key: string, from: string, to: string) => `prose-charts: "T": its ${key} axis runs from ${from} to ${to}: its min has to be below its max.`;
 
@@ -629,6 +661,14 @@ describe("the chart plugin", () => {
       expect(failure({ title: "T", series: [line("a", [[0, 3], [1, 3]])], y: { max: 3 } })).toBe(message("y", "3", "3"));
     });
 
+    it("that says what a chart doesn't take", () => {
+      expect(failure(chart([line("a", [[0, 0], [1, 1]])], { horizontal: true }))).toBe("prose-charts: \"T\": a chart takes no \"horizontal\", only title, x, y, aspect, series and stacked.");
+    });
+
+    it("with a stack that isn't true or false", () => {
+      expect(failure(chart([{ name: "a", kind: "area", points: [[0, 0], [1, 1]] }], { stacked: "yes" }))).toBe("prose-charts: \"T\": its stacked is true or false.");
+    });
+
     it("with an aspect that isn't a number above 0", () => {
       for (const aspect of [0, -1, "wide"]) {
         expect(failure({ title: "T", series, aspect })).toBe("prose-charts: \"T\": its aspect is its width over its height, a number above 0.");
@@ -636,5 +676,90 @@ describe("the chart plugin", () => {
 
       expect(failure("title: T\naspect: .inf\nseries: [{ name: a, points: [[0, 0], [1, 1]] }]")).toBe("prose-charts: \"T\": its aspect is its width over its height, a number above 0.");
     });
+  });
+});
+
+describe("an area", () => {
+  it("washes the space under its line down to 0, which its axis then shows", () => {
+    const figure = draw({ title: "T", x: { min: 0, max: 10 }, series: [{ name: "a", kind: "area", points: [[0, 2], [10, 6]] }] });
+
+    expect(paths(figure, "chart-fill")).toStrictEqual(["M0 666.67L1000 0L1000 1000L0 1000Z"]);
+    expect(paths(figure, "chart-line")).toStrictEqual(["M0 666.67L1000 0"]);
+    expect(find(figure, "chart-fill")[0]!.properties!.dataS).toBe("1");
+    expect(data(figure).y).toStrictEqual([0, 6]);
+  });
+
+  it("washes down to the bottom of an axis above 0, and up to the top of one below it", () => {
+    const above = draw({ title: "T", x: { min: 0, max: 10 }, y: { min: 2, max: 6 }, series: [{ name: "a", kind: "area", points: [[0, 4], [10, 6]] }] });
+    const below = draw({ title: "T", x: { min: 0, max: 10 }, y: { min: -10, max: -2 }, series: [{ name: "a", kind: "area", points: [[0, -6], [10, -4]] }] });
+
+    expect(paths(above, "chart-fill")).toStrictEqual(["M0 500L1000 0L1000 1000L0 1000Z"]);
+    expect(paths(below, "chart-fill")).toStrictEqual(["M0 500L1000 250L1000 0L0 0Z"]);
+  });
+
+  it("lies under every line and point, whatever order the series come in", () => {
+    const figure = draw(chart([line("l", [[0, 1], [10, 1]]), { name: "a", kind: "area", points: [[0, 2], [10, 2]] }, dots("p", [[5, 5]])]));
+    const order = find(figure, "chart-plot")[0]!.children![0]!.children!.map(mark => (mark.properties!.className as string[])[0]);
+
+    expect(order).toStrictEqual(["chart-grid", "chart-axis", "chart-fill", "chart-line", "chart-line", "chart-ring", "chart-dot", "chart-cross"]);
+  });
+
+  it("stacks on the areas before it, its line along the top, its values its own", () => {
+    const figure = draw(chart([{ name: "a", kind: "area", points: [[0, 1], [10, 3]] }, { name: "b", kind: "area", points: [[0, 2], [10, 2]] }], { stacked: true }));
+
+    expect(paths(figure, "chart-fill")).toStrictEqual(["M0 900L1000 700L1000 1000L0 1000Z", "M0 700L1000 500L1000 700L0 900Z"]);
+    expect(paths(figure, "chart-line")).toStrictEqual(["M0 900L1000 700", "M0 700L1000 500"]);
+    expect(words(figure, "chart-end")).toStrictEqual([["a", "left: 100%; top: 70%"], ["b", "left: 100%; top: 50%"]]);
+    expect(data(figure).series).toStrictEqual([
+      { name: "a", kind: "area", points: [[0, 1], [10, 3]] },
+      { name: "b", kind: "area", points: [[0, 2], [10, 2]] },
+    ]);
+    expect(table(figure).children![1]).toStrictEqual(h("tbody", {}, [tr("a", "0", "1"), tr("a", "10", "3"), tr("b", "0", "2"), tr("b", "10", "2")]));
+  });
+
+  it("rounds a stacked axis out over the stack's top", () => {
+    const figure = draw({ title: "T", x: { min: 0, max: 10 }, stacked: true, series: [{ name: "a", kind: "area", points: [[0, 4], [10, 4]] }, { name: "b", kind: "area", points: [[0, 0.5], [10, 3.2]] }] });
+
+    expect(data(figure).y).toStrictEqual([0, 8]);
+  });
+
+  it("is keyed in the legend as an area", () => {
+    const figure = draw(chart([{ name: "a", kind: "area", points: [[0, 1], [10, 3]] }, line("b", [[0, 2], [10, 2]])]));
+
+    expect(find(figure, "chart-key").map(key => key.properties!.dataKind)).toStrictEqual(["area", "line"]);
+  });
+
+  it("fails a stack with anything but areas in it", () => {
+    expect(failure(chart([{ name: "a", kind: "area", points: [[0, 1], [10, 3]] }, line("b", [[0, 2], [10, 2]])], { stacked: true }))).toBe("prose-charts: \"T\": only areas stack, so every series of a stacked chart is one.");
+  });
+
+  it("fails a stack whose areas aren't at the same places across", () => {
+    const message = "prose-charts: \"T\": stacked areas need their points at the same places across, in the same order.";
+    const a = { name: "a", kind: "area", points: [[0, 1], [10, 3]] };
+
+    expect(failure(chart([a, { name: "b", kind: "area", points: [[0, 1], [9, 3]] }], { stacked: true }))).toBe(message);
+    expect(failure(chart([a, { name: "b", kind: "area", points: [[0, 1], [5, 2], [10, 3]] }], { stacked: true }))).toBe(message);
+    expect(failure(chart([a, { name: "b", kind: "area", points: [[10, 3], [0, 1]] }], { stacked: true }))).toBe(message);
+  });
+});
+
+describe("the edges", () => {
+  it("fails a stacked area shorter than the one under it", () => {
+    const a = { name: "a", kind: "area", points: [[0, 1], [5, 2], [10, 3]] };
+
+    expect(failure(chart([a, { name: "b", kind: "area", points: [[0, 1], [5, 2]] }], { stacked: true }))).toBe("prose-charts: \"T\": stacked areas need their points at the same places across, in the same order.");
+  });
+
+  it("places the values up the side of an axis that doesn't start at 0", () => {
+    const figure = draw({ title: "T", x: { min: 0, max: 10 }, y: { min: 2, max: 6 }, series: [line("a", [[0, 3], [10, 5]])] });
+
+    expect(words(figure, "chart-ty")).toStrictEqual([["2", "top: 100%"], ["3", "top: 75%"], ["4", "top: 50%"], ["5", "top: 25%"], ["6", "top: 0%"]]);
+  });
+
+  it("starts the side at 0 for an area among lines, and washes it as a path", () => {
+    const figure = draw({ title: "T", x: { min: 0, max: 10 }, series: [{ name: "a", kind: "area", points: [[0, 4], [10, 6]] }, line("b", [[0, 5], [10, 5]])] });
+
+    expect(data(figure).y[0]).toBe(0);
+    expect(find(figure, "chart-fill")[0]!.tagName).toBe("path");
   });
 });

@@ -1,14 +1,26 @@
-import type { Chart, Row } from "~/scripts/chart-data";
+import type { Chart, Series } from "~/scripts/chart-data";
 
 import { describe, expect, it } from "vitest";
 
-import { hasLines, heading, nearest, num, REACH, stepTo, stopsOf, valueAt } from "~/scripts/chart-data";
+import { num, REACH, stepTo, stopAt, stopsOf, valueAt } from "~/scripts/chart-data";
 
 
 
-const line = (name: string, points: [number, number][]) => ({ name, kind: "line" as const, points });
-const dots = (name: string, points: [number, number][]) => ({ name, kind: "points" as const, points });
-const chart = (series: Chart["series"], labels: Partial<Chart> = {}): Chart => ({ x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
+const line = (name: string, points: [number, number][]): Series => ({ name, kind: "line", points });
+const dots = (name: string, points: [number, number][]): Series => ({ name, kind: "points", points });
+const area = (name: string, points: [number, number][]): Series => ({ name, kind: "area", points });
+const chart = (series: Series[], labels: { xLabel?: string; yLabel?: string } = {}): Chart => ({ x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
+const box = { width: 400, height: 200 };
+
+/**
+ * The stops of a chart, each as where it is, its heading, and its rows.
+ *
+ * @param of - The chart
+ * @returns Them, as plain lists
+ */
+function read(of: Chart): unknown[] {
+  return stopsOf(of).map(stop => [stop.across, stop.down, stop.heading, stop.rows.map(row => [row.slot, row.kind, row.name, row.value])]);
+}
 
 describe("num", () => {
   it("writes a number in English, to four decimals at most", () => {
@@ -47,94 +59,82 @@ describe("valueAt", () => {
   });
 });
 
-describe("hasLines", () => {
-  it("tells a chart with a line from one of points alone", () => {
-    expect(hasLines(chart([dots("a", [[1, 1]]), line("b", [[0, 0], [1, 1]])]))).toBe(true);
-    expect(hasLines(chart([dots("a", [[1, 1]])]))).toBe(false);
-  });
-});
-
 describe("stopsOf", () => {
-  it("stops a chart of lines at every x the data has, with each line's value there", () => {
-    const a = line("a", [[0, 0], [2, 2]]);
-    const b = line("b", [[1, 5], [3, 5]]);
-    const stops = stopsOf(chart([a, b]));
+  describe("a chart on number axes", () => {
+    it("stops a chart of lines at every x the data has, across it, with each line's value there", () => {
+      const stops = read(chart([line("a", [[0, 0], [2, 2]]), line("b", [[1, 5], [3, 5]])], { xLabel: "z" }));
 
-    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([
-      [[0, 0, 0]],
-      [[0, 1, 1], [1, 1, 5]],
-      [[0, 2, 2], [1, 2, 5]],
-      [[1, 3, 5]],
-    ]);
-    expect(stops[1]![1]!.series).toBe(b);
-  });
+      expect(stops).toStrictEqual([
+        [0, null, "z = 0", [[0, "line", "a", 0]]],
+        [0.1, null, "z = 1", [[0, "line", "a", 1], [1, "line", "b", 5]]],
+        [0.2, null, "z = 2", [[0, "line", "a", 2], [1, "line", "b", 5]]],
+        [0.3, null, "z = 3", [[1, "line", "b", 5]]],
+      ]);
+    });
 
-  it("reads points among lines only where a point is", () => {
-    const stops = stopsOf(chart([line("a", [[0, 0], [2, 2]]), dots("b", [[2, 7]])]));
+    it("reads an area along its line, as a line is", () => {
+      expect(read(chart([area("a", [[0, 0], [10, 10]]), line("b", [[5, 1], [10, 1]])]))).toStrictEqual([
+        [0, null, "x = 0", [[0, "area", "a", 0]]],
+        [0.5, null, "x = 5", [[0, "area", "a", 5], [1, "line", "b", 1]]],
+        [1, null, "x = 10", [[0, "area", "a", 10], [1, "line", "b", 1]]],
+      ]);
+    });
 
-    expect(stops.map(rows => rows.map(row => [row.slot, row.y]))).toEqual([[[0, 0]], [[0, 2], [1, 7]]]);
-  });
+    it("reads points among lines only where a point is", () => {
+      expect(read(chart([line("a", [[0, 0], [2, 2]]), dots("b", [[2, 7]])]))).toStrictEqual([
+        [0, null, "x = 0", [[0, "line", "a", 0]]],
+        [0.2, null, "x = 2", [[0, "line", "a", 2], [1, "points", "b", 7]]],
+      ]);
+    });
 
-  it("reads nothing between two points among lines, as it would along a line", () => {
-    const stops = stopsOf(chart([line("a", [[0, 0], [1, 1], [2, 2]]), dots("b", [[0, 5], [2, 5]])]));
+    it("reads nothing between two points among lines, as it would along a line", () => {
+      const stops = stopsOf(chart([line("a", [[0, 0], [1, 1], [2, 2]]), dots("b", [[0, 5], [2, 5]])]));
 
-    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 0, 0], [1, 0, 5]], [[0, 1, 1]], [[0, 2, 2], [1, 2, 5]]]);
-  });
+      expect(stops.map(stop => stop.rows.map(row => row.name))).toStrictEqual([["a", "b"], ["a"], ["a", "b"]]);
+    });
 
-  it("stops a chart of points at each point, in order across", () => {
-    const stops = stopsOf(chart([dots("a", [[3, 1], [1, 2]]), dots("b", [[2, 3]])]));
+    it("stops a chart of points at each point, in order across, where it is, by both labels", () => {
+      expect(read(chart([dots("a", [[3, 1], [1, 2]]), dots("b", [[2, 3]])], { xLabel: "x₁", yLabel: "x₂" }))).toStrictEqual([
+        [0.1, 0.8, "x₁ = 1, x₂ = 2", [[0, "points", "a", null]]],
+        [0.2, 0.7, "x₁ = 2, x₂ = 3", [[1, "points", "b", null]]],
+        [0.3, 0.9, "x₁ = 3, x₂ = 1", [[0, "points", "a", null]]],
+      ]);
+    });
 
-    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 1, 2]], [[1, 2, 3]], [[0, 3, 1]]]);
-  });
+    it("stops at each of the points one above another, not once for them all", () => {
+      expect(stopsOf(chart([dots("a", [[1, 1], [1, 2]]), dots("b", [[1, 3]])])).map(stop => stop.heading)).toStrictEqual(["x = 1, y = 1", "x = 1, y = 2", "x = 1, y = 3"]);
+    });
 
-  it("stops at each of the points one above another, not once for them all", () => {
-    const stops = stopsOf(chart([dots("a", [[1, 1], [1, 2]]), dots("b", [[1, 3]])]));
-
-    expect(stops.map(rows => rows.map(row => [row.slot, row.x, row.y]))).toEqual([[[0, 1, 1]], [[0, 1, 2]], [[1, 1, 3]]]);
-  });
-});
-
-describe("heading", () => {
-  const row = (x: number, y: number): Row => ({ slot: 0, series: dots("a", [[x, y]]), x, y });
-
-  it("names where a chart of lines is read off, by its x label", () => {
-    expect(heading(chart([line("a", [[0, 0], [1, 1]])], { xLabel: "z" }), row(1.5, 3))).toBe("z = 1.5");
-  });
-
-  it("names where a point is, by both labels", () => {
-    expect(heading(chart([dots("a", [[1, 2]])], { xLabel: "x₁", yLabel: "x₂" }), row(1, 2))).toBe("x₁ = 1, x₂ = 2");
-  });
-
-  it("falls back on x and y for axes with no label", () => {
-    expect(heading(chart([dots("a", [[-1, 2]])]), row(-1, 2))).toBe("x = −1, y = 2");
-    expect(heading(chart([line("a", [[0, 0], [1, 1]])]), row(1, 2))).toBe("x = 1");
+    it("writes where it is with a true minus sign", () => {
+      expect(stopsOf(chart([dots("a", [[-1, -2.5]])]))[0]!.heading).toBe("x = −1, y = −2.5");
+    });
   });
 });
 
-describe("nearest", () => {
-  const stops = [[{ x: 0 }], [{ x: 10 }], [{ x: 20 }]] as unknown as Row[][];
-  const from = (px: number) => (rows: Row[]) => Math.abs(rows[0]!.x - px);
+describe("stopAt", () => {
+  const lines = chart([line("a", [[0, 0], [5, 5], [10, 10]])]);
+  const points = chart([dots("a", [[0, 0], [5, 5], [10, 10]])]);
 
-  it("finds the stop nearest the pointer", () => {
-    expect(nearest(stops, from(12), true)).toBe(1);
-    expect(nearest(stops, from(19), true)).toBe(2);
+  it("finds the line's stop nearest across, at any height and any distance", () => {
+    expect(stopAt(lines, stopsOf(lines), { x: 110, y: 0 }, box)).toBe(1);
+    expect(stopAt(lines, stopsOf(lines), { x: 390, y: 199 }, box)).toBe(2);
+    expect(stopAt(lines, stopsOf(lines), { x: 9000, y: 0 }, box)).toBe(2);
   });
 
   it("keeps the first of two stops as near", () => {
-    expect(nearest(stops, from(5), true)).toBe(0);
+    expect(stopAt(lines, stopsOf(lines), { x: 100, y: 0 }, box)).toBe(0);
   });
 
-  it("reads a line off at any distance", () => {
-    expect(nearest(stops, from(500), true)).toBe(2);
-  });
-
-  it("reads a point only within reach", () => {
-    expect(nearest(stops, from(20 + REACH), false)).toBe(2);
-    expect(nearest(stops, from(20 + REACH + 1), false)).toBe(-1);
+  it("finds a point only within reach, both ways", () => {
+    // (5, 5) is at 200 across and 100 down.
+    expect(stopAt(points, stopsOf(points), { x: 200 + REACH, y: 100 }, box)).toBe(1);
+    expect(stopAt(points, stopsOf(points), { x: 200 + REACH + 1, y: 100 }, box)).toBe(-1);
+    expect(stopAt(points, stopsOf(points), { x: 200, y: 100 - REACH - 1 }, box)).toBe(-1);
   });
 
   it("finds none among no stops", () => {
-    expect(nearest([], from(0), true)).toBe(-1);
+    expect(stopAt(lines, [], { x: 0, y: 0 }, box)).toBe(-1);
+    expect(stopAt(points, [], { x: 0, y: 0 }, box)).toBe(-1);
   });
 });
 
@@ -161,5 +161,23 @@ describe("stepTo", () => {
 
   it("takes no other key", () => {
     expect(stepTo("Enter", 1, 4)).toBeUndefined();
+  });
+});
+
+describe("charts whose axes don't start at 0", () => {
+  const shifted = (series: Series[]): Chart => ({ x: [2, 12], y: [-5, 5], xLabel: "", yLabel: "", series });
+
+  it("places each stop across and down from the axes' own starts", () => {
+    expect(stopsOf(shifted([dots("a", [[7, 0], [4.5, 2.5]])])).map(stop => [stop.across, stop.down])).toStrictEqual([[0.25, 0.25], [0.5, 0.5]]);
+    expect(stopsOf(shifted([line("a", [[4.5, 0], [12, 0]])])).map(stop => stop.across)).toStrictEqual([0.25, 1]);
+  });
+});
+
+describe("stopAt, at the edges", () => {
+  it("reads a chart of lines and points as lines, at any distance", () => {
+    const mixed = chart([line("a", [[0, 0], [10, 10]]), dots("b", [[5, 5]])]);
+
+    // 150 pixels under (5, 5): far out of a point's reach, not a line's.
+    expect(stopAt(mixed, stopsOf(mixed), { x: 200, y: 150 }, box)).toBe(1);
   });
 });
