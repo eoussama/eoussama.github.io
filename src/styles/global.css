@@ -5030,9 +5030,9 @@ button.chip {
   border-radius: 2px;
 }
 
-/* ---- Bars: boxes laid over the plot, not drawn in its stretched SVG, so a bar keeps
-   its width cap and its rounded end, and a gap of the page's color keeps touching ones
-   apart. ---- */
+/* ---- Bars and bins: boxes laid over the plot, not drawn in its stretched SVG,
+   so a bar keeps its width cap and its rounded end, and a gap of the page's color
+   keeps touching ones apart. ---- */
 
 /* A category's bars, side by side, up from the bottom, 24px wide at most. */
 .chart-band {
@@ -5054,7 +5054,8 @@ button.chip {
   border-radius: 4px 4px 0 0;
 }
 
-.chart-bar {
+.chart-bar,
+.chart-bin {
   background: var(--c);
 }
 
@@ -5090,6 +5091,18 @@ button.chip {
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* A histogram's bins, a gap between each, up from the bottom. */
+.chart-bin {
+  position: absolute;
+  bottom: 0;
+  border-inline: 1px solid var(--bg);
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-bin[data-on] {
+  background: color-mix(in srgb, var(--c) 78%, var(--ink));
 }
 
 /* Bars across: a row for each category, its name on the left, its bars running from
@@ -5981,8 +5994,8 @@ a.anchor .rv-i,
 
   /* The bullets are drawn as backgrounds, which browsers leave off paper unless asked
      (Chrome's "Background graphics", off by default); so are code's highlights, and a
-     chart's bars and keys. */
-  :is(.dot, .nf-dot, pre, code, .chart-bar, .chart-key) {
+     chart's bars, bins and keys. */
+  :is(.dot, .nf-dot, pre, code, .chart-bar, .chart-bin, .chart-key) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

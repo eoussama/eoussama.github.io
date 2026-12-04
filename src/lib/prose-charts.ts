@@ -1,6 +1,6 @@
 import type { AstroIntegration } from "astro";
 
-import type { Bars, Chart, Series } from "../scripts/chart-data";
+import type { Bars, Bin, Chart, Series } from "../scripts/chart-data";
 import type { Element, Node } from "./satteri";
 
 import { parse } from "yaml";
@@ -32,6 +32,9 @@ import { classes, h, satteri } from "./satteri";
  * (`values`); its bars stand side by side, or stack (`stacked: true`), up from the
  * bottom, or across from the side (`horizontal: true`), each with its value at its tip.
  *
+ * A histogram gives its `bins`, each `[from, to, count]` and from where the last one
+ * ends, along a number axis, with the counts up the side.
+ *
  * At most three series, each in its place in the palette's fixed order (global.css),
  * named in a legend from two on, and labeled at a line's end where the ends don't crowd
  * each other. A number axis takes its range and ticks from the data, rounded out to
@@ -54,7 +57,8 @@ type Scale = { min: number; max: number; ticks: number[] };
 type Shared = { title: string; x?: Axis; y?: Axis; aspect?: number };
 type Spec
   = | Shared & { form: "xy"; stacked: boolean; series: Series[] }
-    | Shared & { form: "bars"; stacked: boolean; horizontal: boolean; categories: string[]; series: Bars[] };
+    | Shared & { form: "bars"; stacked: boolean; horizontal: boolean; categories: string[]; series: Bars[] }
+    | Shared & { form: "histogram"; bins: Bin[] };
 type Form = Spec["form"];
 
 /** The palette's slots, each validated against the others in both themes (global.css). */
@@ -69,6 +73,7 @@ const SHARED = ["title", "x", "y", "aspect"];
 const KEYS: Record<Form, string[]> = {
   xy: [...SHARED, "series", "stacked"],
   bars: [...SHARED, "categories", "series", "stacked", "horizontal"],
+  histogram: [...SHARED, "bins"],
 };
 
 /** What a series takes, in each form of chart that has them. */
@@ -78,7 +83,7 @@ const SERIES_KEYS = { xy: ["name", "kind", "points"], bars: ["name", "values"] }
 const AXIS_KEYS = ["label", "min", "max", "ticks"];
 
 /** Each form, as an error names it. */
-const NAMES: Record<Form, string> = { xy: "chart", bars: "bar chart" };
+const NAMES: Record<Form, string> = { xy: "chart", bars: "bar chart", histogram: "histogram" };
 
 /**
  * A coordinate, rounded to what the SVG needs.
@@ -284,8 +289,27 @@ function readBars(raw: Record<string, unknown>, title: string): { categories: st
 }
 
 /**
+ * Reads a histogram's bins.
+ *
+ * @param raw - The chart, as its YAML reads
+ * @param title - Its title
+ * @returns Its bins
+ */
+function readHistogram(raw: Record<string, unknown>, title: string): Bin[] {
+  const { bins } = raw;
+  const bin = (one: unknown, j: number, all: Bin[]) => Array.isArray(one) && one.length === 3 && one.every(finite)
+    && one[0] < one[1] && one[2] >= 0 && (j === 0 || one[0] === all[j - 1]![1]);
+
+  if (!Array.isArray(bins) || bins.length === 0 || !bins.every(bin)) {
+    fail(title, "its bins are [from, to, count], each from where the last one ends, its count from 0 up.");
+  }
+
+  return bins;
+}
+
+/**
  * Reads a chart's block, and checks it is one. Its form is told by what it gives:
- * categories, or else series on number axes.
+ * categories, bins, or else series on number axes.
  *
  * @param source - The block's text
  * @returns The chart
@@ -314,7 +338,7 @@ function read(source: string): Spec {
     raw.categories = raw.categories.map((name: unknown, i) => (finite(name) ? minus(written.categories![i]!) : name));
   }
 
-  const form: Form = "categories" in raw ? "bars" : "xy";
+  const form: Form = "categories" in raw ? "bars" : "bins" in raw ? "histogram" : "xy";
 
   only(title, raw, KEYS[form], `a ${NAMES[form]}`);
 
@@ -367,6 +391,19 @@ function read(source: string): Spec {
 
       return spec;
     }
+
+    case "histogram": {
+      const spec = { ...shared, form, bins: readHistogram(raw, title) };
+      const { x } = spec;
+
+      checkBars(spec, "y");
+
+      if ((x?.min !== undefined && x.min > spec.bins[0]![0]) || (x?.max !== undefined && x.max < spec.bins.at(-1)![1])) {
+        fail(title, "its x axis has to run over every bin.");
+      }
+
+      return spec;
+    }
   }
 }
 
@@ -386,13 +423,17 @@ function labelOnly(spec: Spec, key: "x" | "y", whose: string): void {
 }
 
 /**
- * The tops of a bar chart's bars: the tallest of each category's, or their sum where
- * they stack.
+ * The tops of a bar chart's bars, or of a histogram's bins: the tallest of each
+ * category's, or their sum where they stack.
  *
  * @param spec - The chart
  * @returns The tops
  */
-function tops(spec: Extract<Spec, { form: "bars" }>): number[] {
+function tops(spec: Extract<Spec, { form: "bars" | "histogram" }>): number[] {
+  if (spec.form === "histogram") {
+    return spec.bins.map(bin => bin[2]);
+  }
+
   return spec.categories.map((_, i) => {
     const values = spec.series.map(series => series.values[i]!);
 
@@ -401,13 +442,14 @@ function tops(spec: Extract<Spec, { form: "bars" }>): number[] {
 }
 
 /**
- * Checks the axis a bar chart's bars grow along: bars start at 0, so it does, and it
- * runs past the tallest of them, which is above 0 unless the axis says where it ends.
+ * Checks the axis a bar chart's bars, or a histogram's bins, grow along: bars start at
+ * 0, so it does, and it runs past the tallest of them, which is above 0 unless the axis
+ * says where it ends.
  *
  * @param spec - The chart
  * @param up - The axis
  */
-function checkBars(spec: Extract<Spec, { form: "bars" }>, up: "x" | "y"): void {
+function checkBars(spec: Extract<Spec, { form: "bars" | "histogram" }>, up: "x" | "y"): void {
   const axis = spec[up];
   const top = Math.max(...tops(spec));
 
@@ -485,13 +527,14 @@ function scale(axis: Axis | undefined, values: number[], roundOut: boolean, name
 }
 
 /**
- * The axis a bar chart's bars grow along: from 0, rounded out past the tallest.
+ * The axis a bar chart's bars, or a histogram's bins, grow along: from 0, rounded out
+ * past the tallest.
  *
  * @param spec - The chart
  * @param key - The axis
  * @returns The axis
  */
-function barScale(spec: Extract<Spec, { form: "bars" }>, key: "x" | "y"): Scale {
+function barScale(spec: Extract<Spec, { form: "bars" | "histogram" }>, key: "x" | "y"): Scale {
   return scale({ ...spec[key], min: 0 }, tops(spec), true, { title: spec.title, key });
 }
 
@@ -798,13 +841,41 @@ function drawBars(spec: Extract<Spec, { form: "bars" }>): Drawn {
 }
 
 /**
+ * A histogram: its bins side by side along a number axis, a gap of the page's color
+ * between them.
+ *
+ * @param spec - The chart
+ * @returns Its parts
+ */
+function drawHistogram(spec: Extract<Spec, { form: "histogram" }>): Drawn {
+  const x = scale(spec.x, [spec.bins[0]![0], spec.bins.at(-1)![1]], false, { title: spec.title, key: "x" });
+  const y = barScale(spec, "y");
+  const side = sideTicks(y);
+  const across = (v: number) => fraction(v, x.min, x.max);
+
+  return {
+    plot: plotOf(spec.title, [
+      frame(side.grid),
+      ...spec.bins.map(([from, to, count]) => h("div", { className: ["chart-bin"], dataMark: "", dataS: "1", style: `left: ${share(across(from))}; width: ${share(across(to) - across(from))}; height: ${share(count / y.max)}` })),
+      ...side.ticks,
+      ...bottomTicks(x),
+    ]),
+    legend: [],
+    table: tableOf(spec.title, ["From", "To", label(spec.y) || "Count"], spec.bins.map(bin => bin.map(num))),
+    chart: { form: "histogram", x: [x.min, x.max], xLabel: label(spec.x), name: label(spec.y) || "count", bins: spec.bins } satisfies Chart,
+  };
+}
+
+/**
  * The chart, drawn.
  *
  * @param spec - The chart
  * @returns Its figure
  */
 function draw(spec: Spec): Element {
-  const drawn = spec.form === "xy" ? drawXY(spec) : drawBars(spec);
+  const drawn = spec.form === "xy"
+    ? drawXY(spec)
+    : spec.form === "bars" ? drawBars(spec) : drawHistogram(spec);
   const x = label(spec.x);
   const y = label(spec.y);
 

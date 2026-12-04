@@ -685,6 +685,7 @@ describe("a chart of any form", () => {
   it("fails on what its form doesn't take, naming what it does", () => {
     expect(failure(chart([line("a", [[0, 0], [1, 1]])], { horizontal: true }))).toBe("prose-charts: \"T\": a chart takes no \"horizontal\", only title, x, y, aspect, series and stacked.");
     expect(failure({ title: "T", categories: ["a"], series: [{ name: "s", values: [1] }], range: [0, 1] })).toBe("prose-charts: \"T\": a bar chart takes no \"range\", only title, x, y, aspect, categories, series, stacked and horizontal.");
+    expect(failure(histogram([[0, 1, 1]], { stacked: true }))).toBe("prose-charts: \"T\": a histogram takes no \"stacked\", only title, x, y, aspect and bins.");
   });
 
   it("fails on a switch that isn't true or false", () => {
@@ -946,6 +947,74 @@ describe("a bar chart", () => {
   });
 });
 
+/**
+ * A histogram.
+ *
+ * @param bins - Its bins
+ * @param rest - Anything else it says
+ * @returns The chart, as data
+ */
+function histogram(bins: unknown, rest: object = {}) {
+  return { title: "T", bins, ...rest };
+}
+
+describe("a histogram", () => {
+  it("lays its bins side by side along a number axis that ends where they do", () => {
+    const figure = draw(histogram([[0, 1, 2], [1, 2, 4], [2, 4, 1]]));
+    const bin = (style: string) => h("div", { className: ["chart-bin"], dataMark: "", dataS: "1", style });
+
+    expect(find(figure, "chart-bin")).toStrictEqual([bin("left: 0%; width: 25%; height: 50%"), bin("left: 25%; width: 25%; height: 100%"), bin("left: 50%; width: 50%; height: 25%")]);
+    expect(words(figure, "chart-tx").map(([label]) => label)).toStrictEqual(["0", "1", "2", "3", "4"]);
+    expect(paths(figure, "chart-grid")).toStrictEqual(["M0 1000H1000M0 750H1000M0 500H1000M0 250H1000M0 0H1000"]);
+    expect(find(figure, "chart-legend")).toStrictEqual([]);
+    expect(figure.properties!.dataChart).toBe("{\"form\":\"histogram\",\"x\":[0,4],\"xLabel\":\"\",\"name\":\"count\",\"bins\":[[0,1,2],[1,2,4],[2,4,1]]}");
+  });
+
+  it("lists each bin's range and count", () => {
+    const figure = draw(histogram([[0, 0.5, 2], [0.5, 1, 4]], { y: { label: "weights" } }));
+
+    expect(data(figure)).toMatchObject({ name: "weights" });
+    expect(table(figure)).toStrictEqual(h("table", { tabIndex: 0, ariaLabel: "T" }, [
+      h("thead", {}, [h("tr", {}, [h("th", {}, ["From"]), h("th", {}, ["To"]), h("th", {}, ["weights"])])]),
+      h("tbody", {}, [tr("0", "0.5", "2"), tr("0.5", "1", "4")]),
+    ]));
+    expect(table(draw(histogram([[0, 1, 1]]))).children![0]).toStrictEqual(h("thead", {}, [h("tr", {}, [h("th", {}, ["From"]), h("th", {}, ["To"]), h("th", {}, ["Count"])])]));
+  });
+
+  it("takes the max and the ticks it gives up the side", () => {
+    const figure = draw(histogram([[0, 1, 2], [1, 2, 4]], { y: { max: 10, ticks: [0, 5, 10] } }));
+
+    expect(find(figure, "chart-bin").map(bin => bin.properties!.style)).toStrictEqual(["left: 0%; width: 50%; height: 20%", "left: 50%; width: 50%; height: 40%"]);
+    expect(words(figure, "chart-ty")).toStrictEqual([["0", "top: 100%"], ["5", "top: 50%"], ["10", "top: 0%"]]);
+  });
+
+  it("takes an x axis wider than its bins", () => {
+    expect(data(draw(histogram([[0, 1, 1]], { x: { min: -1, max: 2 } }))).x).toStrictEqual([-1, 2]);
+  });
+
+  describe("fails", () => {
+    it("with series", () => {
+      expect(failure(histogram([[0, 1, 1]], { series: [] }))).toBe("prose-charts: \"T\": a histogram takes no \"series\", only title, x, y, aspect and bins.");
+    });
+
+    it("without bins from where the last one ends, each from below its to, with a count from 0 up", () => {
+      for (const bins of [null, 5, [], [[0, 1]], [[0, 1, 1, 1]], [[1, 1, 1]], [[1, 0, 1]], [[0, 1, -1]], [[0, 1, 1], [2, 3, 1]], [[0, 1, "1"]]]) {
+        expect(failure(histogram(bins))).toBe("prose-charts: \"T\": its bins are [from, to, count], each from where the last one ends, its count from 0 up.");
+      }
+    });
+
+    it("with bars that don't start at 0, or a bar past the axis's max", () => {
+      expect(failure(histogram([[0, 1, 4]], { y: { min: 1 } }))).toBe("prose-charts: \"T\": bars start at 0, and so does its y axis.");
+      expect(failure(histogram([[0, 1, 4]], { y: { max: 3 } }))).toBe("prose-charts: \"T\": its y axis stops at 3, below its tallest bar, at 4.");
+    });
+
+    it("with an x axis that leaves a bin out", () => {
+      expect(failure(histogram([[0, 1, 1], [1, 2, 1]], { x: { min: 0.5 } }))).toBe("prose-charts: \"T\": its x axis has to run over every bin.");
+      expect(failure(histogram([[0, 1, 1], [1, 2, 1]], { x: { max: 1.5 } }))).toBe("prose-charts: \"T\": its x axis has to run over every bin.");
+    });
+  });
+});
+
 describe("the forms' edges", () => {
   /**
    * The words of a plot that aren't in any element of their own.
@@ -969,6 +1038,14 @@ describe("the forms' edges", () => {
     expect(failure(chart([a, { name: "b", kind: "area", points: [[0, 1], [5, 2]] }], { stacked: true }))).toBe("prose-charts: \"T\": stacked areas need their points at the same places across, in the same order.");
   });
 
+  it("takes an empty bin", () => {
+    expect(find(draw(histogram([[0, 1, 0], [1, 2, 3]])), "chart-bin")[0]!.properties!.style).toBe("left: 0%; width: 50%; height: 0%");
+  });
+
+  it("takes an x axis that runs exactly over a histogram's bins", () => {
+    expect(data(draw(histogram([[0, 1, 1], [1, 2, 1]], { x: { min: 0, max: 2 } }))).x).toStrictEqual([0, 2]);
+  });
+
   it("places the values up the side of an axis that doesn't start at 0", () => {
     const figure = draw({ title: "T", x: { min: 0, max: 10 }, y: { min: 2, max: 6 }, series: [line("a", [[0, 3], [10, 5]])] });
 
@@ -990,22 +1067,25 @@ describe("the forms' edges", () => {
     expect(find(rows, "chart-bar").map(bar => bar.properties!.style)).toStrictEqual(["--w: 0.5", "--w: 0.925"]);
     expect(failure(bars([{ name: "s", values: [0, 0] }]))).toBe("prose-charts: \"T\": its bars are all 0, so its y axis needs a max to draw them against.");
     expect(failure(bars([{ name: "s", values: [0, 0] }], { horizontal: true }))).toBe("prose-charts: \"T\": its bars are all 0, so its x axis needs a max to draw them against.");
+    expect(failure(histogram([[0, 1, 0]]))).toBe("prose-charts: \"T\": its bars are all 0, so its y axis needs a max to draw them against.");
     expect(find(draw(bars([{ name: "s", values: [0, 0] }], { y: { max: 1 } })), "chart-bar").map(one => one.properties!.style)).toStrictEqual(["height: 0%", "height: 0%"]);
     expect(failure(bars([{ name: "s", values: [0, 0] }], { y: { max: 0 } }))).toBe("prose-charts: \"T\": its y axis runs from 0 to 0: its min has to be below its max.");
   });
 
-  it("draws the bars' gridlines and baseline, and nothing stray", () => {
+  it("draws the bars' and the bins' gridlines and baseline, and nothing stray", () => {
     const svg = (grid: string) => h("svg", { viewBox: "0 0 1000 1000", preserveAspectRatio: "none", ariaHidden: "true" }, [
       h("path", { className: ["chart-grid"], d: grid }),
       h("path", { className: ["chart-axis"], d: "M0 1000H1000" }),
     ]);
     const columns = draw(bars([{ name: "s", values: [2, 4] }]));
+    const bins = draw(histogram([[0, 1, 2], [1, 2, 4]]));
     const grid = "M0 1000H1000M0 750H1000M0 500H1000M0 250H1000M0 0H1000";
 
     expect(find(columns, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
+    expect(find(bins, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
     expect(find(columns, "chart-name")[0]).toStrictEqual(h("span", { className: ["chart-tick", "chart-tx", "chart-name"], style: "left: 0%; width: 50%" }, ["a"]));
 
-    for (const figure of [columns, draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
+    for (const figure of [columns, bins, draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
       expect(strays(figure)).toStrictEqual([]);
     }
   });
@@ -1018,6 +1098,13 @@ describe("the forms' edges", () => {
     expect(words(rows, "chart-yl")).toStrictEqual([["file", undefined]]);
     expect(find(draw(bars([{ name: "s", values: [2, 4] }])), "chart-xl")).toStrictEqual([]);
     expect(find(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true })), "chart-yl")).toStrictEqual([]);
+  });
+
+  it("ends a histogram's axis where its bins do, wherever they start", () => {
+    const figure = draw(histogram([[0.3, 1, 1], [1, 3.7, 2]]));
+
+    expect(data(figure).x).toStrictEqual([0.3, 3.7]);
+    expect(find(figure, "chart-bin").map(bin => bin.properties!.style)).toStrictEqual(["left: 0%; width: 20.59%; height: 50%", "left: 20.59%; width: 79.41%; height: 100%"]);
   });
 });
 
@@ -1037,5 +1124,11 @@ describe("the forms' smaller edges", () => {
 
   it("keys the bars across in the legend as bars", () => {
     expect(find(draw(bars([{ name: "s", values: [2, 4] }, { name: "t", values: [1, 1] }], { horizontal: true })), "chart-key").map(key => key.properties!.dataKind)).toStrictEqual(["bars", "bars"]);
+  });
+
+  it("rounds a histogram's side out to clean steps", () => {
+    const figure = draw(histogram([[0, 1, 3], [1, 2, 9]]));
+
+    expect(find(figure, "chart-bin").map(bin => bin.properties!.style)).toStrictEqual(["left: 0%; width: 50%; height: 30%", "left: 50%; width: 50%; height: 90%"]);
   });
 });

@@ -11,6 +11,7 @@ const dots = (name: string, points: [number, number][]): Series => ({ name, kind
 const area = (name: string, points: [number, number][]): Series => ({ name, kind: "area", points });
 const chart = (series: Series[], labels: { xLabel?: string; yLabel?: string } = {}): Chart => ({ form: "xy", x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
 const bars: Chart = { form: "bars", categories: ["a", "b", "c", "d"], series: [{ name: "s", values: [1, 2, 3, 4] }, { name: "t", values: [4, 3, 2, 1] }] };
+const histogram: Chart = { form: "histogram", x: [0, 10], xLabel: "weight", name: "w", bins: [[0, 2, 5], [2, 6, 7], [6, 10, 1]] };
 const box = { width: 400, height: 200 };
 
 /**
@@ -119,6 +120,15 @@ describe("stopsOf", () => {
       [0.875, null, "d", [[0, "bars", "s", 4], [1, "bars", "t", 1]]],
     ]);
   });
+
+  it("stops a histogram at each bin, its middle, with its range and count", () => {
+    expect(read(histogram)).toStrictEqual([
+      [0.1, null, "weight, 0 to 2", [[0, "bars", "w", 5]]],
+      [0.4, null, "weight, 2 to 6", [[0, "bars", "w", 7]]],
+      [0.8, null, "weight, 6 to 10", [[0, "bars", "w", 1]]],
+    ]);
+    expect(stopsOf({ ...histogram, xLabel: "", x: [-10, 10] })[0]!.heading).toBe("0 to 2");
+  });
 });
 
 describe("stopAt", () => {
@@ -151,6 +161,12 @@ describe("stopAt", () => {
     expect([0, 99, 100, 399].map(x => stopAt(bars, stopsOf(bars), { x, y: 50 }, box))).toStrictEqual([0, 0, 1, 3]);
     expect([-1, 400].map(x => stopAt(bars, stopsOf(bars), { x, y: 50 }, box))).toStrictEqual([-1, -1]);
   });
+
+  it("finds the bin the pointer is over, from its start up to its end, and none past them", () => {
+    // Across 400 pixels from 0 to 10: a unit is 40 of them.
+    expect([0, 79, 80, 239, 240, 399].map(x => stopAt(histogram, stopsOf(histogram), { x, y: 0 }, box))).toStrictEqual([0, 0, 1, 1, 2, 2]);
+    expect([-1, 400].map(x => stopAt(histogram, stopsOf(histogram), { x, y: 0 }, box))).toStrictEqual([-1, -1]);
+  });
 });
 
 describe("stepTo", () => {
@@ -181,10 +197,17 @@ describe("stepTo", () => {
 
 describe("charts whose axes don't start at 0", () => {
   const shifted = (series: Series[]): Chart => ({ form: "xy", x: [2, 12], y: [-5, 5], xLabel: "", yLabel: "", series });
+  const bins: Chart = { form: "histogram", x: [2, 12], xLabel: "", name: "w", bins: [[2, 4, 1], [4, 12, 2]] };
 
   it("places each stop across and down from the axes' own starts", () => {
     expect(stopsOf(shifted([dots("a", [[7, 0], [4.5, 2.5]])])).map(stop => [stop.across, stop.down])).toStrictEqual([[0.25, 0.25], [0.5, 0.5]]);
     expect(stopsOf(shifted([line("a", [[4.5, 0], [12, 0]])])).map(stop => stop.across)).toStrictEqual([0.25, 1]);
+    expect(stopsOf(bins).map(stop => stop.across)).toStrictEqual([0.1, 0.6]);
+  });
+
+  it("finds the bin under the pointer from the axis's own start", () => {
+    // Across 400 pixels from 2 to 12: a unit is 40 of them, and 4 is at 80.
+    expect([0, 79, 80, 399].map(x => stopAt(bins, stopsOf(bins), { x, y: 0 }, box))).toStrictEqual([0, 0, 1, 1]);
   });
 });
 

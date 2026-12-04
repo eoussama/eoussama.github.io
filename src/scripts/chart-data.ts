@@ -10,10 +10,14 @@ export type Series = { name: string; kind: "line" | "points" | "area"; points: [
 /** A bar chart's series: a value for each of its categories. */
 export type Bars = { name: string; values: number[] };
 
+/** A histogram's bin: where it starts, where it ends, and its count. */
+export type Bin = [number, number, number];
+
 /** A chart as its figure hands it over (lib/prose-charts.ts), by its form. */
 export type Chart
   = | { form: "xy"; x: [number, number]; y: [number, number]; xLabel: string; yLabel: string; series: Series[] }
-    | { form: "bars"; categories: string[]; series: Bars[] };
+    | { form: "bars"; categories: string[]; series: Bars[] }
+    | { form: "histogram"; x: [number, number]; xLabel: string; name: string; bins: Bin[] };
 
 /**
  * One line of the readout: a series' value at a stop, after a key shaped as its marks
@@ -161,7 +165,7 @@ function xyStops(chart: Extract<Chart, { form: "xy" }>): Stop[] {
 
 /**
  * The places the readout stops at, in the order the keys step through them: across a
- * chart on number axes or a bar chart.
+ * chart on number axes or a bar chart, and through a histogram's bins.
  *
  * @param chart - The chart
  * @returns The stops
@@ -178,13 +182,21 @@ export function stopsOf(chart: Chart): Stop[] {
         heading: category,
         rows: chart.series.map((series, slot) => ({ slot, kind: "bars", name: series.name, value: series.values[i]! })),
       }));
+
+    case "histogram":
+      return chart.bins.map(([from, to, count]) => ({
+        across: fraction((from + to) / 2, ...chart.x),
+        down: null,
+        heading: `${chart.xLabel ? `${chart.xLabel}, ` : ""}${num(from)} to ${num(to)}`,
+        rows: [{ slot: 0, kind: "bars", name: chart.name, value: count }],
+      }));
   }
 }
 
 /**
  * The stop the pointer is on: on a chart of lines, the one nearest across it, at any
- * distance; of points, the nearest within reach; on a bar, the one it is over. The first
- * of those as near.
+ * distance; of points, the nearest within reach; on a bar or a bin, the one it is over.
+ * The first of those as near.
  *
  * @param chart - The chart
  * @param stops - Its stops
@@ -202,6 +214,12 @@ export function stopAt(chart: Chart, stops: Stop[], pointer: { x: number; y: num
   switch (chart.form) {
     case "bars":
       return across >= 0 && across < 1 ? Math.floor(across * stops.length) : -1;
+
+    case "histogram": {
+      const x = chart.x[0] + across * (chart.x[1] - chart.x[0]);
+
+      return chart.bins.findIndex(([from, to]) => x >= from && x < to);
+    }
 
     case "xy": {
       const points = pointsOnly(chart);

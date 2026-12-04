@@ -10,10 +10,10 @@ import { num, SIZE, stepTo, stopAt, stopsOf } from "./chart-data";
  * has a value, and a note beside it, at the top of the plot, reads every series' value
  * there, the value first and the name after. Over a chart of points, the note sits
  * beside the point nearest the pointer, once it is within reach, and reads where it is.
- * Over a bar chart, the bars under the pointer lift, and the note reads them. With the
- * chart in focus, the arrow keys step through the same places. It reads nothing the
- * table under each chart doesn't already hold. What it reads is worked out in
- * chart-data.ts.
+ * Over a bar chart or a histogram, the bars under the pointer lift, and the note reads
+ * them. With the chart in focus, the arrow keys step through the same places. It reads
+ * nothing the table under each chart doesn't already hold. What it reads is worked out
+ * in chart-data.ts.
  */
 
 /**
@@ -31,8 +31,8 @@ function readout(figure: HTMLElement) {
   }
 
   const cross = plot.querySelector<SVGPathElement>(".chart-cross");
-  // What lifts at each stop, in the same order: a bar chart's bands. None on a chart of
-  // lines and points, which has the hairline.
+  // What lifts at each stop, in the same order: a bar chart's bands, a histogram's bins.
+  // None on a chart of lines and points, which has the hairline.
   const marks = [...plot.querySelectorAll<HTMLElement>("[data-mark]")];
   const stops = stopsOf(chart);
   let at = -1;
