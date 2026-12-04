@@ -121,6 +121,12 @@ describe("canonicalLang", () => {
     expect(readFileSync).not.toHaveBeenCalled();
   });
 
+  it("keeps a project whose file is empty, as it has no lead", () => {
+    write(["projects", "dx.yaml"], "");
+
+    expect(canonicalLang("projects/dx/", "fr")).toBe("fr");
+  });
+
   it("keeps a project with no lead of its own, its blurb being translated", () => {
     write(["projects", "dx.yaml"], "name: dx\nblurb:\n  en: A tool.\n  fr: Un outil.\n");
 
