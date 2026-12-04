@@ -1,6 +1,6 @@
 import type { Chart } from "./chart-data";
 
-import { num, SIZE, stepTo, stopAt, stopsOf } from "./chart-data";
+import { keyTo, num, SIZE, stopAt, stopsOf } from "./chart-data";
 
 
 
@@ -11,9 +11,10 @@ import { num, SIZE, stepTo, stopAt, stopsOf } from "./chart-data";
  * there, the value first and the name after. Over a chart of points, the note sits
  * beside the point nearest the pointer, once it is within reach, and reads where it is.
  * Over a bar chart or a histogram, the bars under the pointer lift, and the note reads
- * them. With the chart in focus, the arrow keys step through the same places. It reads
- * nothing the table under each chart doesn't already hold. What it reads is worked out
- * in chart-data.ts.
+ * them; over a heatmap, the cell does, and the note sits beside it. With the chart in
+ * focus, the arrow keys step through the same places, across a heatmap's rows and up
+ * and down them too. It reads nothing the table under each chart doesn't already hold.
+ * What it reads is worked out in chart-data.ts.
  */
 
 /**
@@ -31,8 +32,8 @@ function readout(figure: HTMLElement) {
   }
 
   const cross = plot.querySelector<SVGPathElement>(".chart-cross");
-  // What lifts at each stop, in the same order: a bar chart's bands, a histogram's bins.
-  // None on a chart of lines and points, which has the hairline.
+  // What lifts at each stop, in the same order: a bar chart's bands, a histogram's bins,
+  // a heatmap's cells. None on a chart of lines and points, which has the hairline.
   const marks = [...plot.querySelectorAll<HTMLElement>("[data-mark]")];
   const stops = stopsOf(chart);
   let at = -1;
@@ -60,12 +61,15 @@ function readout(figure: HTMLElement) {
     head.textContent = stop.heading;
     tip.replaceChildren(head, ...stop.rows.map((row) => {
       const line = document.createElement("p");
-      const key = document.createElement("span");
 
-      key.className = "chart-key";
-      key.dataset.s = String(row.slot + 1);
-      key.dataset.kind = row.kind;
-      line.append(key);
+      if (row.kind) {
+        const key = document.createElement("span");
+
+        key.className = "chart-key";
+        key.dataset.s = String(row.slot + 1);
+        key.dataset.kind = row.kind;
+        line.append(key);
+      }
 
       if (row.value !== null) {
         const value = document.createElement("strong");
@@ -74,13 +78,13 @@ function readout(figure: HTMLElement) {
         line.append(value);
       }
 
-      line.append(row.value === null ? row.name : ` ${row.name}`);
+      line.append(row.value !== null && row.name ? ` ${row.name}` : row.name);
 
       return line;
     }));
 
-    // Beside the hairline, the bars or the point: on its right, or its left past the
-    // middle.
+    // Beside the hairline, the bars, the point or the cell: on its right, or its left
+    // past the middle.
     tip.style.left = `${stop.across * 100}%`;
     tip.style.top = stop.down === null ? "" : `${stop.down * 100}%`;
     tip.dataset.side = stop.across > 0.6 ? "end" : "";
@@ -121,7 +125,7 @@ function readout(figure: HTMLElement) {
   });
   plot.addEventListener("blur", hide);
   plot.addEventListener("keydown", (event) => {
-    const to = stepTo(event.key, at, stops.length);
+    const to = keyTo(chart, event.key, at, stops.length);
 
     if (event.key === "Escape" && at >= 0) {
       event.preventDefault();

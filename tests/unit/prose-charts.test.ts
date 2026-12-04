@@ -686,6 +686,7 @@ describe("a chart of any form", () => {
     expect(failure(chart([line("a", [[0, 0], [1, 1]])], { horizontal: true }))).toBe("prose-charts: \"T\": a chart takes no \"horizontal\", only title, x, y, aspect, series and stacked.");
     expect(failure({ title: "T", categories: ["a"], series: [{ name: "s", values: [1] }], range: [0, 1] })).toBe("prose-charts: \"T\": a bar chart takes no \"range\", only title, x, y, aspect, categories, series, stacked and horizontal.");
     expect(failure(histogram([[0, 1, 1]], { stacked: true }))).toBe("prose-charts: \"T\": a histogram takes no \"stacked\", only title, x, y, aspect and bins.");
+    expect(failure({ title: "T", rows: ["a"], columns: ["b"], cells: [[1]], range: [0, 1], series: [] })).toBe("prose-charts: \"T\": a heatmap takes no \"series\", only title, x, y, aspect, rows, columns, cells and range.");
   });
 
   it("fails on a switch that isn't true or false", () => {
@@ -839,6 +840,13 @@ describe("a bar chart", () => {
 
     expect(words(versions, "chart-name").map(([name]) => name)).toStrictEqual(["3.8", "3.10", "1e3", "−1e−7", "linux-1.2"]);
     expect(data(versions)).toMatchObject({ categories: ["3.8", "3.10", "1e3", "−1e−7", "linux-1.2"] });
+  });
+
+  it("names a heatmap's rows and columns by numbers as they are written", () => {
+    const figure = draw("title: T\nrows: [1.0, 0.50]\ncolumns: [0.10, 2]\ncells: [[0, 1], [1, 0]]");
+
+    expect(words(figure, "chart-ty").map(([name]) => name)).toStrictEqual(["1.0", "0.50"]);
+    expect(words(figure, "chart-tx").map(([name]) => name)).toStrictEqual(["0.10", "2"]);
   });
 
   it("lists the values by category, with a column for each series where there are more than one", () => {
@@ -1015,6 +1023,90 @@ describe("a histogram", () => {
   });
 });
 
+/**
+ * A heatmap of two rows and three columns, from 0 to 1.
+ *
+ * @param rest - Anything else it says, or doesn't
+ * @returns The chart, as data
+ */
+function heatmap(rest: object = {}) {
+  return { title: "T", x: { label: "x₁" }, y: { label: "x₂" }, rows: ["top", "bottom"], columns: [0, 0.5, 1], cells: [[0, 0.5, 1], [1, 0.25, 0]], ...rest };
+}
+
+describe("a heatmap", () => {
+  it("shades each cell by its value, over the range its cells cover", () => {
+    const figure = draw(heatmap());
+    const cell = (t: string) => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${t}` });
+
+    expect(find(figure, "chart-cells")).toStrictEqual([h("div", { className: ["chart-cells"], style: "grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr)" }, ["0%", "50%", "100%", "100%", "25%", "0%"].map(cell))]);
+    expect(words(figure, "chart-ty")).toStrictEqual([["top", "top: 25%"], ["bottom", "top: 75%"]]);
+    expect(words(figure, "chart-tx")).toStrictEqual([["0", "left: 16.67%"], ["0.5", "left: 50%"], ["1", "left: 83.33%"]]);
+    expect(find(figure, "chart-ramp")).toStrictEqual([h("div", { className: ["chart-ramp"], ariaHidden: "true" }, [h("span", {}, ["0"]), h("span", { className: ["chart-ramp-bar"] }), h("span", {}, ["1"])])]);
+    expect(figure.properties!.dataChart).toBe("{\"form\":\"heatmap\",\"xLabel\":\"x₁\",\"yLabel\":\"x₂\",\"rows\":[\"top\",\"bottom\"],\"columns\":[\"0\",\"0.5\",\"1\"],\"cells\":[[0,0.5,1],[1,0.25,0]]}");
+  });
+
+  it("shades over the range it gives", () => {
+    const figure = draw(heatmap({ range: [-1, 1] }));
+
+    expect(find(figure, "chart-cell").map(cell => cell.properties!.style)).toStrictEqual(["--t: 50%", "--t: 75%", "--t: 100%", "--t: 100%", "--t: 62.5%", "--t: 50%"]);
+    expect(textContent(find(figure, "chart-ramp")[0]!)).toBe("−11");
+  });
+
+  it("lists its cells as a grid, each row named", () => {
+    const head = (...cells: string[]) => h("tr", {}, cells.map(cell => h("th", {}, [cell])));
+
+    expect(table(draw(heatmap()))).toStrictEqual(h("table", { tabIndex: 0, ariaLabel: "T" }, [
+      h("thead", {}, [head("x₂ ↓ x₁ →", "0", "0.5", "1")]),
+      h("tbody", {}, [named("top", "0", "0.5", "1"), named("bottom", "1", "0.25", "0")]),
+    ]));
+    expect(table(draw(heatmap({ x: undefined, y: undefined }))).children![0]).toStrictEqual(h("thead", {}, [head("row ↓ column →", "0", "0.5", "1")]));
+  });
+
+  it("names every other row and column past eight, starting from the first", () => {
+    const names = Array.from({ length: 11 }, (_, i) => `n${i}`);
+    const grid = (rows: number, columns: number) => draw({ title: "T", rows: names.slice(0, rows), columns: names.slice(0, columns), cells: names.slice(0, rows).map(() => Array.from({ length: columns }, (_, i) => i)) });
+    const labels = (figure: Node, className: string) => words(figure, className).map(([label]) => label);
+
+    expect(labels(grid(11, 9), "chart-ty")).toStrictEqual(["n0", "n2", "n4", "n6", "n8", "n10"]);
+    expect(labels(grid(11, 9), "chart-tx")).toStrictEqual(["n0", "n2", "n4", "n6", "n8"]);
+    expect(labels(grid(8, 8), "chart-ty")).toStrictEqual(names.slice(0, 8));
+    expect(labels(grid(8, 8), "chart-tx")).toStrictEqual(names.slice(0, 8));
+  });
+
+  describe("fails", () => {
+    it("without one to 24 names for its rows and its columns", () => {
+      const message = "prose-charts: \"T\": its rows and its columns are one to 24 names each.";
+
+      for (const rest of [{ rows: undefined }, { rows: [] }, { columns: ["a", ""] }, { columns: Array.from({ length: 25 }, (_, i) => i) }]) {
+        expect(failure(heatmap(rest))).toBe(message);
+      }
+    });
+
+    it("without a number in each cell, row by row", () => {
+      for (const cells of [null, [[0, 0.5, 1]], [[0, 0.5, 1], [1, 0.25]], [[0, 0.5, 1], [1, "0", 0]], [[0, 0.5, 1], 5]]) {
+        expect(failure(heatmap({ cells }))).toBe("prose-charts: \"T\": its cells are a row of numbers for each of its rows, a number for each of its columns.");
+      }
+    });
+
+    it("with its cells all one value and no range", () => {
+      expect(failure(heatmap({ cells: [[1, 1, 1], [1, 1, 1]] }))).toBe("prose-charts: \"T\": its cells are all one value, so it needs a range to shade them over.");
+      expect(find(draw(heatmap({ cells: [[1, 1, 1], [1, 1, 1]], range: [0, 1] })), "chart-cell")).toHaveLength(6);
+    });
+
+    it("with a range that isn't [min, max] around every cell", () => {
+      // Left empty, as much as given wrong.
+      for (const range of [null, "0-1", [0], [1, 0], [0, 0], [0, 0.9], [0.1, 1]]) {
+        expect(failure(heatmap({ range }))).toBe("prose-charts: \"T\": its range is [min, max], with every cell inside it.");
+      }
+    });
+
+    it("with a range, or ticks, along its rows or its columns", () => {
+      expect(failure(heatmap({ x: { min: 0 } }))).toBe("prose-charts: \"T\": its x axis runs along its columns' names, so it takes only a label.");
+      expect(failure(heatmap({ y: { ticks: [1] } }))).toBe("prose-charts: \"T\": its y axis runs along its rows' names, so it takes only a label.");
+    });
+  });
+});
+
 describe("the forms' edges", () => {
   /**
    * The words of a plot that aren't in any element of their own.
@@ -1026,10 +1118,12 @@ describe("the forms' edges", () => {
     return [...find(figure, "chart-plot")[0]?.children ?? [], ...figure.children!].filter(child => child.type !== "element");
   }
 
-  it("takes twelve categories", () => {
+  it("takes twelve categories, and 24 rows and columns", () => {
     const twelve = Array.from({ length: 12 }, (_, i) => `c${i}`);
+    const many = Array.from({ length: 24 }, (_, i) => i);
 
     expect(find(draw({ title: "T", categories: twelve, series: [{ name: "s", values: twelve.map(() => 1) }] }), "chart-band")).toHaveLength(12);
+    expect(find(draw({ title: "T", rows: many, columns: many, cells: many.map(() => many) }), "chart-cell")).toHaveLength(576);
   });
 
   it("fails a stacked area shorter than the one under it", () => {
@@ -1040,6 +1134,14 @@ describe("the forms' edges", () => {
 
   it("takes an empty bin", () => {
     expect(find(draw(histogram([[0, 1, 0], [1, 2, 3]])), "chart-bin")[0]!.properties!.style).toBe("left: 0%; width: 50%; height: 0%");
+  });
+
+  it("fails a heatmap's range that is no range, or more than one", () => {
+    const message = "prose-charts: \"T\": its range is [min, max], with every cell inside it.";
+
+    expect(failure(heatmap({ cells: [[1, 1, 1], [1, 1, 1]], range: [1, 1] }))).toBe(message);
+    expect(failure(heatmap({ range: [0, 1, 5] }))).toBe(message);
+    expect(failure(heatmap({ range: [0, "1"] }))).toBe(message);
   });
 
   it("takes an x axis that runs exactly over a histogram's bins", () => {
@@ -1085,17 +1187,25 @@ describe("the forms' edges", () => {
     expect(find(bins, "chart-plot")[0]!.children![0]).toStrictEqual(svg(grid));
     expect(find(columns, "chart-name")[0]).toStrictEqual(h("span", { className: ["chart-tick", "chart-tx", "chart-name"], style: "left: 0%; width: 50%" }, ["a"]));
 
-    for (const figure of [columns, bins, draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
+    for (const figure of [columns, bins, draw(heatmap()), draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true }))]) {
       expect(strays(figure)).toStrictEqual([]);
     }
+  });
+
+  it("names no heatmap's rows or columns in stray words where it thins them", () => {
+    const names = Array.from({ length: 11 }, (_, i) => `n${i}`);
+
+    expect(strays(draw({ title: "T", rows: names, columns: names, cells: names.map(() => names.map((_, i) => i)) }))).toStrictEqual([]);
   });
 
   it("trims the names of the axes along names, and names none it isn't given", () => {
     const columns = draw(bars([{ name: "s", values: [2, 4] }], { x: { label: " file " } }));
     const rows = draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, y: { label: " file " } }));
+    const grid = draw(heatmap({ x: { label: " x₁ " }, y: { label: " x₂ " } }));
 
     expect(words(columns, "chart-xl")).toStrictEqual([["file", undefined]]);
     expect(words(rows, "chart-yl")).toStrictEqual([["file", undefined]]);
+    expect([words(grid, "chart-xl"), words(grid, "chart-yl")]).toStrictEqual([[["x₁", undefined]], [["x₂", undefined]]]);
     expect(find(draw(bars([{ name: "s", values: [2, 4] }])), "chart-xl")).toStrictEqual([]);
     expect(find(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true })), "chart-yl")).toStrictEqual([]);
   });
@@ -1112,6 +1222,7 @@ describe("the forms' smaller edges", () => {
   it("takes an axis along names given with no label, as one with none", () => {
     expect(find(draw(bars([{ name: "s", values: [2, 4] }], { x: {} })), "chart-xl")).toStrictEqual([]);
     expect(find(draw(bars([{ name: "s", values: [2, 4] }], { horizontal: true, y: {} })), "chart-yl")).toStrictEqual([]);
+    expect(find(draw(heatmap({ x: {}, y: {} })), "chart-xl")).toStrictEqual([]);
   });
 
   it("heads the table of a bar chart by its trimmed names, or by Category", () => {
@@ -1130,5 +1241,12 @@ describe("the forms' smaller edges", () => {
     const figure = draw(histogram([[0, 1, 3], [1, 2, 9]]));
 
     expect(find(figure, "chart-bin").map(bin => bin.properties!.style)).toStrictEqual(["left: 0%; width: 50%; height: 30%", "left: 50%; width: 50%; height: 90%"]);
+  });
+
+  it("names a heatmap's rows and columns as ticks", () => {
+    const figure = draw(heatmap());
+
+    expect(find(figure, "chart-ty")[0]).toStrictEqual(ty("25%", "top"));
+    expect(find(figure, "chart-tx")[0]).toStrictEqual(tx("16.67%", "0"));
   });
 });

@@ -5,7 +5,7 @@ import type { Element, Node } from "./satteri";
 
 import { parse } from "yaml";
 
-import { fraction, minus, num, SIZE } from "../scripts/chart-data";
+import { fraction, middle, minus, num, SIZE } from "../scripts/chart-data";
 import { classes, h, satteri } from "./satteri";
 
 
@@ -35,18 +35,23 @@ import { classes, h, satteri } from "./satteri";
  * A histogram gives its `bins`, each `[from, to, count]` and from where the last one
  * ends, along a number axis, with the counts up the side.
  *
+ * A heatmap names its `rows`, top to bottom, and its `columns`, and has a value in each
+ * of its `cells`, row by row; each cell is shaded from the page's color, at the bottom
+ * of its `range` (the cells' own, unless it gives one), to the palette's first, at the
+ * top.
+ *
  * At most three series, each in its place in the palette's fixed order (global.css),
  * named in a legend from two on, and labeled at a line's end where the ends don't crowd
  * each other. A number axis takes its range and ticks from the data, rounded out to
  * clean steps up the side, unless the chart gives its own.
  *
  * Drawn as the site is built, into the page: lines, points and areas are an SVG
- * stretched to the plot's box, with strokes that keep their width; bars are boxes laid
- * over it, so they keep their width and their rounded ends; and every word is HTML, so
- * the text keeps the page's font and size at any width. Nothing in it is a style or a
- * script for the site's security policy to allow. The hover readout is a small script's
- * (scripts/charts.ts), and every value is in the table under the chart too. A chart that
- * doesn't read right, or says what it doesn't take, fails the build.
+ * stretched to the plot's box, with strokes that keep their width; bars and cells are
+ * boxes laid over it, so they keep their width and their rounded ends; and every word
+ * is HTML, so the text keeps the page's font and size at any width. Nothing in it is a
+ * style or a script for the site's security policy to allow. The hover readout is a
+ * small script's (scripts/charts.ts), and every value is in the table under the chart
+ * too. A chart that doesn't read right, or says what it doesn't take, fails the build.
  */
 
 type Context = { textContent: (node: Node) => string };
@@ -58,13 +63,21 @@ type Shared = { title: string; x?: Axis; y?: Axis; aspect?: number };
 type Spec
   = | Shared & { form: "xy"; stacked: boolean; series: Series[] }
     | Shared & { form: "bars"; stacked: boolean; horizontal: boolean; categories: string[]; series: Bars[] }
-    | Shared & { form: "histogram"; bins: Bin[] };
+    | Shared & { form: "histogram"; bins: Bin[] }
+    | Shared & { form: "heatmap"; rows: string[]; columns: string[]; cells: number[][]; range: [number, number] };
 type Form = Spec["form"];
 
 /** The palette's slots, each validated against the others in both themes (global.css). */
 const MAX_SERIES = 3;
 /** A bar chart's categories, at most: past this, a table says it better. */
 const MAX_CATEGORIES = 12;
+/** A heatmap's rows, and its columns, at most. */
+const MAX_CELLS = 24;
+/**
+ * A heatmap's row or column names along its side, at most; past this, every second one,
+ * or third, or more, evenly spaced from the first.
+ */
+const MAX_NAMES = 8;
 
 /** What every form of chart takes. */
 const SHARED = ["title", "x", "y", "aspect"];
@@ -74,6 +87,7 @@ const KEYS: Record<Form, string[]> = {
   xy: [...SHARED, "series", "stacked"],
   bars: [...SHARED, "categories", "series", "stacked", "horizontal"],
   histogram: [...SHARED, "bins"],
+  heatmap: [...SHARED, "rows", "columns", "cells", "range"],
 };
 
 /** What a series takes, in each form of chart that has them. */
@@ -83,7 +97,7 @@ const SERIES_KEYS = { xy: ["name", "kind", "points"], bars: ["name", "values"] }
 const AXIS_KEYS = ["label", "min", "max", "ticks"];
 
 /** Each form, as an error names it. */
-const NAMES: Record<Form, string> = { xy: "chart", bars: "bar chart", histogram: "histogram" };
+const NAMES: Record<Form, string> = { xy: "chart", bars: "bar chart", histogram: "histogram", heatmap: "heatmap" };
 
 /**
  * A coordinate, rounded to what the SVG needs.
@@ -154,7 +168,7 @@ function finite(n: unknown): n is number {
 }
 
 /**
- * Whether a value is a point: two numbers.
+ * Whether a value is a point, or a range: two numbers.
  *
  * @param point - The value
  * @returns True for a pair of finite numbers
@@ -187,8 +201,8 @@ function label(axis: Axis | undefined): string {
 }
 
 /**
- * A list of names, as categories are given: words, or numbers, which reach it as they
- * are written (read).
+ * A list of names, as categories, rows and columns are given: words, or numbers, which
+ * reach it as they are written (read).
  *
  * @param given - What the chart gives
  * @param most - How many it may have
@@ -308,8 +322,44 @@ function readHistogram(raw: Record<string, unknown>, title: string): Bin[] {
 }
 
 /**
+ * Reads a heatmap's rows, columns and cells, and the range they are shaded over.
+ *
+ * @param raw - The chart, as its YAML reads
+ * @param title - Its title
+ * @returns Them
+ */
+function readHeatmap(raw: Record<string, unknown>, title: string): { rows: string[]; columns: string[]; cells: number[][]; range: [number, number] } {
+  const rows = names(raw.rows, MAX_CELLS);
+  const columns = names(raw.columns, MAX_CELLS);
+
+  if (!rows || !columns) {
+    fail(title, `its rows and its columns are one to ${MAX_CELLS} names each.`);
+  }
+
+  const cells = raw.cells as number[][];
+
+  if (!Array.isArray(cells) || cells.length !== rows.length || !cells.every(row => Array.isArray(row) && row.length === columns.length && row.every(finite))) {
+    fail(title, "its cells are a row of numbers for each of its rows, a number for each of its columns.");
+  }
+
+  const values = cells.flat();
+  // Its cells' own unless it gives one; one left empty is no range, and fails.
+  const range = (raw.range === undefined ? [Math.min(...values), Math.max(...values)] : raw.range) as [number, number];
+
+  if (raw.range === undefined && range[0] === range[1]) {
+    fail(title, "its cells are all one value, so it needs a range to shade them over.");
+  }
+
+  if (!isPair(range) || !(range[0] < range[1]) || !values.every(value => value >= range[0] && value <= range[1])) {
+    fail(title, "its range is [min, max], with every cell inside it.");
+  }
+
+  return { rows, columns, cells, range };
+}
+
+/**
  * Reads a chart's block, and checks it is one. Its form is told by what it gives:
- * categories, bins, or else series on number axes.
+ * cells, categories, bins, or else series on number axes.
  *
  * @param source - The block's text
  * @returns The chart
@@ -334,11 +384,15 @@ function read(source: string): Spec {
   // sign: the YAML read again, every value as its text.
   const written = parse(source, { schema: "failsafe" }) as Record<string, string[]>;
 
-  if (Array.isArray(raw.categories)) {
-    raw.categories = raw.categories.map((name: unknown, i) => (finite(name) ? minus(written.categories![i]!) : name));
+  for (const key of ["categories", "rows", "columns"]) {
+    const given = raw[key];
+
+    if (Array.isArray(given)) {
+      raw[key] = given.map((name: unknown, i) => (finite(name) ? minus(written[key]![i]!) : name));
+    }
   }
 
-  const form: Form = "categories" in raw ? "bars" : "bins" in raw ? "histogram" : "xy";
+  const form: Form = "cells" in raw ? "heatmap" : "categories" in raw ? "bars" : "bins" in raw ? "histogram" : "xy";
 
   only(title, raw, KEYS[form], `a ${NAMES[form]}`);
 
@@ -404,6 +458,15 @@ function read(source: string): Spec {
 
       return spec;
     }
+
+    case "heatmap": {
+      const spec = { ...shared, form, ...readHeatmap(raw, title) };
+
+      labelOnly(spec, "x", "columns'");
+      labelOnly(spec, "y", "rows'");
+
+      return spec;
+    }
   }
 }
 
@@ -412,7 +475,7 @@ function read(source: string): Spec {
  *
  * @param spec - The chart
  * @param key - The axis
- * @param whose - What it runs along, as an error names it: "categories'"
+ * @param whose - What it runs along, as an error names it: "categories'", "rows'"...
  */
 function labelOnly(spec: Spec, key: "x" | "y", whose: string): void {
   const axis = spec[key];
@@ -867,6 +930,35 @@ function drawHistogram(spec: Extract<Spec, { form: "histogram" }>): Drawn {
 }
 
 /**
+ * A heatmap: a grid of cells, each shaded by its value, a gap of the page's color
+ * between them, and a key from the bottom of its range to the top. Its names along the
+ * side and the bottom thin out past eight, to every second one or more, so eight show at
+ * most.
+ *
+ * @param spec - The chart
+ * @returns Its parts
+ */
+function drawHeatmap(spec: Extract<Spec, { form: "heatmap" }>): Drawn {
+  const [low, high] = spec.range;
+  // Which names to show along a side: all of them, up to eight, else every second, third
+  // or later one from the first, so eight at most.
+  const shown = (i: number, count: number) => i % Math.ceil(count / MAX_NAMES) === 0;
+  const x = label(spec.x);
+  const y = label(spec.y);
+
+  return {
+    plot: plotOf(spec.title, [
+      h("div", { className: ["chart-cells"], style: `grid-template-columns: repeat(${spec.columns.length}, 1fr); grid-template-rows: repeat(${spec.rows.length}, 1fr)` }, spec.cells.flat().map(value => h("div", { className: ["chart-cell"], dataMark: "", style: `--t: ${share(fraction(value, low, high))}` }))),
+      ...spec.rows.flatMap((row, r) => (shown(r, spec.rows.length) ? [tick("y", middle(r, spec.rows.length), row)] : [])),
+      ...spec.columns.flatMap((column, c) => (shown(c, spec.columns.length) ? [tick("x", middle(c, spec.columns.length), column)] : [])),
+    ]),
+    legend: [h("div", { className: ["chart-ramp"], ariaHidden: "true" }, [h("span", {}, [num(low)]), h("span", { className: ["chart-ramp-bar"] }), h("span", {}, [num(high)])])],
+    table: tableOf(spec.title, [`${y || "row"} ↓ ${x || "column"} →`, ...spec.columns], spec.rows.map((row, r) => [row, ...spec.cells[r]!.map(num)]), true),
+    chart: { form: "heatmap", xLabel: x, yLabel: y, rows: spec.rows, columns: spec.columns, cells: spec.cells } satisfies Chart,
+  };
+}
+
+/**
  * The chart, drawn.
  *
  * @param spec - The chart
@@ -875,7 +967,9 @@ function drawHistogram(spec: Extract<Spec, { form: "histogram" }>): Drawn {
 function draw(spec: Spec): Element {
   const drawn = spec.form === "xy"
     ? drawXY(spec)
-    : spec.form === "bars" ? drawBars(spec) : drawHistogram(spec);
+    : spec.form === "bars"
+      ? drawBars(spec)
+      : spec.form === "histogram" ? drawHistogram(spec) : drawHeatmap(spec);
   const x = label(spec.x);
   const y = label(spec.y);
 

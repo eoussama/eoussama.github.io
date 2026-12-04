@@ -4824,6 +4824,9 @@ button.chip {
 .chart {
   /* The baseline, and the line bars across run from. */
   --chart-rule: color-mix(in srgb, var(--mut) 55%, transparent);
+  /* A heatmap's shade at the bottom of its range: a trace of the hue, so the grid still
+     reads where nothing is. Its cells and its key both start from it. */
+  --chart-floor: color-mix(in oklab, var(--chart-1) 5%, var(--bg));
 
   margin: 0 0 22px;
   color: var(--mut);
@@ -5030,7 +5033,7 @@ button.chip {
   border-radius: 2px;
 }
 
-/* ---- Bars and bins: boxes laid over the plot, not drawn in its stretched SVG,
+/* ---- Bars, bins and cells: boxes laid over the plot, not drawn in its stretched SVG,
    so a bar keeps its width cap and its rounded end, and a gap of the page's color
    keeps touching ones apart. ---- */
 
@@ -5103,6 +5106,46 @@ button.chip {
 
 .chart-bin[data-on] {
   background: color-mix(in srgb, var(--c) 78%, var(--ink));
+}
+
+/* A heatmap's cells, shaded from the floor, at the bottom of its range, to the palette's
+   first, at the top: one hue, lighter to darker, darker to lighter in the dark theme. */
+.chart-cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.chart-cell {
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--chart-1) var(--t), var(--chart-floor));
+}
+
+/* Over its neighbors, which would otherwise cover its outline: a grid's cell takes a
+   z-index as it stands, so the grid isn't laid out again. */
+.chart-cell[data-on] {
+  z-index: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* Its key: the range's ends, either side of the shading between them. */
+.chart-ramp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-ramp-bar {
+  width: 120px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(to right in oklab, var(--chart-floor), var(--chart-1));
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* Bars across: a row for each category, its name on the left, its bars running from
@@ -5994,8 +6037,8 @@ a.anchor .rv-i,
 
   /* The bullets are drawn as backgrounds, which browsers leave off paper unless asked
      (Chrome's "Background graphics", off by default); so are code's highlights, and a
-     chart's bars, bins and keys. */
-  :is(.dot, .nf-dot, pre, code, .chart-bar, .chart-bin, .chart-key) {
+     chart's bars, bins, cells and keys. */
+  :is(.dot, .nf-dot, pre, code, .chart-bar, .chart-bin, .chart-cell, .chart-ramp-bar, .chart-key) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

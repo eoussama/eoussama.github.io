@@ -17,19 +17,20 @@ export type Bin = [number, number, number];
 export type Chart
   = | { form: "xy"; x: [number, number]; y: [number, number]; xLabel: string; yLabel: string; series: Series[] }
     | { form: "bars"; categories: string[]; series: Bars[] }
-    | { form: "histogram"; x: [number, number]; xLabel: string; name: string; bins: Bin[] };
+    | { form: "histogram"; x: [number, number]; xLabel: string; name: string; bins: Bin[] }
+    | { form: "heatmap"; xLabel: string; yLabel: string; rows: string[]; columns: string[]; cells: number[][] };
 
 /**
  * One line of the readout: a series' value at a stop, after a key shaped as its marks
  * are, its name after it. A point's has no value, as the stop's heading says where it
- * is.
+ * is; a cell's has no key and no name, as it has no series.
  */
-export type Row = { slot: number; kind: Series["kind"] | "bars"; name: string; value: number | null };
+export type Row = { slot: number; kind?: Series["kind"] | "bars"; name: string; value: number | null };
 
 /**
  * A place the readout stops at: where on the plot's box it is, from 0 to 1 across, and
- * down for a point (none for a stop read off at the top of the plot), what it is called,
- * and what it reads.
+ * down for a point or a cell (none for a stop read off at the top of the plot), what it
+ * is called, and what it reads.
  */
 export type Stop = { across: number; down: number | null; heading: string; rows: Row[] };
 
@@ -74,7 +75,8 @@ export function fraction(value: number, min: number, max: number): number {
 }
 
 /**
- * The middle of one of a run of equal shares, from 0 to 1: a category's band.
+ * The middle of one of a run of equal shares, from 0 to 1: a category's band, a row or
+ * a column.
  *
  * @param i - Which share, from 0
  * @param count - How many there are
@@ -165,7 +167,8 @@ function xyStops(chart: Extract<Chart, { form: "xy" }>): Stop[] {
 
 /**
  * The places the readout stops at, in the order the keys step through them: across a
- * chart on number axes or a bar chart, and through a histogram's bins.
+ * chart on number axes or a bar chart, through a histogram's bins, and row by row
+ * through a heatmap's cells.
  *
  * @param chart - The chart
  * @returns The stops
@@ -190,13 +193,21 @@ export function stopsOf(chart: Chart): Stop[] {
         heading: `${chart.xLabel ? `${chart.xLabel}, ` : ""}${num(from)} to ${num(to)}`,
         rows: [{ slot: 0, kind: "bars", name: chart.name, value: count }],
       }));
+
+    case "heatmap":
+      return chart.rows.flatMap((row, r) => chart.columns.map((column, c) => ({
+        across: middle(c, chart.columns.length),
+        down: middle(r, chart.rows.length),
+        heading: `${chart.xLabel || "column"} = ${column}, ${chart.yLabel || "row"} = ${row}`,
+        rows: [{ slot: 0, name: "", value: chart.cells[r]![c]! }],
+      })));
   }
 }
 
 /**
  * The stop the pointer is on: on a chart of lines, the one nearest across it, at any
- * distance; of points, the nearest within reach; on a bar or a bin, the one it is over.
- * The first of those as near.
+ * distance; of points, the nearest within reach; on a bar or a bin, or a cell, the one
+ * it is over. The first of those as near.
  *
  * @param chart - The chart
  * @param stops - Its stops
@@ -210,6 +221,7 @@ export function stopsOf(chart: Chart): Stop[] {
  */
 export function stopAt(chart: Chart, stops: Stop[], pointer: { x: number; y: number }, box: { width: number; height: number }): number {
   const across = pointer.x / box.width;
+  const down = pointer.y / box.height;
 
   switch (chart.form) {
     case "bars":
@@ -220,6 +232,9 @@ export function stopAt(chart: Chart, stops: Stop[], pointer: { x: number; y: num
 
       return chart.bins.findIndex(([from, to]) => x >= from && x < to);
     }
+
+    case "heatmap":
+      return across >= 0 && across < 1 && down >= 0 && down < 1 ? Math.floor(down * chart.rows.length) * chart.columns.length + Math.floor(across * chart.columns.length) : -1;
 
     case "xy": {
       const points = pointsOnly(chart);
@@ -248,3 +263,38 @@ export function stepTo(key: string, at: number, count: number): number | undefin
   return to === undefined ? undefined : clamp(to, count);
 }
 
+/**
+ * Where a key leads the readout across a heatmap's cells: along the row as along any
+ * other chart's stops, and across the rows, the up and down arrows; held to the grid.
+ * With none shown yet, the first cell.
+ *
+ * @param key - The key pressed
+ * @param at - The cell shown, row by row, or -1 for none
+ * @param rows - How many rows there are
+ * @param columns - How many columns there are
+ * @returns The cell to show, or undefined for a key it doesn't take
+ */
+export function cellTo(key: string, at: number, rows: number, columns: number): number | undefined {
+  const by = ({ ArrowDown: 1, ArrowUp: -1 } as Record<string, number>)[key];
+  const column = by === undefined ? stepTo(key, at % columns, columns) : at % columns;
+
+  if (column === undefined) {
+    return undefined;
+  }
+
+  return at < 0 ? 0 : clamp(Math.floor(at / columns) + (by ?? 0), rows) * columns + column;
+}
+
+/**
+ * Where a key leads a chart's readout: through a heatmap's grid, or along the stops of
+ * any other chart.
+ *
+ * @param chart - The chart
+ * @param key - The key pressed
+ * @param at - The stop shown, or -1 for none
+ * @param count - How many stops there are
+ * @returns The stop to show, or undefined for a key it doesn't take
+ */
+export function keyTo(chart: Chart, key: string, at: number, count: number): number | undefined {
+  return chart.form === "heatmap" ? cellTo(key, at, chart.rows.length, chart.columns.length) : stepTo(key, at, count);
+}

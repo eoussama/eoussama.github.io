@@ -2,7 +2,7 @@ import type { Chart, Series } from "~/scripts/chart-data";
 
 import { describe, expect, it } from "vitest";
 
-import { num, REACH, stepTo, stopAt, stopsOf, valueAt } from "~/scripts/chart-data";
+import { cellTo, keyTo, num, REACH, stepTo, stopAt, stopsOf, valueAt } from "~/scripts/chart-data";
 
 
 
@@ -12,6 +12,7 @@ const area = (name: string, points: [number, number][]): Series => ({ name, kind
 const chart = (series: Series[], labels: { xLabel?: string; yLabel?: string } = {}): Chart => ({ form: "xy", x: [0, 10], y: [0, 10], xLabel: "", yLabel: "", series, ...labels });
 const bars: Chart = { form: "bars", categories: ["a", "b", "c", "d"], series: [{ name: "s", values: [1, 2, 3, 4] }, { name: "t", values: [4, 3, 2, 1] }] };
 const histogram: Chart = { form: "histogram", x: [0, 10], xLabel: "weight", name: "w", bins: [[0, 2, 5], [2, 6, 7], [6, 10, 1]] };
+const heatmap: Chart = { form: "heatmap", xLabel: "x₁", yLabel: "x₂", rows: ["1", "0"], columns: ["0", "0.5", "1"], cells: [[1, 0.5, 0], [0, 0.5, 1]] };
 const box = { width: 400, height: 200 };
 
 /**
@@ -129,6 +130,18 @@ describe("stopsOf", () => {
     ]);
     expect(stopsOf({ ...histogram, xLabel: "", x: [-10, 10] })[0]!.heading).toBe("0 to 2");
   });
+
+  it("stops a heatmap at each cell, its middle, row by row, by its column and its row", () => {
+    expect(read(heatmap)).toStrictEqual([
+      [1 / 6, 0.25, "x₁ = 0, x₂ = 1", [[0, undefined, "", 1]]],
+      [0.5, 0.25, "x₁ = 0.5, x₂ = 1", [[0, undefined, "", 0.5]]],
+      [5 / 6, 0.25, "x₁ = 1, x₂ = 1", [[0, undefined, "", 0]]],
+      [1 / 6, 0.75, "x₁ = 0, x₂ = 0", [[0, undefined, "", 0]]],
+      [0.5, 0.75, "x₁ = 0.5, x₂ = 0", [[0, undefined, "", 0.5]]],
+      [5 / 6, 0.75, "x₁ = 1, x₂ = 0", [[0, undefined, "", 1]]],
+    ]);
+    expect(stopsOf({ ...heatmap, xLabel: "", yLabel: "" })[0]!.heading).toBe("column = 0, row = 1");
+  });
 });
 
 describe("stopAt", () => {
@@ -167,6 +180,13 @@ describe("stopAt", () => {
     expect([0, 79, 80, 239, 240, 399].map(x => stopAt(histogram, stopsOf(histogram), { x, y: 0 }, box))).toStrictEqual([0, 0, 1, 1, 2, 2]);
     expect([-1, 400].map(x => stopAt(histogram, stopsOf(histogram), { x, y: 0 }, box))).toStrictEqual([-1, -1]);
   });
+
+  it("finds the cell the pointer is over, row by row, and none off the grid", () => {
+    expect(stopAt(heatmap, stopsOf(heatmap), { x: 0, y: 0 }, box)).toBe(0);
+    expect(stopAt(heatmap, stopsOf(heatmap), { x: 399, y: 99 }, box)).toBe(2);
+    expect(stopAt(heatmap, stopsOf(heatmap), { x: 134, y: 100 }, box)).toBe(4);
+    expect([[-1, 50], [400, 50], [50, -1], [50, 200]].map(([x, y]) => stopAt(heatmap, stopsOf(heatmap), { x: x!, y: y! }, box))).toStrictEqual([-1, -1, -1, -1]);
+  });
 });
 
 describe("stepTo", () => {
@@ -195,6 +215,47 @@ describe("stepTo", () => {
   });
 });
 
+describe("cellTo", () => {
+  // Three rows of four: the middle row holds cells 4 to 7.
+  it("steps along the row, and across the rows", () => {
+    expect(cellTo("ArrowRight", 5, 3, 4)).toBe(6);
+    expect(cellTo("ArrowLeft", 5, 3, 4)).toBe(4);
+    expect(cellTo("ArrowDown", 5, 3, 4)).toBe(9);
+    expect(cellTo("ArrowUp", 5, 3, 4)).toBe(1);
+  });
+
+  it("goes to either end of the row", () => {
+    expect(cellTo("Home", 6, 3, 4)).toBe(4);
+    expect(cellTo("End", 5, 3, 4)).toBe(7);
+  });
+
+  it("stays within the grid, never wrapping to the next row", () => {
+    expect(cellTo("ArrowRight", 7, 3, 4)).toBe(7);
+    expect(cellTo("ArrowLeft", 4, 3, 4)).toBe(4);
+    expect(cellTo("ArrowUp", 2, 3, 4)).toBe(2);
+    expect(cellTo("ArrowDown", 10, 3, 4)).toBe(10);
+  });
+
+  it("starts at the first cell, whatever the key", () => {
+    for (const key of ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"]) {
+      expect(cellTo(key, -1, 3, 4), key).toBe(0);
+    }
+  });
+
+  it("takes no other key", () => {
+    expect(cellTo("Enter", 5, 3, 4)).toBeUndefined();
+    expect(cellTo("Enter", -1, 3, 4)).toBeUndefined();
+  });
+});
+
+describe("keyTo", () => {
+  it("steps through a heatmap's grid, and along any other chart's stops", () => {
+    expect(keyTo(heatmap, "ArrowDown", 0, 6)).toBe(3);
+    expect(keyTo(bars, "ArrowDown", 0, 4)).toBeUndefined();
+    expect(keyTo(bars, "ArrowRight", 0, 4)).toBe(1);
+  });
+});
+
 describe("charts whose axes don't start at 0", () => {
   const shifted = (series: Series[]): Chart => ({ form: "xy", x: [2, 12], y: [-5, 5], xLabel: "", yLabel: "", series });
   const bins: Chart = { form: "histogram", x: [2, 12], xLabel: "", name: "w", bins: [[2, 4, 1], [4, 12, 2]] };
@@ -212,8 +273,10 @@ describe("charts whose axes don't start at 0", () => {
 });
 
 describe("stopAt, at the edges", () => {
-  it("finds no category for a pointer well before the plot", () => {
+  it("finds no category or cell for a pointer well before the plot", () => {
     expect(stopAt(bars, stopsOf(bars), { x: -150, y: 50 }, box)).toBe(-1);
+    expect(stopAt(heatmap, stopsOf(heatmap), { x: -150, y: 50 }, box)).toBe(-1);
+    expect(stopAt(heatmap, stopsOf(heatmap), { x: 50, y: -150 }, box)).toBe(-1);
   });
 
   it("reads a chart of lines and points as lines, at any distance", () => {
