@@ -601,7 +601,18 @@ describe("the chart plugin", () => {
       expect(failure({ title: "T", series: [null] })).toBe("prose-charts: \"T\": series 1 needs a name.");
       expect(failure({ title: "T", series: [...series, { points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 2 needs a name.");
       expect(failure({ title: "T", series: [{ name: "  ", points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 1 needs a name.");
-      expect(failure({ title: "T", series: [{ name: 5, points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 1 needs a name.");
+      // A name has to be words or a number: not a switch, nor a list.
+      expect(failure({ title: "T", series: [{ name: true, points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 1 needs a name.");
+      expect(failure({ title: "T", series: [{ name: [1], points: [[0, 0], [1, 1]] }] })).toBe("prose-charts: \"T\": series 1 needs a name.");
+    });
+
+    it("but names a series by a number as it is written, in any form", () => {
+      const figure = draw("title: T\nx: { min: 0, max: 1 }\nseries:\n  - { name: 2024, points: [[0, 0], [1, 1]] }\n  - { name: 3.10, points: [[0, 1], [1, 0]] }\n  - { name: -1e-7, kind: points, points: [[0, 0]] }");
+      const bars = draw("title: T\ncategories: [a]\nseries: [{ name: 1.50, values: [1] }, { name: b, values: [2] }]");
+
+      expect(textContent(find(figure, "chart-legend")[0]!)).toBe("20243.10−1e−7");
+      expect(data(figure).series.map(one => (one as { name: string }).name)).toStrictEqual(["2024", "3.10", "−1e−7"]);
+      expect(data(bars).series).toStrictEqual([{ name: "1.50", values: [1] }, { name: "b", values: [2] }]);
     });
 
     it("with a series neither a line, points nor an area", () => {

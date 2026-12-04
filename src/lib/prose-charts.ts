@@ -380,16 +380,26 @@ function read(source: string): Spec {
     fail("", "a chart needs a title, which its caption and its name for screen readers are.");
   }
 
-  // A name written as a number reads as it is written, 3.10 not 3.1, with a true minus
-  // sign: the YAML read again, every value as its text.
-  const written = parse(source, { schema: "failsafe" }) as Record<string, string[]>;
+  // A name written as a number, a category's, a row's, a column's or a series', reads
+  // as it is written, 3.10 not 3.1, with a true minus sign: the YAML read again, every
+  // value as its text.
+  const written = parse(source, { schema: "failsafe" }) as Record<string, unknown[]>;
+  const asWritten = (name: unknown, text: unknown) => (finite(name) ? minus(text as string) : name);
 
   for (const key of ["categories", "rows", "columns"]) {
     const given = raw[key];
 
     if (Array.isArray(given)) {
-      raw[key] = given.map((name: unknown, i) => (finite(name) ? minus(written[key]![i]!) : name));
+      raw[key] = given.map((name: unknown, i) => asWritten(name, written[key]![i]));
     }
+  }
+
+  if (Array.isArray(raw.series)) {
+    raw.series = raw.series.map((one: unknown, i) => {
+      const name = (one as { name?: unknown } | null)?.name;
+
+      return finite(name) ? { ...one as object, name: minus((written.series![i] as { name: string }).name) } : one;
+    });
   }
 
   const form: Form = "cells" in raw ? "heatmap" : "categories" in raw ? "bars" : "bins" in raw ? "histogram" : "xy";
