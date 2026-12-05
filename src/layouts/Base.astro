@@ -1,5 +1,6 @@
 ---
 import type { Lang } from "~/i18n/langs";
+import type { Citation } from "~/lib/cite";
 import type { Schema } from "~/lib/schema";
 import naskh400 from "@fontsource/noto-naskh-arabic/arabic-400.css?inline";
 import naskh500 from "@fontsource/noto-naskh-arabic/arabic-500.css?inline";
@@ -17,6 +18,7 @@ import Header from "~/components/Header.astro";
 import Icon from "~/components/Icon.astro";
 import Logo from "~/components/Logo.astro";
 import Palette from "~/components/Palette.astro";
+import Quote from "~/components/Quote.astro";
 import Shortcuts from "~/components/Shortcuts.astro";
 import { langInfo, LANGS } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
@@ -53,9 +55,11 @@ interface Props {
   label?: string;
   /** What search engines read about the page beside its text (lib/schema.ts). */
   schema?: Schema;
+  /** A post's citations, which the menu over selected text offers (Quote.astro). */
+  citations?: Citation[];
 }
 
-const { lang, path = "", title, description, hello = false, noindex = false, kind = "website", label, schema } = Astro.props;
+const { lang, path = "", title, description, hello = false, noindex = false, kind = "website", label, schema, citations } = Astro.props;
 const followLanguage = Astro.props.followLanguage ?? !noindex;
 /** Google Analytics' measurement ID; without one, nothing is asked and nothing loads. */
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "";
@@ -209,8 +213,9 @@ const speculation = JSON.stringify({
 
         // Only on arriving from elsewhere: a page reached from the site, by Back or Forward,
         // or reloaded, is one the visitor chose, English included. The 404 sends visitors
-        // on itself, keeping the address they asked for.
-        if (lang === "en" && redirect && !fromHere && nav?.type !== "back_forward" && nav?.type !== "reload") {
+        // on itself, keeping the address they asked for. A link to a passage (?quote,
+        // lib/quote-link.ts) stays too: the passage it points to can't go along.
+        if (lang === "en" && redirect && !fromHere && nav?.type !== "back_forward" && nav?.type !== "reload" && !new URLSearchParams(location.search).has("quote")) {
           let want = read("localStorage", "lang");
 
           for (const tag of want ? [] : navigator.languages || [navigator.language || ""]) {
@@ -291,6 +296,7 @@ const speculation = JSON.stringify({
       import "~/scripts/name";
       import "~/scripts/logo";
       import "~/scripts/analytics";
+      import "~/scripts/quote";
     </script>
     {/* The drawn icon, which follows the theme; a fixed one for what asks for /favicon.ico or can't read SVG; and one for a phone's home screen. */}
     <link rel="icon" href={url("favicon.ico")} sizes="32x32" />
@@ -483,6 +489,7 @@ const speculation = JSON.stringify({
     <Drawer lang={lang} />
     <Palette lang={lang} path={path} hello={hello} consent={!!gaId} />
     <Shortcuts lang={lang} />
+    <Quote lang={lang} citations={citations} />
     {gaId && <Consent lang={lang} id={gaId} />}
     {/*
       Back from a project or post, its name returns to its place in the list: the

@@ -38,7 +38,7 @@ function full(path: string): string {
  * @param path - Its path inside the site, before the language prefix
  * @returns The address
  */
-function canonical(lang: Lang, path: string): string {
+export function canonical(lang: Lang, path: string): string {
   return full(localized(canonicalLang(path, lang) as Lang, path));
 }
 

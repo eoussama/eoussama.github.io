@@ -1,0 +1,44 @@
+---
+import type { Lang } from "~/i18n/langs";
+import type { Citation } from "~/lib/cite";
+
+import LinkIcon from "@lucide/icons/icons/link";
+import QuoteIcon from "@lucide/icons/icons/quote";
+
+import Icon from "~/components/Icon.astro";
+import { ui } from "~/i18n/ui";
+
+
+
+/**
+ * The menu over selected text (scripts/quote.ts): a link to the passage, on every page,
+ * and on a post, its citation in a few formats, each built with the site (lib/cite.ts),
+ * so the page only copies it. Shown under a selection in the page's own text, hidden
+ * otherwise; without scripts it never shows. Beside it, what was copied is said aloud.
+ */
+interface Props {
+  lang: Lang;
+  /** A post's citations; a page without has only the link. */
+  citations?: Citation[];
+}
+
+const { lang, citations = [] } = Astro.props;
+const t = ui(lang);
+---
+
+<div class="qt" id="quote" role="toolbar" aria-label={t.qtLabel} data-link-done={t.qtLinkDone} data-cite-done={t.qtCiteDone} data-failed={t.qtFailed} hidden>
+  <div class="qt-bar">
+    <button type="button" class="qt-b" data-quote-link><Icon icon={LinkIcon} size={14} stroke={1.5} /><span>{t.qtLink}</span></button>
+    {citations.length > 0 && (
+      <button type="button" class="qt-b" data-quote-cite aria-expanded="false" aria-controls="quote-formats"><Icon icon={QuoteIcon} size={14} stroke={1.5} /><span>{t.qtCite}</span></button>
+    )}
+  </div>
+  {citations.length > 0 && (
+    <div class="qt-fmts" id="quote-formats" role="group" aria-label={t.qtFormats} hidden>
+      {citations.map(c => (
+        <button type="button" class="qt-f" data-cite={c.format} data-text={c.text} data-html={c.html || undefined} dir="ltr">{c.name}</button>
+      ))}
+    </div>
+  )}
+</div>
+<p class="sr" role="status" id="quote-status"></p>

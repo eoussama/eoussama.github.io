@@ -3,6 +3,8 @@
  * and show, these through their short links (lib/short-links.ts).
  */
 export const PROFILE = {
+  /** The name as citations write it, in the Latin alphabet whatever the page's language (lib/cite.ts). */
+  name: { given: "Oussama", family: "Essamadi" },
   email: "hi@ouss.es",
   site: "https://ouss.es",
   github: "https://github.com/eoussama",

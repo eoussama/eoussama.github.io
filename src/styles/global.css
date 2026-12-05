@@ -157,6 +157,13 @@ body::after {
   color: var(--ink);
 }
 
+/* The passage a link points to (#:~:text=, lib/quote-link.ts), as the browser marks it:
+   in the selection's color, as if just selected. */
+::target-text {
+  background: var(--sel);
+  color: var(--ink);
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -4478,6 +4485,109 @@ button.chip {
 
 @media print {
   .fb {
+    display: none;
+  }
+}
+
+/* ---------- The menu over selected text (Quote.astro, scripts/quote.ts) ---------- */
+
+/*
+ * Under a selection in the page's text: a pill of buttons, "Copy link" and, on a post,
+ * "Cite", whose formats open in a panel below, as the header's menus do. On the page,
+ * above its text, below what opens over it (the drawer's veil).
+ */
+.qt {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: qt-in 120ms var(--ease);
+}
+
+.qt[hidden] {
+  display: none;
+}
+
+@keyframes qt-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.qt-bar,
+.qt-fmts {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.qt-bar {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.qt-fmts {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 16px;
+}
+
+.qt-fmts[hidden] {
+  display: none;
+}
+
+/* Lowered into the middle as the chips are (.chip); their icons stay there. */
+.qt-b,
+.qt-f {
+  --drop: 0.36em;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: var(--drop) 12px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--fast) linear;
+}
+
+.qt-b svg {
+  margin-top: calc(-1 * var(--drop));
+  color: var(--mut);
+}
+
+.qt-f {
+  border-radius: 10px;
+}
+
+.qt-b:hover,
+.qt-b:focus-visible,
+.qt-b[aria-expanded="true"],
+.qt-f:hover,
+.qt-f:focus-visible {
+  background: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qt {
+    animation: none;
+  }
+}
+
+@media print {
+  .qt {
     display: none;
   }
 }
