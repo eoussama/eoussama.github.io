@@ -122,6 +122,8 @@ describe("the strings in English", () => {
     expect([0, 1, 2].map(t.readTime)).toEqual(["0 minutes", "1 minute", "2 minutes"]);
     expect([0, 1, 2].map(t.allWorks)).toEqual(["All 0 works", "1 work", "All 2 works"]);
     expect([0, 1, 2].map(t.allWritings)).toEqual(["All 0 writings", "1 writing", "All 2 writings"]);
+    expect([1, 2].map(t.searchWorks)).toEqual(["Search 1 work", "Search 2 works"]);
+    expect([1, 2].map(t.searchWritings)).toEqual(["Search 1 writing", "Search 2 writings"]);
     expect([0, 1, 2].map(t.nProjects)).toEqual(["0 projects", "1 project", "2 projects"]);
     expect([0, 1, 2].map(t.nPosts)).toEqual(["0 posts", "1 post", "2 posts"]);
     expect(t.showAll(12)).toBe("Show all 12");
@@ -150,6 +152,8 @@ describe("the strings in Arabic", () => {
   it("puts the count of a whole list after its name", () => {
     expect(t.allWorks(1)).toBe("كل مشاريعي (1)");
     expect(t.allWritings(12)).toBe("كل مقالاتي (12)");
+    expect(t.searchWorks(12)).toBe("ابحث في مشاريعي (12)");
+    expect(t.searchWritings(12)).toBe("ابحث في مقالاتي (12)");
     expect(t.showAll(12)).toBe("اعرض الكل (12)");
   });
 });
@@ -174,6 +178,8 @@ describe("the strings in Darija", () => {
   it("puts the count of a whole list after its name", () => {
     expect(t.allWorks(1)).toBe("كلشي اللي خدمت (1)");
     expect(t.allWritings(12)).toBe("كلشي اللي كتبت (12)");
+    expect(t.searchWorks(12)).toBe("قلّب ف اللي خدمت (12)");
+    expect(t.searchWritings(12)).toBe("قلّب ف اللي كتبت (12)");
     expect(t.showAll(12)).toBe("بيّن كلشي (12)");
   });
 });
@@ -190,6 +196,8 @@ describe("the strings in French", () => {
     expect([1, 2].map(t.readTime)).toEqual(["1 minute", "2 minutes"]);
     expect([1, 2].map(t.allWorks)).toEqual(["1 projet", "Les 2 projets"]);
     expect([1, 2].map(t.allWritings)).toEqual(["1 publication", "Les 2 publications"]);
+    expect([1, 2].map(t.searchWorks)).toEqual(["Chercher dans 1 projet", "Chercher parmi 2 projets"]);
+    expect([1, 2].map(t.searchWritings)).toEqual(["Chercher dans 1 publication", "Chercher parmi 2 publications"]);
     expect([1, 2].map(t.nProjects)).toEqual(["1 projet", "2 projets"]);
     expect([1, 2].map(t.nPosts)).toEqual(["1 article", "2 articles"]);
     expect(t.showAll(12)).toBe("Tout afficher (12)");
@@ -208,6 +216,8 @@ describe("the strings in Spanish", () => {
     expect([1, 2].map(t.readTime)).toEqual(["1 minuto", "2 minutos"]);
     expect([1, 2].map(t.allWorks)).toEqual(["1 proyecto", "Los 2 proyectos"]);
     expect([1, 2].map(t.allWritings)).toEqual(["1 publicación", "Las 2 publicaciones"]);
+    expect([1, 2].map(t.searchWorks)).toEqual(["Buscar en 1 proyecto", "Buscar en 2 proyectos"]);
+    expect([1, 2].map(t.searchWritings)).toEqual(["Buscar en 1 publicación", "Buscar en 2 publicaciones"]);
     expect([1, 2].map(t.nProjects)).toEqual(["1 proyecto", "2 proyectos"]);
     expect([1, 2].map(t.nPosts)).toEqual(["1 artículo", "2 artículos"]);
     expect(t.showAll(12)).toBe("Mostrar todos (12)");
@@ -226,6 +236,8 @@ describe("the strings in Italian", () => {
     expect([1, 2].map(t.readTime)).toEqual(["1 minuto", "2 minuti"]);
     expect([1, 2].map(t.allWorks)).toEqual(["1 progetto", "Tutti i 2 progetti"]);
     expect([1, 2].map(t.allWritings)).toEqual(["1 pubblicazione", "Tutte le 2 pubblicazioni"]);
+    expect([1, 2].map(t.searchWorks)).toEqual(["Cerca in 1 progetto", "Cerca tra 2 progetti"]);
+    expect([1, 2].map(t.searchWritings)).toEqual(["Cerca in 1 pubblicazione", "Cerca tra 2 pubblicazioni"]);
     expect([1, 2].map(t.nProjects)).toEqual(["1 progetto", "2 progetti"]);
     expect([1, 2].map(t.nPosts)).toEqual(["1 articolo", "2 articoli"]);
     expect(t.showAll(12)).toBe("Mostra tutti (12)");
@@ -246,6 +258,8 @@ describe("the strings in Japanese", () => {
     expect([1, 2].map(t.nPosts)).toEqual(["1件の記事", "2件の記事"]);
     expect(t.allWorks(12)).toBe("作品全12件");
     expect(t.allWritings(12)).toBe("文章全12件");
+    expect(t.searchWorks(12)).toBe("作品全12件を検索");
+    expect(t.searchWritings(12)).toBe("文章全12件を検索");
     expect(t.showAll(12)).toBe("すべて表示（12）");
   });
 });
