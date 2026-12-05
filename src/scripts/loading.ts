@@ -1,7 +1,5 @@
 import LoaderCircle from "@lucide/icons/icons/loader-circle";
 
-import { partsMarkup } from "~/lib/icons";
-
 
 
 /*
@@ -23,15 +21,17 @@ import { partsMarkup } from "~/lib/icons";
 /**
  * Lucide's loader-circle: a circle mostly drawn, which the icon turns. The icons show
  * more or less of Lucide's grid (lib/icons.ts), so it is scaled to take the same share of
- * each box, 0.62 of it across.
+ * each box, 0.62 of it across, its line kept as thick as the icon's.
  *
  * @param icon - The icon it takes the place of
  * @returns Its drawing
  */
 function spinner(icon: SVGSVGElement): string {
-  const scale = (0.62 * (icon.viewBox.baseVal?.width || 24)) / 18;
+  // The circle is 18 of the grid's units across.
+  const scale = (0.62 * icon.viewBox.baseVal.width) / 18;
+  const line = Number(icon.getAttribute("stroke-width")) / scale;
 
-  return partsMarkup(LoaderCircle, { transform: `translate(12 12) scale(${scale.toFixed(3)}) translate(-12 -12)` });
+  return `<path d="${LoaderCircle.node[0]![1].d}" transform="translate(12 12) scale(${scale.toFixed(3)}) translate(-12 -12)" stroke-width="${line.toFixed(3)}"></path>`;
 }
 
 /** The icons turned, with what they drew before. */

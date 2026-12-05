@@ -412,11 +412,6 @@ a.anchor:focus-visible::before {
   transform: none;
 }
 
-/* Every icon's line is as thick on screen whatever its box's size (lib/icons.ts). */
-.ic > * {
-  vector-effect: non-scaling-stroke;
-}
-
 /* External links end in an arrow that nudges out on hover. */
 .arrow {
   display: inline-block;

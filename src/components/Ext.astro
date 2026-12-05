@@ -1,6 +1,6 @@
 ---
-import ArrowUpRight from "@lucide/icons/icons/arrow-up-right";
 import { svg } from "~/lib/icons";
+import { OUT_ARROW } from "~/lib/link-icons";
 import { getShortLinks } from "~/lib/short-links";
 
 
@@ -22,7 +22,8 @@ interface Props {
 
 const { href, hint, class: extra, tail } = Astro.props;
 const links = await getShortLinks();
-const arrow = svg(ArrowUpRight, { class: "arrow", size: 11, stroke: 1.5 });
+const { icon, ...arrowOptions } = OUT_ARROW;
+const arrow = svg(icon, arrowOptions);
 ---
 
 <a class:list={["ext", extra]} href={links.href(href)} target="_blank" rel="noopener noreferrer">{tail ? <span dir="ltr"><slot /><span class="ext-tail">{tail}<Fragment set:html={arrow} /></span></span> : <><slot /><Fragment set:html={arrow} /></>}<span class="sr">{hint}</span></a>

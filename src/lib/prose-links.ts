@@ -1,15 +1,11 @@
-import type { LucideIconData } from "@lucide/icons";
 import type { AstroIntegration } from "astro";
 
-import type { IconOptions } from "./icons";
+import type { SetIcon } from "./link-icons";
 import type { Element, Node, Text } from "./satteri";
-
-import ArrowUpRight from "@lucide/icons/icons/arrow-up-right";
-import AtSign from "@lucide/icons/icons/at-sign";
-import ChevronRight from "@lucide/icons/icons/chevron-right";
 
 import { short } from "./glue";
 import { parts, svgAttributes } from "./icons";
+import { LINK_ICONS, OUT_ARROW } from "./link-icons";
 import { classes, h, satteri } from "./satteri";
 import { keepFrom } from "./tail";
 
@@ -50,14 +46,14 @@ function camel(attrs: Record<string, string | number>): Record<string, string | 
 /**
  * An icon, set as Icon.astro sets it (icons.ts), as an element of the tree.
  *
- * @param icon - The icon
- * @param options - Its box, line and classes
+ * @param set - The icon, and how it is set
  * @returns The icon's svg
  */
-export function iconElement(icon: LucideIconData, options: IconOptions): Element {
+export function iconElement(set: SetIcon): Element {
+  const { icon, ...options } = set;
   const { class: names, ...attrs } = svgAttributes(icon, options);
 
-  return h("svg", { className: String(names).split(" "), ...camel(attrs) }, parts(icon).map(([tag, part]) => h(tag, camel(part))));
+  return h("svg", { ...(names && { className: String(names).split(" ") }), ...camel(attrs) }, parts(icon).map(([tag, part]) => h(tag, camel(part))));
 }
 
 /**
@@ -66,7 +62,7 @@ export function iconElement(icon: LucideIconData, options: IconOptions): Element
  * @returns The arrow's svg
  */
 function arrow(): Element {
-  return iconElement(ArrowUpRight, { class: "arrow", size: 11, stroke: 1.5 });
+  return iconElement(OUT_ARROW);
 }
 
 /**
@@ -77,9 +73,7 @@ function arrow(): Element {
  * @returns The icon's svg
  */
 function linkIcon(kind: "page" | "mail"): Element {
-  return kind === "mail"
-    ? iconElement(AtSign, { class: "lk-ic lk-mail", size: 11, stroke: 1.25 })
-    : iconElement(ChevronRight, { class: "lk-ic lk-page", size: 11, stroke: 1.5 });
+  return iconElement(LINK_ICONS[kind]);
 }
 
 /**
@@ -327,6 +321,6 @@ export default function proseLinks(site: string): AstroIntegration {
 
   return satteri("prose-links", {
     plugins: [external, internal, headingLinks, scrollableTables, gluedMarks],
-    files: ["src/lib/prose-links.ts", "src/lib/satteri.ts", "src/lib/glue.ts", "src/lib/tail.ts"],
+    files: ["src/lib/prose-links.ts", "src/lib/satteri.ts", "src/lib/glue.ts", "src/lib/tail.ts", "src/lib/icons.ts", "src/lib/link-icons.ts", "node_modules/@lucide/icons/package.json"],
   });
 }

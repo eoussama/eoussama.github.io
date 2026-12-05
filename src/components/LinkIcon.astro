@@ -1,39 +1,20 @@
 ---
-import type { LucideIconData } from "@lucide/icons";
-import ArrowLeftRight from "@lucide/icons/icons/arrow-left-right";
-import AtSign from "@lucide/icons/icons/at-sign";
-import ChevronRight from "@lucide/icons/icons/chevron-right";
-import Download from "@lucide/icons/icons/download";
-import PanelRight from "@lucide/icons/icons/panel-right";
-import Shuffle from "@lucide/icons/icons/shuffle";
+import type { LinkKind } from "~/lib/link-icons";
 
 import Icon from "~/components/Icon.astro";
+import { LINK_ICONS } from "~/lib/link-icons";
 
 
 
 /**
  * The small icon at the end of a link within the site, shown on hover like the copy
- * icon: a drawer for the links that open a list, a chevron for those that open a page,
- * two crossed arrows for those that open a page picked at random, two arrows for the
- * drawer's switch to the other list, an at sign for an email, and an arrow down for a
- * file to download.
+ * icon, by what the link opens (lib/link-icons.ts).
  */
 interface Props {
-  kind: "list" | "page" | "shuffle" | "switch" | "mail" | "download";
+  kind: LinkKind;
 }
 
-const { kind } = Astro.props;
-
-/** Each kind's icon and its line, as thick as the old drawings' were. */
-const ICONS: Record<Props["kind"], [LucideIconData, number]> = {
-  switch: [ArrowLeftRight, 1.3],
-  mail: [AtSign, 1.25],
-  list: [PanelRight, 1.3],
-  page: [ChevronRight, 1.5],
-  shuffle: [Shuffle, 1.3],
-  download: [Download, 1.3],
-};
-const [icon, stroke] = ICONS[kind];
+const { icon, ...options } = LINK_ICONS[Astro.props.kind];
 ---
 
-<Icon icon={icon} class={`lk-ic lk-${kind}`} size={11} stroke={stroke} />
+<Icon icon={icon} {...options} />

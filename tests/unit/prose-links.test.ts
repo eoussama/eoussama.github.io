@@ -1,11 +1,9 @@
 import type { Node, Plugin } from "../satteri";
 
-import ArrowUpRight from "@lucide/icons/icons/arrow-up-right";
 
-import AtSign from "@lucide/icons/icons/at-sign";
-import ChevronRight from "@lucide/icons/icons/chevron-right";
 import { describe, expect, it } from "vitest";
 
+import { LINK_ICONS, OUT_ARROW } from "~/lib/link-icons";
 import proseLinks, { iconElement } from "~/lib/prose-links";
 
 import { printsFiles, setUp } from "../satteri";
@@ -37,13 +35,13 @@ function txt(value: string): Node {
 }
 
 /** The arrow that ends a link that leaves the site: Lucide's, as Ext.astro sets it. */
-const ARROW = iconElement(ArrowUpRight, { class: "arrow", size: 11, stroke: 1.5 }) as Node;
+const ARROW = iconElement(OUT_ARROW) as Node;
 
 /** The chevron that ends a link to another page of the site. */
-const PAGE = iconElement(ChevronRight, { class: "lk-ic lk-page", size: 11, stroke: 1.5 }) as Node;
+const PAGE = iconElement(LINK_ICONS.page) as Node;
 
 /** The at sign that ends a link to an email address. */
-const MAIL = iconElement(AtSign, { class: "lk-ic lk-mail", size: 11, stroke: 1.25 }) as Node;
+const MAIL = iconElement(LINK_ICONS.mail) as Node;
 
 /** What screen readers hear at the end of a link that leaves the site. */
 const HINT = el("span", { className: ["sr"] }, [txt(" (opens in a new tab)")]);
