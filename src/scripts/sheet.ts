@@ -17,6 +17,9 @@ import { svg } from "~/lib/icons";
  * (.dr-empty). The list and its filters come later, through fill().
  */
 
+/** The cross on each chip, which takes its filter off. */
+const CROSS = svg(X, { size: 10, stroke: 1.5 });
+
 export type Sheet = {
   /** Every address parameter the list uses. */
   keys: string[];
@@ -144,7 +147,7 @@ export function makeSheet(element: HTMLElement, host: Host): Sheet {
       key.className = "dr-on-k";
       key.textContent = groupLabel;
       chip.append(key, option.dataset.label ?? "");
-      chip.insertAdjacentHTML("beforeend", svg(X, { size: 10, stroke: 1.5 }));
+      chip.insertAdjacentHTML("beforeend", CROSS);
       chip.addEventListener("click", () => {
         // The chips are drawn anew, this one gone: focus on it moves to the next one,
         // or to clearing them all, or to the search.

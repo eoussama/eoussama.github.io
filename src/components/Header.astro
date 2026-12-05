@@ -32,9 +32,9 @@ const t = ui(lang);
 const info = langInfo(lang);
 const vers = versions(lang);
 const themes = [
-  { key: "light", label: t.light },
-  { key: "dark", label: t.dark },
-  { key: "auto", label: t.auto },
+  { key: "light", label: t.light, icon: Sun },
+  { key: "dark", label: t.dark, icon: Moon },
+  { key: "auto", label: t.auto, icon: Contrast },
 ] as const;
 ---
 
@@ -95,15 +95,7 @@ const themes = [
       {themes.map(th => (
         <button type="button" class="th" data-theme-pick={th.key} aria-pressed="false" aria-label={th.label} title={th.label}>
           <i class="th-pill"></i>
-          {th.key === "light" && (
-            <Icon icon={Sun} size={16} stroke={1.5} />
-          )}
-          {th.key === "dark" && (
-            <Icon icon={Moon} size={16} stroke={1.5} />
-          )}
-          {th.key === "auto" && (
-            <Icon icon={Contrast} size={16} stroke={1.5} />
-          )}
+          <Icon icon={th.icon} size={16} stroke={1.5} />
         </button>
       ))}
     </div>
