@@ -44,3 +44,6 @@ Every page carries a Content Security Policy, as a `<meta>` at the top of its he
 
 ## License
 Apache License 2.0, see [LICENSE](LICENSE). Copyright 2018-2026 Oussama Essamadi.
+
+### Third-party
+The site's icons are [Lucide](https://lucide.dev)'s, from [`@lucide/icons`](https://www.npmjs.com/package/@lucide/icons) (ISC License; a few of them come from [Feather](https://feathericons.com), MIT License), set by [`src/lib/icons.ts`](src/lib/icons.ts). Its fonts are Newsreader, Noto Naskh Arabic and Noto Serif JP, under the SIL Open Font License 1.1. Each license, in full, with its copyright, is in [`public/third-party-licenses.txt`](public/third-party-licenses.txt), which the site serves at [ouss.es/third-party-licenses.txt](https://ouss.es/third-party-licenses.txt) and lists in its command menu.

@@ -127,6 +127,8 @@ const groups: { label: string; items: Item[]; list?: List }[] = [
 const extras: Item[] = [
   { label: t.keysTitle, action: "keys", key: "?", keywords: "keyboard shortcuts keys help" },
   { label: t.keysOff, action: "shortcuts", keywords: `keyboard shortcuts keys turn off on disable enable ${t.keysOn}` },
+  // The licenses of the icons and fonts others made, as the site serves them.
+  { label: t.licenses, href: url("third-party-licenses.txt"), keywords: "licenses license credits attribution third-party third party open source icons fonts lucide newsreader noto" },
 ];
 
 if (hello) {
