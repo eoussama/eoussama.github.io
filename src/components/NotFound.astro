@@ -1,5 +1,6 @@
 ---
 import type { Lang } from "~/i18n/langs";
+import Ext from "~/components/Ext.astro";
 
 import LinkIcon from "~/components/LinkIcon.astro";
 import { DEFAULT_LANG, langInfo, LANGS } from "~/i18n/langs";
@@ -198,7 +199,7 @@ const codes = LANGS.filter(l => l.code !== DEFAULT_LANG).map(l => l.code);
       <li><i class="dot nf-dot"></i><a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work" data-carry="work"><Fragment set:html={letters(t.allWorks(projects.length))} /><LinkIcon kind="list" /></a></li>
       <li><i class="dot nf-dot"></i><a class="link" href={localized(lang, LIST_PATHS.writing)} data-drawer="writing" data-carry="writing"><Fragment set:html={letters(t.allWritings(posts.length))} /><LinkIcon kind="list" /></a></li>
       <li><i class="dot nf-dot"></i><button type="button" class="link" data-palette-open><Fragment set:html={letters(t.nfSearch)} /></button> <span class="mut nf-kbd" dir="ltr"><span class="k-pc">Ctrl K</span><span class="k-mac">⌘K</span></span></li>
-      <li><i class="dot nf-dot"></i><a class="link ext" href="/v/0.4/" target="_blank" rel="noopener noreferrer"><Fragment set:html={letters(t.nfOld)} /><svg class="arrow" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true"><path d="M2.5 8.5l6-6M3.5 2.5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr">{t.newTab}</span></a></li>
+      <li><i class="dot nf-dot"></i><Ext href="/v/0.4/" hint={t.newTab} class="link"><Fragment set:html={letters(t.nfOld)} /></Ext></li>
     </ul>
   </section>
 

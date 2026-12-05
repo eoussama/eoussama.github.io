@@ -1,6 +1,8 @@
 ---
 import type { Lang } from "~/i18n/langs";
 import type { Group, List } from "~/lib/lists";
+import ListFilter from "@lucide/icons/icons/list-filter";
+import Icon from "~/components/Icon.astro";
 
 import { ui } from "~/i18n/ui";
 
@@ -27,7 +29,7 @@ const t = ui(lang);
 <template data-dr-filters={list}>
   {groups.length > 0 && (
     <button type="button" class="dr-fbtn" aria-expanded="false" aria-controls={`${prefix}-f-${list}`} aria-label={t.filters} title={t.filters} data-label={t.filters}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5h13M5 9h8M7.5 13h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+      <Icon icon={ListFilter} size={18} stroke={1.7} />
       <b class="dr-badge" hidden></b>
     </button>
   )}

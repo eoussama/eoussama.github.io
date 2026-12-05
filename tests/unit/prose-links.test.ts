@@ -1,8 +1,12 @@
 import type { Node, Plugin } from "../satteri";
 
+import ArrowUpRight from "@lucide/icons/icons/arrow-up-right";
+
+import AtSign from "@lucide/icons/icons/at-sign";
+import ChevronRight from "@lucide/icons/icons/chevron-right";
 import { describe, expect, it } from "vitest";
 
-import proseLinks from "~/lib/prose-links";
+import proseLinks, { iconElement } from "~/lib/prose-links";
 
 import { printsFiles, setUp } from "../satteri";
 
@@ -32,23 +36,14 @@ function txt(value: string): Node {
   return { type: "text", value };
 }
 
-/** The arrow that ends a link that leaves the site. */
-const ARROW = el("svg", { className: ["arrow"], width: 11, height: 11, viewBox: "0 0 11 11", ariaHidden: "true" }, [
-  el("path", { d: "M2.5 8.5l6-6M3.5 2.5h5v5", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }),
-]);
+/** The arrow that ends a link that leaves the site: Lucide's, as Ext.astro sets it. */
+const ARROW = iconElement(ArrowUpRight, { class: "arrow", size: 11, stroke: 1.5 }) as Node;
 
 /** The chevron that ends a link to another page of the site. */
-const PAGE = el("svg", { className: ["lk-ic", "lk-page"], width: 11, height: 11, viewBox: "0 0 11 11", ariaHidden: "true" }, [
-  el("path", { d: "M4 2.3l3.2 3.2L4 8.7", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }),
-]);
+const PAGE = iconElement(ChevronRight, { class: "lk-ic lk-page", size: 11, stroke: 1.5 }) as Node;
 
 /** The at sign that ends a link to an email address. */
-const MAIL = el("svg", { className: ["lk-ic", "lk-mail"], width: 11, height: 11, viewBox: "0 0 11 11", ariaHidden: "true" }, [
-  el("g", { fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" }, [
-    el("circle", { cx: 5.5, cy: 5.5, r: 1.9 }),
-    el("path", { d: "M7.4 3.8v2.3a1.25 1.25 0 0 0 2.5 0v-.6a4.4 4.4 0 1 0-1.75 3.5" }),
-  ]),
-]);
+const MAIL = iconElement(AtSign, { class: "lk-ic lk-mail", size: 11, stroke: 1.25 }) as Node;
 
 /** What screen readers hear at the end of a link that leaves the site. */
 const HINT = el("span", { className: ["sr"] }, [txt(" (opens in a new tab)")]);

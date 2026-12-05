@@ -1,9 +1,11 @@
 ---
 import type { Lang } from "~/i18n/langs";
-
+import Star from "@lucide/icons/icons/star";
 import { getCollection, render } from "astro:content";
 
 import Ext from "~/components/Ext.astro";
+
+import Icon from "~/components/Icon.astro";
 import LinkIcon from "~/components/LinkIcon.astro";
 import Minimap from "~/components/Minimap.astro";
 import ProjectName from "~/components/ProjectName.astro";
@@ -189,7 +191,7 @@ function cut(text: string): number {
           {project.repos.map(({ url, stats }) => (
             <li>
               <Ext href={url} hint={t.newTab} tail={tail(url)}><span dir="ltr">{head(url)}</span></Ext>
-              {starsOf(stats) > 0 && <span class="mut stars" dir="ltr">★ {starsOf(stats)}</span>}
+              {starsOf(stats) > 0 && <span class="mut stars" dir="ltr"><Icon icon={Star} size={13} stroke={1.2} fill="currentColor" />{starsOf(stats)}</span>}
             </li>
           ))}
         </ul>

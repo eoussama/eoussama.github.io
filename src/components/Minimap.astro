@@ -1,7 +1,9 @@
 ---
 import type { MarkdownHeading } from "astro";
-
 import type { Lang } from "~/i18n/langs";
+import TextAlignEnd from "@lucide/icons/icons/text-align-end";
+
+import Icon from "~/components/Icon.astro";
 
 import { langInfo } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
@@ -43,5 +45,5 @@ const top = Math.min(...headings.map(heading => heading.depth));
   </ol>
 </nav>
 <button type="button" class="mm-btn" aria-label={t.toc} title={t.toc} aria-controls="mm" aria-expanded="false">
-  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M7.5 8h6M5 12h8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+  <Icon icon={TextAlignEnd} size={16} stroke={1.6} />
 </button>

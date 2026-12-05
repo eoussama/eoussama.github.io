@@ -1,5 +1,7 @@
 ---
 import type { Lang } from "~/i18n/langs";
+import X from "@lucide/icons/icons/x";
+import Icon from "~/components/Icon.astro";
 
 import { PROFILE } from "~/data/profile";
 import { ui } from "~/i18n/ui";
@@ -38,7 +40,7 @@ const rows: { label: string; keys: string[] }[] = [
         <div class="ck-top kd-top">
           <h2 class="kd-title" id="kd-title">{t.keysTitle}</h2>
           <button type="button" class="dr-x kd-x" aria-label={t.keysClose} title={t.keysClose} data-keys-close>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            <Icon icon={X} size={18} stroke={1.8} />
           </button>
         </div>
         <dl class="kd-list">

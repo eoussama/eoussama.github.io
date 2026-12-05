@@ -1,8 +1,15 @@
+import type { LucideIconData } from "@lucide/icons";
 import type { AstroIntegration } from "astro";
 
+import type { IconOptions } from "./icons";
 import type { Element, Node, Text } from "./satteri";
 
+import ArrowUpRight from "@lucide/icons/icons/arrow-up-right";
+import AtSign from "@lucide/icons/icons/at-sign";
+import ChevronRight from "@lucide/icons/icons/chevron-right";
+
 import { short } from "./glue";
+import { parts, svgAttributes } from "./icons";
 import { classes, h, satteri } from "./satteri";
 import { keepFrom } from "./tail";
 
@@ -31,38 +38,48 @@ const WEB = /^https?:\/\//i;
 const ANCHOR = ", link to this section";
 
 /**
- * The arrow, drawn as Ext.astro draws it.
+ * Attributes as the tree names them: "stroke-width" as strokeWidth.
+ *
+ * @param attrs - The attributes
+ * @returns Them, renamed
+ */
+function camel(attrs: Record<string, string | number>): Record<string, string | number> {
+  return Object.fromEntries(Object.entries(attrs).map(([name, value]) => [name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()), value]));
+}
+
+/**
+ * An icon, set as Icon.astro sets it (icons.ts), as an element of the tree.
+ *
+ * @param icon - The icon
+ * @param options - Its box, line and classes
+ * @returns The icon's svg
+ */
+export function iconElement(icon: LucideIconData, options: IconOptions): Element {
+  const { class: names, ...attrs } = svgAttributes(icon, options);
+
+  return h("svg", { className: String(names).split(" "), ...camel(attrs) }, parts(icon).map(([tag, part]) => h(tag, camel(part))));
+}
+
+/**
+ * The arrow, set as Ext.astro sets it.
  *
  * @returns The arrow's svg
  */
 function arrow(): Element {
-  return h("svg", { className: ["arrow"], width: 11, height: 11, viewBox: "0 0 11 11", ariaHidden: "true" }, [
-    h("path", { d: "M2.5 8.5l6-6M3.5 2.5h5v5", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }),
-  ]);
+  return iconElement(ArrowUpRight, { class: "arrow", size: 11, stroke: 1.5 });
 }
 
 /**
- * The icon that ends a link within the site, as LinkIcon.astro draws it: a chevron for
+ * The icon that ends a link within the site, as LinkIcon.astro sets it: a chevron for
  * a page, an at sign for an email. It shows on hover, and always on a touch screen.
  *
  * @param kind - What the link opens
  * @returns The icon's svg
  */
 function linkIcon(kind: "page" | "mail"): Element {
-  const box = { width: 11, height: 11, viewBox: "0 0 11 11", ariaHidden: "true" };
-
-  if (kind === "mail") {
-    return h("svg", { className: ["lk-ic", "lk-mail"], ...box }, [
-      h("g", { fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round" }, [
-        h("circle", { cx: 5.5, cy: 5.5, r: 1.9 }),
-        h("path", { d: "M7.4 3.8v2.3a1.25 1.25 0 0 0 2.5 0v-.6a4.4 4.4 0 1 0-1.75 3.5" }),
-      ]),
-    ]);
-  }
-
-  return h("svg", { className: ["lk-ic", "lk-page"], ...box }, [
-    h("path", { d: "M4 2.3l3.2 3.2L4 8.7", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }),
-  ]);
+  return kind === "mail"
+    ? iconElement(AtSign, { class: "lk-ic lk-mail", size: 11, stroke: 1.25 })
+    : iconElement(ChevronRight, { class: "lk-ic lk-page", size: 11, stroke: 1.5 });
 }
 
 /**

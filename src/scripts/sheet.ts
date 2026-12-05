@@ -1,5 +1,9 @@
 import type { Parts } from "./lists";
 
+import X from "@lucide/icons/icons/x";
+
+import { svg } from "~/lib/icons";
+
 
 
 /*
@@ -140,7 +144,7 @@ export function makeSheet(element: HTMLElement, host: Host): Sheet {
       key.className = "dr-on-k";
       key.textContent = groupLabel;
       chip.append(key, option.dataset.label ?? "");
-      chip.insertAdjacentHTML("beforeend", "<svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><path d=\"M2 2l6 6M8 2L2 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"></path></svg>");
+      chip.insertAdjacentHTML("beforeend", svg(X, { size: 10, stroke: 1.5 }));
       chip.addEventListener("click", () => {
         // The chips are drawn anew, this one gone: focus on it moves to the next one,
         // or to clearing them all, or to the search.

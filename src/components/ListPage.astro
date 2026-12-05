@@ -1,6 +1,8 @@
 ---
 import type { Lang } from "~/i18n/langs";
 import type { List } from "~/lib/lists";
+import Search from "@lucide/icons/icons/search";
+import Icon from "~/components/Icon.astro";
 
 import LinkIcon from "~/components/LinkIcon.astro";
 import ListFilters from "~/components/ListFilters.astro";
@@ -74,7 +76,7 @@ const names = items.map(item => ({ name: item.owner ? `${item.owner}/${item.name
       >
         <div class="dr-tools">
           <div class="dr-search">
-            <svg class="dr-glass" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+            <Icon icon={Search} class="dr-glass" size={16} stroke={1.6} />
             <input type="search" class="dr-q" placeholder={search} aria-label={search} autocomplete="off" />
           </div>
           <div class="dr-active" aria-label={t.filters} hidden>

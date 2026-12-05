@@ -1,18 +1,20 @@
 ---
 import type { Lang } from "~/i18n/langs";
 import type { Schema } from "~/lib/schema";
-
 import naskh400 from "@fontsource/noto-naskh-arabic/arabic-400.css?inline";
 import naskh500 from "@fontsource/noto-naskh-arabic/arabic-500.css?inline";
+
 import naskh400File from "@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2?url";
 import naskh500File from "@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-500-normal.woff2?url";
 import jp400 from "@fontsource/noto-serif-jp/400.css?url";
 import jp500 from "@fontsource/noto-serif-jp/500.css?url";
+import ArrowUp from "@lucide/icons/icons/arrow-up";
 import newsreaderItalic from "~/assets/fonts/newsreader-latin-italic.woff2?url";
 import newsreaderLatin from "~/assets/fonts/newsreader-latin-normal.woff2?url";
 import Consent from "~/components/Consent.astro";
 import Drawer from "~/components/Drawer.astro";
 import Header from "~/components/Header.astro";
+import Icon from "~/components/Icon.astro";
 import Logo from "~/components/Logo.astro";
 import Palette from "~/components/Palette.astro";
 import Shortcuts from "~/components/Shortcuts.astro";
@@ -469,7 +471,7 @@ const speculation = JSON.stringify({
     {/* Far down a page, a way back up, ringed by how much of the page has been read: scripts/top.ts. */}
     <button type="button" class="to-top" aria-label={t.toTop} title={t.toTop} data-shown="false" tabindex="-1" hidden>
       <svg class="to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1"></circle><circle class="to-top-read" cx="22" cy="22" r="21" pathLength="1"></circle></svg>
-      <svg class="to-top-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <Icon icon={ArrowUp} class="to-top-arrow" size={16} stroke={1.6} />
     </button>
     <Drawer lang={lang} />
     <Palette lang={lang} path={path} hello={hello} consent={!!gaId} />

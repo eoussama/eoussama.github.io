@@ -1,0 +1,22 @@
+---
+import type { LucideIconData } from "@lucide/icons";
+import type { IconOptions } from "~/lib/icons";
+
+import { svg } from "~/lib/icons";
+
+
+
+/**
+ * A Lucide icon, set as the site sets its icons (lib/icons.ts): in a box of the size
+ * given, filled as that drawing always fills one, its line as thick on screen whatever
+ * the size. Hidden from screen readers: what it says is said by the text beside it.
+ */
+type Props = IconOptions & {
+  /** The icon, as imported from "@lucide/icons/icons/<name>". */
+  icon: LucideIconData;
+};
+
+const { icon, ...options } = Astro.props;
+---
+
+<Fragment set:html={svg(icon, options)} />

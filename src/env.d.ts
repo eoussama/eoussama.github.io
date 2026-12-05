@@ -6,3 +6,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** One of Lucide's icons, as data (lib/icons.ts): the package types only its index. */
+declare module "@lucide/icons/icons/*" {
+  const icon: import("@lucide/icons").LucideIconData;
+
+  export default icon;
+}

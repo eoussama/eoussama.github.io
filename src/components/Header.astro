@@ -1,5 +1,13 @@
 ---
 import type { Lang } from "~/i18n/langs";
+import ChevronDown from "@lucide/icons/icons/chevron-down";
+import Contrast from "@lucide/icons/icons/contrast";
+import Globe from "@lucide/icons/icons/globe";
+import Moon from "@lucide/icons/icons/moon";
+import RotateCcwClock from "@lucide/icons/icons/rotate-ccw-clock";
+import Search from "@lucide/icons/icons/search";
+import Sun from "@lucide/icons/icons/sun";
+import Icon from "~/components/Icon.astro";
 
 import Logo from "~/components/Logo.astro";
 import { langInfo, LANGS } from "~/i18n/langs";
@@ -38,10 +46,7 @@ const themes = [
 
   <div class="tools">
     <button type="button" class="pill-btn search-btn" data-palette-open aria-keyshortcuts="Meta+K Control+K" title={t.palTitle}>
-      <svg class="search-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
-        <path d="M11 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
-      </svg>
+      <Icon icon={Search} class="search-ico" size={16} stroke={1.6} />
       <span class="sr">{t.palOpen}</span>
       <kbd class="kbd full" dir="ltr"><span class="k-pc">Ctrl K</span><span class="k-mac">⌘K</span></kbd>
     </button>
@@ -49,11 +54,9 @@ const themes = [
     <div class="menu-wrap ver-wrap">
       <button type="button" class="pill-btn" data-menu="menu-versions" aria-expanded="false" aria-controls="menu-versions" aria-label={t.versionButton}>
         {/* A clock whose hand turns back: the site's earlier versions. */}
-        <svg class="pill-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2.4 8a5.6 5.6 0 1 0 1.64-3.96L2.4 5.7M2.4 2.6v3.1h3.1M8 5v3l2 1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
+        <Icon icon={RotateCcwClock} class="pill-ico" size={16} stroke={1.5} />
         <span dir="ltr">v{CURRENT}</span>
-        <svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <Icon icon={ChevronDown} class="chev" size={10} height={6} stroke={1.6} />
       </button>
       <nav class="menu vers" id="menu-versions" data-open="false" aria-label={t.versions}>
         <ol>
@@ -73,14 +76,9 @@ const themes = [
     <div class="menu-wrap">
       <button type="button" class="pill-btn" data-menu="menu-langs" aria-expanded="false" aria-controls="menu-langs" aria-label={`${t.language}: ${info.name}`}>
         {/* A globe: the other languages the page is in. */}
-        <svg class="pill-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="8" r="6"></circle>
-            <path d="M2 8h12M8 2c1.7 1.6 2.6 3.7 2.6 6S9.7 12.4 8 14c-1.7-1.6-2.6-3.7-2.6-6S6.3 3.6 8 2Z"></path>
-          </g>
-        </svg>
+        <Icon icon={Globe} class="pill-ico" size={16} stroke={1.5} />
         <span class="full">{info.name}</span><span class="short" aria-hidden="true">{info.short}</span>
-        <svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <Icon icon={ChevronDown} class="chev" size={10} height={6} stroke={1.6} />
       </button>
       <nav class="menu" id="menu-langs" data-open="false" aria-label={t.language}>
         <ul>
@@ -98,13 +96,13 @@ const themes = [
         <button type="button" class="th" data-theme-pick={th.key} aria-pressed="false" aria-label={th.label} title={th.label}>
           <i class="th-pill"></i>
           {th.key === "light" && (
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor"></circle></svg>
+            <Icon icon={Sun} size={16} stroke={1.5} />
           )}
           {th.key === "dark" && (
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 1.9A6.5 6.5 0 1 0 14.1 10 5.2 5.2 0 0 1 10.2 1.9Z" fill="currentColor"></path></svg>
+            <Icon icon={Moon} size={16} stroke={1.5} />
           )}
           {th.key === "auto" && (
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"></path></svg>
+            <Icon icon={Contrast} size={16} stroke={1.5} />
           )}
         </button>
       ))}

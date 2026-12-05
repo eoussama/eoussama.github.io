@@ -186,6 +186,9 @@ importers:
       '@fontsource/noto-serif-jp':
         specifier: ^5.3.1
         version: 5.3.1
+      '@lucide/icons':
+        specifier: ^1.87.0
+        version: 1.87.0
       astro:
         specifier: ^7.4.11
         version: 7.4.11(@types/node@26.6.6)(yaml@2.9.1)
@@ -1216,6 +1219,9 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@lucide/icons@1.87.0':
+    resolution: {integrity: sha512-/PEdjhHvZet3KdYbKAvwrIGnV5K/VEUpPi4ws50ZGgqGu+j3DzVHrG4dfaEnX4IUjqWJrRMmxcnECVYGS78a/g==}
 
   '@napi-rs/wasm-runtime@1.2.4':
     resolution: {integrity: sha512-AJxoUD2/15ESHbvpcyjU274nsAPLuOtPHCk0vKJM5pj//Fg/B1FXNWjPnXTT9PymCYYiHo4zPj0ZomXBKhoy7g==}
@@ -4857,6 +4863,8 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@lucide/icons@1.87.0': {}
 
   '@napi-rs/wasm-runtime@1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
     dependencies:

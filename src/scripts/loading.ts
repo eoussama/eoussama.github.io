@@ -1,3 +1,9 @@
+import LoaderCircle from "@lucide/icons/icons/loader-circle";
+
+import { partsMarkup } from "~/lib/icons";
+
+
+
 /*
  * A page on its way. On a slow connection the page a link opens can take a moment to
  * arrive, with nothing to say it is coming: so once a link to another page of the site
@@ -14,11 +20,22 @@
  * the graphics card, goes on turning after that.
  */
 
-/** A circle three-quarters drawn; it fits the chevron's box, and the icon turns it. */
-const SPINNER = "<circle cx=\"5.5\" cy=\"5.5\" r=\"3.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-dasharray=\"16 5.4\"></circle>";
+/**
+ * Lucide's loader-circle: a circle mostly drawn, which the icon turns. The icons show
+ * more or less of Lucide's grid (lib/icons.ts), so it is scaled to take the same share of
+ * each box, 0.62 of it across.
+ *
+ * @param icon - The icon it takes the place of
+ * @returns Its drawing
+ */
+function spinner(icon: SVGSVGElement): string {
+  const scale = (0.62 * (icon.viewBox.baseVal?.width || 24)) / 18;
+
+  return partsMarkup(LoaderCircle, { transform: `translate(12 12) scale(${scale.toFixed(3)}) translate(-12 -12)` });
+}
 
 /** The icons turned, with what they drew before. */
-const turned = new Map<SVGElement, { link: HTMLAnchorElement; drawing: string }>();
+const turned = new Map<SVGSVGElement, { link: HTMLAnchorElement; drawing: string }>();
 
 /**
  * Whether a click on a link opens its page here, in place of this one.
@@ -46,14 +63,14 @@ document.addEventListener("click", (event) => {
   const link = (event.target as Element | null)?.closest?.("a");
   // Any link's icon: those that stay on the page (a list's, an email's, a file's) are
   // left out by leavesFor() already.
-  const icon = link?.querySelector<SVGElement>(".lk-ic");
+  const icon = link?.querySelector<SVGSVGElement>(".lk-ic");
 
   if (!link || !icon || turned.has(icon) || !leavesFor(event, link)) {
     return;
   }
 
   turned.set(icon, { link, drawing: icon.innerHTML });
-  icon.innerHTML = SPINNER;
+  icon.innerHTML = spinner(icon);
   icon.classList.add("lk-spin");
   link.dataset.loading = "";
 });
