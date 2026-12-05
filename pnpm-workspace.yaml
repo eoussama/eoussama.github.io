@@ -2,10 +2,11 @@ minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 shellEmulator: true
 # Patched versions of two packages that come in only through the lint toolchain
-# (@eoussama/dx → eslint), for advisories GHSA-g3hv-75wg-m249 and GHSA-238p-pmpm-9mq7.
+# (@eoussama/dx → eslint), for advisories GHSA-g3hv-75wg-m249, GHSA-238p-pmpm-9mq7
+# and GHSA-3924-r96c-gp9w.
 overrides:
   katex@>=0.11.0 <0.18.2: ^0.18.2
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # And one that comes in only through the mutation tests (@stryker-mutator/core →
   # typed-rest-client, which pins qs 6.15.1), for GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw,
   # GHSA-q8mj-m7cp-5q26 and GHSA-x5fp-wj9c-mxmx.
