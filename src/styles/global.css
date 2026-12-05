@@ -3757,7 +3757,8 @@ html {
   top: 1px;
   min-width: 15px;
   height: 15px;
-  padding: 0 3px;
+  /* Lowered from the top, as the chips are (.chip): the line puts figures 2px high. */
+  padding: 0.2em 3px 0;
   border-radius: 999px;
   background: var(--lg-acc);
   color: var(--bg);
