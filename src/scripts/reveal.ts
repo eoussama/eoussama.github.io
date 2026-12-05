@@ -1301,6 +1301,29 @@ function reveal(): () => void {
   };
 
   /**
+   * Where a point in a line's words is in the line's own text, put back in its place:
+   * the same number of characters in. A point outside the words stays as it is.
+   *
+   * @param node - The point's node
+   * @param offset - Its offset in it
+   * @returns The same point, in the line's own text
+   */
+  function home(node: Node, offset: number): [Node, number] {
+    const line = texts.find(({ span }) => span.contains(node));
+
+    if (!line) {
+      return [node, offset];
+    }
+
+    const before = document.createRange();
+
+    before.setStart(line.span, 0);
+    before.setEnd(node, offset);
+
+    return [line.orig, Math.min(before.toString().length, line.orig.length)];
+  }
+
+  /**
    * Puts the page's own text back exactly as it was, and draws what was left.
    *
    * @param natural - Whether the reveal ran its course; when the visitor cut it short,
@@ -1332,12 +1355,22 @@ function reveal(): () => void {
         // would jump as it goes back: the block the window opens on stays where it was,
         // in the same frame. At the top of the page, the page stays at its top.
         const anchor = scrollY > 0 ? opening() : null;
+        // Text selected meanwhile (the press that settled the entrance began it) is kept:
+        // each end, in a line's words, goes to the same place in the line's own text.
+        const selection = getSelection();
+        const kept = selection && selection.rangeCount && !selection.isCollapsed
+          ? [home(selection.anchorNode!, selection.anchorOffset), home(selection.focusNode!, selection.focusOffset)]
+          : null;
 
         texts.forEach(({ orig, span }) => span.parentNode?.replaceChild(orig, span));
         groups.forEach((group) => {
           move(group.parentNode!, group.firstChild!, group);
           group.remove();
         });
+
+        if (kept) {
+          selection!.setBaseAndExtent(kept[0]![0], kept[0]![1], kept[1]![0], kept[1]![1]);
+        }
 
         const moved = anchor ? anchor.block.getBoundingClientRect().top - anchor.top : 0;
 
