@@ -317,16 +317,13 @@ if (banner && id) {
     start();
   }
 
-  // A page put back from the browser's back/forward cache, after the question was
-  // answered on another page: it no longer asks, and counts only if that was allowed,
-  // GA's script there included.
-  addEventListener("pageshow", (event) => {
-    const decided = stored();
-
-    if (!event.persisted || !decided) {
-      return;
-    }
-
+  /**
+   * Takes on an answer given on another page: no longer asks, and counts only if that
+   * was allowed, GA's script here included.
+   *
+   * @param decided - The answer
+   */
+  const follow = (decided: string) => {
     banner.hidden = true;
     room(false);
 
@@ -335,6 +332,24 @@ if (banner && id) {
     }
     else {
       stop();
+    }
+  };
+
+  // A page put back from the browser's back/forward cache, after the question was
+  // answered on another page.
+  addEventListener("pageshow", (event) => {
+    const decided = stored();
+
+    if (event.persisted && decided) {
+      follow(decided);
+    }
+  });
+
+  // An answer given in another tab: a "no" there stops this one counting too. A page
+  // still prerendering takes the answer once it is shown (start()), not before.
+  addEventListener("storage", (event) => {
+    if (event.key === KEY && event.newValue && !(document as Document & { prerendering?: boolean }).prerendering) {
+      follow(event.newValue);
     }
   });
 
