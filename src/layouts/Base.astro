@@ -124,9 +124,9 @@ const speculation = JSON.stringify({
       page carries itself: its text is then the same on every page, and so is the hash
       the site's security policy allows it by (lib/csp.ts).
     */}
-    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: followLanguage })}>
+    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: followLanguage, counting: !!gaId })}>
       (() => {
-        const { lang, alternates, codes, listParts, redirect } = JSON.parse(document.currentScript.dataset.vars);
+        const { lang, alternates, codes, listParts, redirect, counting } = JSON.parse(document.currentScript.dataset.vars);
         const d = document.documentElement;
 
         // The storage is named, not passed: where it is blocked, even reaching it throws.
@@ -154,6 +154,13 @@ const speculation = JSON.stringify({
 
         if (dark) {
           document.querySelector("meta[name=theme-color]").content = "#0f1116";
+        }
+
+        // Counted, as the visitor allowed on an earlier page: what shows only while it is
+        // (a post's thumbs) is there from the first paint, not pushed in once analytics.ts
+        // has run, which says so too (data-counting).
+        if (counting && read("localStorage", "consent") === "granted") {
+          d.setAttribute("data-counting", "");
         }
 
         // ?list=projects or ?list=posts opens the list drawer over the page.
