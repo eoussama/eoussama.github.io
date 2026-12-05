@@ -26,6 +26,13 @@ const id = banner?.dataset.ga ?? "";
 const KEY = "consent";
 const FOLD = 340;
 
+/**
+ * Where what is kept only because it is counted goes in the browser's storage: under
+ * keys that start so, all taken away with GA's cookies when counting stops (a post's
+ * vote, feedback.ts).
+ */
+export const COUNTED = "counted:";
+
 let gtag: Gtag | null = null;
 // Whether the visitor allowed counting, on this page: set as GA loads, cleared on a "no".
 let allowed = false;
@@ -133,11 +140,15 @@ function answer(answer: string) {
   stop();
 }
 
-/** Stops counting, as when consent is withdrawn, and removes what GA stored. */
+/**
+ * Stops counting, as when consent is withdrawn, and removes what GA stored, and what was
+ * kept only because it was counted (COUNTED).
+ */
 function stop() {
   gtag?.("consent", "update", { analytics_storage: "denied" });
   counting(false);
   untag();
+  tryCatchSync(() => Object.keys(localStorage).filter(key => key.startsWith(COUNTED)).forEach(key => localStorage.removeItem(key)));
   document.cookie.split(";").map(c => c.split("=")[0]!.trim()).filter(name => name.startsWith("_ga")).forEach((name) => {
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${location.hostname}`;
     document.cookie = `${name}=; Max-Age=0; path=/`;
