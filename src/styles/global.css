@@ -2715,10 +2715,6 @@ a[data-loading] > .lk-ic,
   margin: 0;
 }
 
-.kd .ck-kbd {
-  min-width: 24px;
-}
-
 /* While they are off, the list is set back in the muted ink, still readable: it still
    says which key does what. */
 .kd[data-off] .kd-list {
@@ -3125,9 +3121,10 @@ html:has(.ck[open]) {
   cursor: pointer;
 }
 
+/* Every one-letter key as wide as the widest (W, 11.6px here), so a column of them lines up. */
 .ck-kbd {
   display: inline-block;
-  min-width: 20px;
+  min-width: 24px;
   padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: 6px;
