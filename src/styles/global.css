@@ -3906,9 +3906,13 @@ html {
   animation: dr-pop 120ms var(--ease);
 }
 
+/* The key shares the value's baseline, but it is mostly lowercase with tails (Language)
+   where the value is a name, all capitals and tall letters (Kotlin, C#): it reads a pixel
+   low beside it, so it is drawn a pixel higher. */
 .dr-on-k {
   color: var(--mut);
   font-style: italic;
+  translate: 0 -0.07em;
 }
 
 .dr-on svg {
