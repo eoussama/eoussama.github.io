@@ -3826,11 +3826,14 @@ html {
   margin-inline-start: -4px;
 }
 
+/* Lowered into the middle as the chips are (.chip); its dot stays there. */
 .dr-fo {
   display: inline-flex;
   align-items: center;
   height: 34px;
-  padding: 0 12px;
+  --drop: 0.26em;
+
+  padding: var(--drop) 12px 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -3845,6 +3848,7 @@ html {
   content: "";
   width: 0;
   height: 7px;
+  margin-top: calc(-1 * var(--drop));
   margin-inline-end: 0;
   border-radius: 50%;
   background: var(--lg-acc);
@@ -3882,12 +3886,16 @@ html {
   margin-top: 12px;
 }
 
+/* Lowered into the middle as the chips are (.chip); its cross stays there. */
 .dr-on {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   height: 32px;
-  padding: 0 10px 0 12px;
+  --drop: 0.36em;
+
+  padding-block: var(--drop) 0;
+  padding-inline: 12px 10px;
   border: 0;
   border-radius: 999px;
   background: var(--soft);
@@ -3898,16 +3906,13 @@ html {
   animation: dr-pop 120ms var(--ease);
 }
 
-[dir="rtl"] .dr-on {
-  padding: 0 12px 0 10px;
-}
-
 .dr-on-k {
   color: var(--mut);
   font-style: italic;
 }
 
 .dr-on svg {
+  margin-top: calc(-1 * var(--drop));
   color: var(--mut);
   transition:
     transform var(--fast) var(--ease),
@@ -4194,11 +4199,18 @@ html {
   list-style: none;
 }
 
+/*
+ * A pill centers its line by the font's whole height, room below the baseline for tails
+ * included, and Newsreader's capitals and figures stand almost as tall as the font
+ * (0.70em): a label, which starts with one, reads 2 to 3px high. Padding on top lowers
+ * the text into the middle, from the top of its capitals to its baseline; lowercase sits
+ * a little below it. The filters' pills do the same (.dr-fo, .dr-on).
+ */
 .chip {
   display: inline-flex;
   align-items: center;
   height: 26px;
-  padding: 0 10px;
+  padding: 0.36em 10px 0;
   /* Quiet, as the dates and the role above them: the stack is detail, not a headline. */
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: 999px;
