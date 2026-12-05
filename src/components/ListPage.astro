@@ -41,6 +41,7 @@ const label = work ? t.work : t.writing;
 const lead = work ? t.worksLead : t.writingsLead;
 const description = describe(lead);
 const title = work ? t.allWorks(items.length) : t.allWritings(items.length);
+const search = work ? t.searchWorks(items.length) : t.searchWritings(items.length);
 // In Japanese the heading may break only before 全 ("all"), never inside a word or
 // between the count and its counter: 作品 / 全40件.
 const [titleHead, titleTail] = lang === "ja" ? title.split(/(?=全)/u) : [title];
@@ -74,7 +75,7 @@ const names = items.map(item => ({ name: item.owner ? `${item.owner}/${item.name
         <div class="dr-tools">
           <div class="dr-search">
             <svg class="dr-glass" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-            <input type="search" class="dr-q" placeholder={work ? t.searchProjects : t.searchPosts} aria-label={work ? t.searchProjects : t.searchPosts} autocomplete="off" />
+            <input type="search" class="dr-q" placeholder={search} aria-label={search} autocomplete="off" />
           </div>
           <div class="dr-active" aria-label={t.filters} hidden>
             <button type="button" class="link dr-clear" data-clear>{t.clearAll}</button>

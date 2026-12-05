@@ -6,6 +6,8 @@ import LinkIcon from "~/components/LinkIcon.astro";
 import Logo from "~/components/Logo.astro";
 import { ui } from "~/i18n/ui";
 import { FACETS, LIST_PATHS, partsPath } from "~/lib/lists";
+import { getPosts } from "~/lib/posts";
+import { getProjects } from "~/lib/projects";
 import { localized } from "~/lib/url";
 
 
@@ -27,9 +29,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui(lang);
+// Each list's search says how many it holds.
 const sheets: { list: List; search: string }[] = [
-  { list: "work", search: t.searchProjects },
-  { list: "writing", search: t.searchPosts },
+  { list: "work", search: t.searchWorks((await getProjects()).length) },
+  { list: "writing", search: t.searchWritings((await getPosts(lang)).length) },
 ];
 ---
 
