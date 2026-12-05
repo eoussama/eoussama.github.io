@@ -3701,8 +3701,12 @@ html {
 }
 
 /* Too long for a narrow box, the hint ends in an ellipsis rather than mid-letter. It is
-   the input that clips it, so the rule goes on the input, and only while it shows. */
+   the input that clips it, so the rule goes on the input, and only while it shows.
+   The line is centered by the font's whole height, tails included: lowercase sits in the
+   middle, but the hint is mostly capitals and figures (Search 21 writings, 文章全21件), so
+   it reads 2 to 3px high. Lowered 2px (half the padding) while it shows. */
 .dr-q:placeholder-shown {
+  padding-top: 4px;
   text-overflow: ellipsis;
 }
 
