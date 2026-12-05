@@ -3694,20 +3694,30 @@ html {
   padding: 0 42px 0 50px;
 }
 
+/* The line is centered by the font's whole height, tails included: lowercase sits in the
+   middle, but the hint is mostly capitals and figures (Search 21 writings, 文章全21件), so
+   it reads 2 to 3px high. Only the hint is lowered, not the field's line, so the cursor
+   and what is typed stay where they are as typing starts. */
 .dr-q::placeholder {
   color: var(--mut);
   font-style: italic;
   opacity: 1;
+  translate: 0 2px;
 }
 
 /* Too long for a narrow box, the hint ends in an ellipsis rather than mid-letter. It is
-   the input that clips it, so the rule goes on the input, and only while it shows.
-   The line is centered by the font's whole height, tails included: lowercase sits in the
-   middle, but the hint is mostly capitals and figures (Search 21 writings, 文章全21件), so
-   it reads 2 to 3px high. Lowered 2px (half the padding) while it shows. */
+   the input that clips it, so the rule goes on the input, and only while it shows. */
 .dr-q:placeholder-shown {
-  padding-top: 4px;
   text-overflow: ellipsis;
+}
+
+/* Firefox moves nothing set on ::placeholder (only the properties ::first-line takes), so
+   there the field's line is lowered while the hint shows, the cursor with it. Firefox
+   alone takes -moz-appearance. */
+@supports (-moz-appearance: none) {
+  .dr-q:placeholder-shown {
+    padding-top: 4px;
+  }
 }
 
 .dr-q:hover,
