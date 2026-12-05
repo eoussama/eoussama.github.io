@@ -1,7 +1,10 @@
 ---
 import type { Lang } from "~/i18n/langs";
-
+import ThumbsDown from "@lucide/icons/icons/thumbs-down";
+import ThumbsUp from "@lucide/icons/icons/thumbs-up";
 import { render } from "astro:content";
+
+import Icon from "~/components/Icon.astro";
 
 import LinkIcon from "~/components/LinkIcon.astro";
 import Minimap from "~/components/Minimap.astro";
@@ -75,6 +78,22 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
       <div class="val prose" {...own}><Content /></div>
     </section>
 
+    {/* Whether it was useful: only while analytics are on, which count the vote (scripts/feedback.ts). */}
+    <section class="row tight fb" data-feedback={slug}>
+      <h2 class="lab" id="feedback"><a class="anchor" href="#feedback" aria-label={t.feedback + t.anchor}>{t.feedback}</a></h2>
+      <div class="val fb-val">
+        <p class="fb-ask" id="fb-ask">{t.fbAsk}</p>
+        <div class="fb-thumbs" role="group" aria-labelledby="fb-ask">
+          {[{ rating: "up", label: t.fbUp, icon: ThumbsUp }, { rating: "down", label: t.fbDown, icon: ThumbsDown }].map(thumb => (
+            <button type="button" class="fb-b" data-rating={thumb.rating} aria-pressed="false" aria-label={thumb.label} title={thumb.label}>
+              <Icon icon={thumb.icon} size={18} stroke={1.35} />
+            </button>
+          ))}
+        </div>
+        <p class="fb-thanks mut" role="status" data-feedback-thanks={t.fbThanks}></p>
+      </div>
+    </section>
+
     {next && (
       <section class="row tight">
         <h2 class="lab" id="next"><a class="anchor" href="#next" aria-label={t.next + t.anchor}>{t.next}</a></h2>
@@ -85,3 +104,7 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
     )}
   </article>
 </Base>
+
+<script>
+  import "~/scripts/feedback";
+</script>

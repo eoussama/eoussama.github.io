@@ -11,7 +11,8 @@ import { tryCatchSync } from "@eoussama/core";
  * visitor can find: the CV downloaded (cv_download), the email copied (email_copy) or
  * written to (email_write), a page printed (page_print) and the Lakama rain
  * (lakama_rain). Each says how it was reached, where there are several ways (method).
- * And the short links at to.ouss.es opened from the site (short_link, with its slug).
+ * And the short links at to.ouss.es opened from the site (short_link, with its slug),
+ * and whether a post was useful, from its thumbs (post_feedback, scripts/feedback.ts).
  *
  * A visit through a short link to this site arrives with UTM tags (the redirector adds
  * them), which GA reads as its source. Once the visitor has answered, they leave the
@@ -44,13 +45,15 @@ function untag() {
 
 /**
  * Turns GA's own switch: off, it sends nothing at all, its enhanced measurement (scrolls,
- * outbound links) included, even once its script has loaded.
+ * outbound links) included, even once its script has loaded. The page says so too
+ * (data-counting), for what shows only while counting, as a post's feedback.
  *
  * @param on - Whether counting is allowed
  */
 function counting(on: boolean) {
   allowed = on;
   (window as unknown as Record<string, boolean>)[`ga-disable-${id}`] = !on;
+  document.documentElement.toggleAttribute("data-counting", on);
 }
 
 /** Loads Google's script and starts counting, or starts again after a "no". */
@@ -89,6 +92,15 @@ function load() {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
   document.head.append(script);
   untag();
+}
+
+/**
+ * Whether the visitor allowed counting, on this page.
+ *
+ * @returns Whether events are counted
+ */
+export function isCounting(): boolean {
+  return allowed;
 }
 
 /**

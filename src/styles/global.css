@@ -3734,10 +3734,9 @@ html {
   appearance: none;
 }
 
-.dr-fbtn {
-  position: absolute;
-  inset-inline-end: 4px;
-  top: 4px;
+/* A round icon button: the list's filters, and a post's thumbs (.fb-b). */
+.dr-fbtn,
+.fb-b {
   display: grid;
   place-items: center;
   width: 36px;
@@ -3751,6 +3750,12 @@ html {
   transition:
     background-color var(--fast) linear,
     color var(--fast) linear;
+}
+
+.dr-fbtn {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 4px;
 }
 
 .dr-fbtn:hover,
@@ -4405,6 +4410,74 @@ button.chip {
   margin-bottom: 22px;
   font-size: 48px;
   line-height: 1.06;
+}
+
+/*
+ * At a post's foot, whether it was useful: the question, then a thumb up and a thumb
+ * down, round, quiet as the chips are. Only while analytics are on, which count the vote
+ * (data-counting, scripts/analytics.ts); without them, or without scripts, there's no row.
+ * Once picked, the thumb stays pressed, the other fades, and the thanks shows below.
+ */
+:root:not([data-counting]) .fb {
+  display: none;
+}
+
+.fb-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
+
+.fb-ask {
+  margin: 0;
+}
+
+.fb-thumbs {
+  display: flex;
+  gap: 6px;
+}
+
+.fb-b {
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  transition:
+    background-color var(--fast) linear,
+    border-color var(--fast) linear,
+    color var(--fast) linear,
+    opacity var(--fast) linear;
+}
+
+.fb-b:not([aria-disabled="true"]):hover,
+.fb-b:focus-visible,
+.fb-b[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.fb-b[aria-disabled="true"] {
+  cursor: default;
+}
+
+.fb-b[aria-disabled="true"]:not([aria-pressed="true"]) {
+  opacity: 0.4;
+}
+
+/* Empty until a thumb is picked, and then a line of its own. */
+.fb-thanks {
+  width: 100%;
+  margin: 0;
+  font-style: italic;
+}
+
+.fb-thanks:not(:empty) {
+  margin-top: 8px;
+}
+
+@media print {
+  .fb {
+    display: none;
+  }
 }
 
 /* ---------- A list's own page ---------- */
