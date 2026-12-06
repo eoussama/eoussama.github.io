@@ -68,9 +68,9 @@ const quote = drawn(Quote);
 <div class="qt" role="toolbar" aria-label={t.qtLabel} data-link-done={t.qtLinkDone} data-cite-done={t.qtCiteDone} data-failed={t.qtFailed} hidden>
   <svg class="qt-neck" aria-hidden="true"><path /></svg>
   <div class="qt-bar">
-    <button type="button" class="qt-b" data-quote-link aria-label={t.qtLink} title={t.qtLink}><svg {...link.attrs} set:html={link.html} /></button>
+    <button type="button" class="qt-b" data-quote-link aria-label={t.qtLink} data-tip><svg {...link.attrs} set:html={link.html} /></button>
     {citations.length > 0 && (
-      <button type="button" class="qt-b" data-quote-cite aria-label={t.qtCite} title={t.qtCite} aria-expanded="false" aria-controls="quote-formats"><svg {...quote.attrs} set:html={quote.html} /></button>
+      <button type="button" class="qt-b" data-quote-cite aria-label={t.qtCite} data-tip aria-expanded="false" aria-controls="quote-formats"><svg {...quote.attrs} set:html={quote.html} /></button>
     )}
   </div>
   {citations.length > 0 && (

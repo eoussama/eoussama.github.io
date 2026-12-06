@@ -88,7 +88,7 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
         <p class="fb-ask" id="fb-ask">{t.fbAsk}</p>
         <div class="fb-thumbs" role="group" aria-labelledby="fb-ask">
           {[{ rating: "up", label: t.fbUp, icon: ThumbsUp }, { rating: "down", label: t.fbDown, icon: ThumbsDown }].map(thumb => (
-            <button type="button" class="fb-b" data-rating={thumb.rating} aria-pressed="false" aria-label={thumb.label} title={thumb.label}>
+            <button type="button" class="fb-b" data-rating={thumb.rating} aria-pressed="false" aria-label={thumb.label} data-tip>
               <Icon icon={thumb.icon} size={18} stroke={1.35} />
             </button>
           ))}

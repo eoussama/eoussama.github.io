@@ -73,7 +73,7 @@ test("a post's selected text copies a link to it, and the post's citation", asyn
   const menu = page.locator(".qt");
 
   await expect(menu).toBeVisible();
-  await expect(menu.locator("[data-quote-link]")).toHaveAttribute("title", "Copy link");
+  await expect(menu.locator("[data-quote-link]")).toHaveAttribute("aria-label", "Copy link");
   await menu.locator("[data-quote-link]").click();
   await expect(menu.locator("[data-quote-link]")).toHaveAttribute("data-done", "");
   await expect(page.locator("[data-quote-status]")).toHaveText("Link copied");

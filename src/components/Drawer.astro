@@ -65,7 +65,7 @@ const sheets: { list: List; search: string }[] = [
       <div class="dr-tabs">
         <a class="link" href={localized(lang, LIST_PATHS.writing)} data-drawer="writing" data-show="work">{t.writing}<LinkIcon kind="switch" /></a>
         <a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work" data-show="writing">{t.work}<LinkIcon kind="switch" /></a>
-        <button type="button" class="dr-x" aria-label={t.closeList} title={t.closeList} data-drawer-close>
+        <button type="button" class="dr-x" aria-label={t.closeList} data-tip data-drawer-close>
           <Icon icon={X} size={18} stroke={1.8} />
         </button>
       </div>

@@ -2643,6 +2643,55 @@ a[data-loading] > .lk-ic,
   }
 }
 
+/* ---------- Tooltips: the names of the controls that are only an icon ---------- */
+
+/*
+ * Under its control, centered on it, or over it where there is no room under it, by
+ * anchor positioning (scripts/tip.ts names the control --tip); where a browser has none,
+ * or doesn't follow the control (data-free), the script sets it there. In the page's ink, the page's paper for its words, lowered
+ * into the middle from the top of its capitals to its baseline, as a chip's (.chip):
+ * less, on its shorter line.
+ */
+.tip {
+  position: fixed;
+  inset: auto;
+  display: none;
+  align-items: center;
+  height: 26px;
+  margin: 0;
+  padding: 0.25em 9px 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 400 14px/20px var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  overflow: visible;
+  animation: tip-in 120ms var(--ease);
+}
+
+/* Only while open: shut, or where a browser has no popovers, it isn't there. */
+.tip:popover-open {
+  display: flex;
+}
+
+@supports (anchor-name: --tip) {
+  .tip:not([data-free]) {
+    position-anchor: --tip;
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
+    justify-self: anchor-center;
+    margin-block: 8px;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- Side notes: a short note in the right margin, on wide screens ---------- */
 
 .note {
@@ -6604,7 +6653,8 @@ a.anchor .rv-i,
   .sig mask path,
   .sig-wet,
   .chips > li,
-  .qt {
+  .qt,
+  .tip {
     animation: none !important;
   }
 

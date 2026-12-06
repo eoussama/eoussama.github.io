@@ -309,6 +309,7 @@ const speculation = JSON.stringify({
       import "~/scripts/logo";
       import "~/scripts/analytics";
       import "~/scripts/quote";
+      import "~/scripts/tip";
     </script>
     {/* The drawn icon, which follows the theme; a fixed one for what asks for /favicon.ico or can't read SVG; and one for a phone's home screen. */}
     <link rel="icon" href={url("favicon.ico")} sizes="32x32" />
@@ -494,7 +495,7 @@ const speculation = JSON.stringify({
     {/* Beside the page rather than in it, so it stays put while the drawer moves the page aside. */}
     <slot name="aside" />
     {/* Far down a page, a way back up, ringed by how much of the page has been read: scripts/top.ts. */}
-    <button type="button" class="to-top" aria-label={t.toTop} title={t.toTop} data-shown="false" tabindex="-1" hidden>
+    <button type="button" class="to-top" aria-label={t.toTop} data-tip data-shown="false" tabindex="-1" hidden>
       <svg class="to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1"></circle><circle class="to-top-read" cx="22" cy="22" r="21" pathLength="1"></circle></svg>
       <Icon icon={ArrowUp} class="to-top-arrow" size={16} stroke={1.6} />
     </button>
@@ -502,6 +503,8 @@ const speculation = JSON.stringify({
     <Palette lang={lang} path={path} hello={hello} consent={!!gaId} />
     <Shortcuts lang={lang} />
     <Quote lang={lang} citations={citations} />
+    {/* The tooltips of the controls that are only an icon: scripts/tip.ts. */}
+    <div class="tip" popover="manual" aria-hidden="true"></div>
     {gaId && <Consent lang={lang} id={gaId} />}
     {/*
       Back from a project or post, its name returns to its place in the list: the

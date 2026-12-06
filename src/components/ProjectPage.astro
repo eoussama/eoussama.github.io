@@ -178,7 +178,7 @@ function cut(text: string): number {
             <li style={`--i: ${i}`}><a class="chip" href={`${localized(lang, LIST_PATHS.work)}?${new URLSearchParams({ list: "projects", [group]: value })}`} data-drawer="work" data-filter dir="ltr">{value}</a></li>
           ))}
           {folded && (
-            <li class="chips-more" style={`--i: ${FOLD}`}><button type="button" class="chip" aria-label={t.showAll(chips.length)} title={t.showAll(chips.length)} tabindex="-1" data-chips-more>+{chips.length - FOLD}</button></li>
+            <li class="chips-more" style={`--i: ${FOLD}`}><button type="button" class="chip" aria-label={t.showAll(chips.length)} data-tip tabindex="-1" data-chips-more>+{chips.length - FOLD}</button></li>
           )}
         </ul>
       </section>

@@ -28,7 +28,7 @@ const t = ui(lang);
 
 <template data-dr-filters={list}>
   {groups.length > 0 && (
-    <button type="button" class="dr-fbtn" aria-expanded="false" aria-controls={`${prefix}-f-${list}`} aria-label={t.filters} title={t.filters} data-label={t.filters}>
+    <button type="button" class="dr-fbtn" aria-expanded="false" aria-controls={`${prefix}-f-${list}`} aria-label={t.filters} data-tip data-label={t.filters}>
       <Icon icon={ListFilter} size={18} stroke={1.7} />
       <b class="dr-badge" hidden></b>
     </button>

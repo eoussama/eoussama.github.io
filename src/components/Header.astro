@@ -40,12 +40,12 @@ const themes = [
 
 <header class="bar" data-busy="false">
   <div class="slot">
-    <a class="logo" href={localized(lang)} aria-label={t.home}><Logo id="lg-head" /></a>
+    <a class="logo" href={localized(lang)} aria-label={t.home} data-tip><Logo id="lg-head" /></a>
   </div>
   <slot name="crumb" />
 
   <div class="tools">
-    <button type="button" class="pill-btn search-btn" data-palette-open aria-keyshortcuts="Meta+K Control+K" title={t.palTitle}>
+    <button type="button" class="pill-btn search-btn" data-palette-open aria-keyshortcuts="Meta+K Control+K" data-tip={t.palTitle}>
       <Icon icon={Search} class="search-ico" size={16} stroke={1.6} />
       <span class="sr">{t.palOpen}</span>
       <kbd class="kbd full" dir="ltr"><span class="k-pc">Ctrl K</span><span class="k-mac">⌘K</span></kbd>
@@ -93,7 +93,7 @@ const themes = [
 
     <div class="theme" role="group" aria-label={t.theme}>
       {themes.map(th => (
-        <button type="button" class="th" data-theme-pick={th.key} aria-pressed="false" aria-label={th.label} title={th.label}>
+        <button type="button" class="th" data-theme-pick={th.key} aria-pressed="false" aria-label={th.label} data-tip>
           <i class="th-pill"></i>
           <Icon icon={th.icon} size={16} stroke={1.5} />
         </button>
