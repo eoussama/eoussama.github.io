@@ -23,6 +23,8 @@ describe("cite", () => {
   it("cites a post in APA, its site's name left out as it is the author's", () => {
     expect(apa!.name).toBe("APA");
     expect(apa!.text).toBe("Essamadi, O. (2026, March 4). Coding in the era of agentic coding. https://ouss.es/p/posts/agentic-coding/");
+    // Nothing in it is in italics: it is copied as text alone.
+    expect(apa!.html).toBe("");
   });
 
   it("cites a post in MLA, the site in italics, the address without its scheme", () => {
