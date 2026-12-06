@@ -45,6 +45,7 @@ const formats = menu?.querySelector<HTMLElement>(".qt-fmts");
 const pill = menu?.querySelector<HTMLElement>(".qt-bar");
 const neck = menu?.querySelector<SVGPathElement>(".qt-neck path");
 const ink = document.querySelector<SVGPathElement>(".qt-mark path");
+const grain = document.querySelector<SVGFilterElement>("#qt-ink");
 
 /** How long a selection rests before the menu shows, and how long "copied" shows. */
 const SETTLE = 250;
@@ -52,6 +53,13 @@ const DONE = 1600;
 
 /** Where text is typed: a selection in it, or focus on it, is the field's own. */
 const FIELDS = "input, textarea, select, [contenteditable]";
+
+/**
+ * Boxes that scroll on their own (a code block, a table, a formula): their text keeps the
+ * browser's own mark, as a stroke drawn on the page wouldn't scroll with it, nor stop at
+ * the box's edge (global.css).
+ */
+const SCROLLS = "pre, .table-box, .math-block";
 
 /** How far the menu keeps from the window's edges, and from a selection it sits above. */
 const EDGE = 8;
@@ -114,6 +122,10 @@ const edge = { left: 0, right: 0, y: 0 };
 const root = { x: 0, vx: 0 };
 /** The menu's pill: where its middle is across the menu, and its size. */
 const bar = { middle: 0, width: 0, height: 0 };
+/** The menu's size, and the window's, as last measured. */
+const size = { width: 0, height: 0, windowWidth: 0, windowHeight: 0 };
+/** Where along the selection the menu was last headed, or null since it showed: kept while the pointer is on its way to it. */
+let held: number | null = null;
 /** Whether the menu is above the selection, with no room under it: with no neck then. */
 let above = false;
 let frame = 0;
@@ -144,6 +156,7 @@ function hide() {
   }
 
   range = null;
+  held = null;
   engaged = false;
 }
 
@@ -161,22 +174,54 @@ function showFormats(open: boolean) {
 }
 
 /**
+ * The selection, where it is in the page's own text, in one piece: the marker and the
+ * menu are for it alone. Text selected in a field is the field's own, wherever the
+ * browser says the selection is (Chrome, at the field's parent).
+ *
+ * @returns The selection, or null where there is none in the page's text
+ */
+function ownSelection(): Selection | null {
+  const selection = getSelection();
+
+  // Firefox's several ranges at once (a table's cells, Ctrl and a drag) keep its own mark.
+  return selection?.rangeCount === 1 && selection.toString().trim() && !document.activeElement?.matches(FIELDS) && inText(selection.anchorNode) && inText(selection.focusNode)
+    ? selection
+    : null;
+}
+
+/**
+ * A length to a tenth of a pixel, as a path takes it.
+ *
+ * @param value - The length
+ * @returns It, rounded
+ */
+function tenth(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/**
  * The lines of a range's text on the page, each from where the range starts on it to
  * where it ends, as tall as its letters. Its text alone, the page's own: an element
  * wholly in the range would stand for all its lines at once, and a button's words, a
- * field's or a screen reader's aren't marked.
+ * field's, a screen reader's or a box's that scrolls on its own aren't marked. Only the
+ * range's own text is walked, from where it starts to where it ends.
  *
  * @param at - The range
  * @returns Its lines, in order
  */
 function linesOf(at: Range): Line[] {
   const lines: Line[] = [];
-  const within = at.commonAncestorContainer;
-  const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(at.commonAncestorContainer, NodeFilter.SHOW_TEXT);
   const part = document.createRange();
 
-  for (let node = within instanceof Text ? within : walker.nextNode(); node; node = walker.nextNode()) {
-    if (!(node instanceof Text) || !node.data.trim() || !at.intersectsNode(node) || !inText(node)) {
+  walker.currentNode = at.startContainer;
+
+  for (let node = at.startContainer instanceof Text ? at.startContainer : walker.nextNode(); node; node = walker.nextNode()) {
+    if (at.comparePoint(node, 0) > 0) {
+      break;
+    }
+
+    if (!(node instanceof Text) || !node.data.trim() || !at.intersectsNode(node) || !inText(node) || node.parentElement?.closest(SCROLLS)) {
       continue;
     }
 
@@ -197,7 +242,10 @@ function linesOf(at: Range): Line[] {
 
       const box = { left: rect.left + scrollX, right: rect.right + scrollX, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
       const middle = (box.top + box.bottom) / 2;
-      const line = lines.find(other => middle > other.top && middle < other.bottom);
+      // In order: the line it is on is almost always the last one. Pieces of a line apart
+      // from each other (Arabic beside a Latin name, a grid's label and its text) stay
+      // apart, rather than mark what lies between them.
+      const line = lines.findLast(other => middle > other.top && middle < other.bottom && box.left <= other.right + 12 && box.right >= other.left - 12);
 
       if (line) {
         Object.assign(line, { left: Math.min(line.left, box.left), right: Math.max(line.right, box.right), top: Math.min(line.top, box.top), bottom: Math.max(line.bottom, box.bottom) });
@@ -247,7 +295,6 @@ function strokePath(line: Line): string {
   const rise = wander(seed, 1) * 1.2 / Math.max(right - left, 1);
   const top = (x: number) => line.top - INK_OVER + wander(x, seed) * 1.2 + (x - left) * rise;
   const bottom = (x: number) => line.bottom + INK_UNDER + wander(x, seed + 5) * 1.5 + (x - left) * rise;
-  const n = (value: number) => Math.round(value * 10) / 10;
   const xs: number[] = [];
 
   for (let x = left + 3; x < right - 3; x += 8) {
@@ -256,78 +303,121 @@ function strokePath(line: Line): string {
 
   xs.push(right - 3);
 
-  const over = xs.map(x => `L${n(x)} ${n(top(x))}`).join("");
-  const under = xs.toReversed().map(x => `L${n(x)} ${n(bottom(x))}`).join("");
+  const over = xs.map(x => `L${tenth(x)} ${tenth(top(x))}`).join("");
+  const under = xs.toReversed().map(x => `L${tenth(x)} ${tenth(bottom(x))}`).join("");
   const middle = (line.top + line.bottom) / 2;
 
-  return `M${n(left + 1)} ${n(top(left) + 1)}${over}`
-    + `Q${n(right + 1)} ${n(middle)} ${n(right - 1)} ${n(bottom(right))}${under}`
-    + `Q${n(left - 2)} ${n(middle)} ${n(left + 1)} ${n(top(left) + 1)}Z`;
+  return `M${tenth(left + 1)} ${tenth(top(left) + 1)}${over}`
+    + `Q${tenth(right + 1)} ${tenth(middle)} ${tenth(right - 1)} ${tenth(bottom(right))}${under}`
+    + `Q${tenth(left - 2)} ${tenth(middle)} ${tenth(left + 1)} ${tenth(top(left) + 1)}Z`;
 }
 
-/** Marks the selection as a marker would, where it is in the page's own text; the browser's own mark, where it isn't. */
+/**
+ * Marks the selection as a marker would, where it is in the page's own text; the
+ * browser's own mark, where it isn't. Its strokes are drawn again only where they
+ * change, and their ink grained only as far as they go.
+ */
 function mark() {
-  const selection = getSelection();
-  const marks = !!selection?.toString().trim() && !document.activeElement?.matches(FIELDS) && inText(selection.anchorNode) && inText(selection.focusNode);
+  const selection = ownSelection();
+  const marked = selection ? linesOf(selection.getRangeAt(0)) : [];
+  const strokes = marked.map(strokePath).join("");
 
-  document.documentElement.toggleAttribute("data-marking", marks);
-  ink?.setAttribute("d", marks ? linesOf(selection!.getRangeAt(0)).map(strokePath).join("") : "");
+  document.documentElement.toggleAttribute("data-marking", !!selection);
+
+  if (!ink || ink.getAttribute("d") === strokes) {
+    return;
+  }
+
+  ink.setAttribute("d", strokes);
+
+  if (marked.length) {
+    const left = Math.min(...marked.map(line => line.left)) - 8;
+    const top = Math.min(...marked.map(line => line.top)) - 8;
+
+    grain?.setAttribute("x", String(Math.floor(left)));
+    grain?.setAttribute("y", String(Math.floor(top)));
+    grain?.setAttribute("width", String(Math.ceil(Math.max(...marked.map(line => line.right)) + 8 - left)));
+    grain?.setAttribute("height", String(Math.ceil(Math.max(...marked.map(line => line.bottom)) + 8 - top)));
+  }
+}
+
+/**
+ * Measures what the menu is placed by, as it shows and as the page or the menu changes,
+ * not as the pointer moves: the selection's lines, the menu's size and the window's,
+ * and whether the menu goes above the selection's last line, with no room under it.
+ * Under, as a phone's own menu sits above a selection.
+ */
+function measure() {
+  if (!menu || !range) {
+    return;
+  }
+
+  lines = linesOf(range);
+
+  // All of it in boxes that scroll on their own, say: under the range's box, then.
+  if (!lines.length) {
+    const box = range.getBoundingClientRect();
+
+    lines = [{ left: box.left + scrollX, right: box.right + scrollX, top: box.top + scrollY, bottom: box.bottom + scrollY }];
+  }
+
+  const end = lines.at(-1);
+
+  Object.assign(size, {
+    width: menu.offsetWidth,
+    height: menu.offsetHeight,
+    windowWidth: document.documentElement.clientWidth,
+    windowHeight: document.documentElement.clientHeight,
+  });
+
+  if (pill) {
+    Object.assign(bar, { middle: pill.offsetLeft + pill.offsetWidth / 2, width: pill.offsetWidth, height: pill.offsetHeight });
+  }
+
+  above = !!end && end.bottom + INK_UNDER - scrollY + size.height > size.windowHeight - EDGE && end.top - scrollY - EDGE - size.height > EDGE;
+  menu.toggleAttribute("data-above", above);
 }
 
 /**
  * Works out where the menu is headed: hanging under the selection's last line, in its
  * middle; while the pointer is over the selection, under the pointer, from the lowest of
- * its lines there, so it goes up where the last line stops short; where it is while the
- * pointer is on it, or on its way down to it. Kept in the window, clear of its scrollbar;
- * above the line where there is no room under it. Under, as a phone's own menu sits
- * above a selection.
- *
- * @param shown - Whether it already shows, where the pointer may be on its way to it
- * @param across - Whether only where along the selection is worked out, the selection's
- * lines and whether under or above them kept: as the pointer moves, or the page under it,
- * which would otherwise send it over the selection and back as the page scrolls
+ * its lines there, so it goes up where the last line stops short; where it was headed
+ * while the pointer is on it, or on its way down to it. Kept in the window, clear of its
+ * scrollbar.
  */
-function aim(shown = true, across = false) {
-  if (!menu || !range) {
-    return;
-  }
-
-  if (!across) {
-    lines = linesOf(range);
-  }
-
+function target() {
   const end = lines.at(-1);
 
   if (!end) {
     return;
   }
 
-  const { clientWidth, clientHeight } = document.documentElement;
-  const width = menu.offsetWidth;
-  const height = menu.offsetHeight;
-  let line = end;
+  // The lowest of the lines across from a point: the selection's bottom there.
+  const lowest = (x: number) => lines
+    .filter(other => x >= other.left - 4 && x <= other.right + 4)
+    .reduce<Line | null>((low, other) => (!low || other.bottom > low.bottom ? other : low), null);
   let middle = (end.left + end.right) / 2;
-
-  if (pill) {
-    Object.assign(bar, { middle: pill.offsetLeft + pill.offsetWidth / 2, width: pill.offsetWidth, height: pill.offsetHeight });
-  }
 
   if (pointer) {
     const x = pointer.x + scrollX;
     const y = pointer.y + scrollY;
-    const onMenu = x >= spring.x - 4 && x <= spring.x + width + 4 && y >= spring.y - 4 && y <= spring.y + height + 4;
-    const under = lines.filter(other => x >= other.left - 4 && x <= other.right + 4);
+    const onMenu = x >= spring.x - 4 && x <= spring.x + size.width + 4 && y >= spring.y - 4 && y <= spring.y + size.height + 4;
+    const below = x >= spring.x - 24 && x <= spring.x + size.width + 24 && y >= edge.y - 8 && y <= spring.y + size.height;
 
-    if (!onMenu && under.some(other => y >= other.top - 6 && y <= other.bottom + 6)) {
-      line = under.reduce((lowest, other) => (other.bottom > lowest.bottom ? other : lowest));
-      middle = Math.min(Math.max(x, line.left), line.right);
+    if (!onMenu && lines.some(other => x >= other.left - 4 && x <= other.right + 4 && y >= other.top - 6 && y <= other.bottom + 6)) {
+      middle = x;
     }
-    // On it, or on its way down to it: where it is headed, as it was, the formats opening
-    // under it included.
-    else if (shown && (onMenu || (x >= spring.x - 24 && x <= spring.x + width + 24 && y >= edge.y - 8 && y <= spring.y + height))) {
-      return;
+    // On it, or on its way down to it: where it was headed, the formats opening under it
+    // included.
+    else if (held !== null && (onMenu || below)) {
+      middle = held;
     }
   }
+
+  const line = lowest(middle) ?? end;
+
+  middle = Math.min(Math.max(middle, line.left), line.right);
+  held = middle;
 
   // Along the line, how far its edge goes with nothing selected under it.
   let from = line.left;
@@ -345,14 +435,8 @@ function aim(shown = true, across = false) {
   }
 
   Object.assign(edge, { left: from, right: to, y: line.bottom + INK_UNDER });
-  spring.tx = Math.min(Math.max(scrollX + EDGE, middle - bar.middle), scrollX + clientWidth - width - EDGE);
-
-  if (!across) {
-    above = edge.y - scrollY + height > clientHeight - EDGE && line.top - scrollY - EDGE - height > EDGE;
-    menu.toggleAttribute("data-above", above);
-  }
-
-  spring.ty = above ? line.top - INK_OVER - EDGE - height : edge.y;
+  spring.tx = Math.min(Math.max(scrollX + EDGE, middle - bar.middle), scrollX + size.windowWidth - size.width - EDGE);
+  spring.ty = above ? end.top - INK_OVER - EDGE - size.height : edge.y;
 }
 
 /**
@@ -365,6 +449,12 @@ function rootAim(): number {
   const reach = Math.min(bar.width + 2 * FILLET, edge.right - edge.left) / 2;
 
   return Math.min(Math.max(spring.x + bar.middle, edge.left + reach), edge.right - reach);
+}
+
+/** Puts the menu, and its neck's root, where they are headed, at rest. */
+function settle() {
+  Object.assign(spring, { x: Math.round(spring.tx), y: Math.round(spring.ty), vx: 0, vy: 0 });
+  Object.assign(root, { x: rootAim(), vx: 0 });
 }
 
 /**
@@ -399,20 +489,19 @@ function neckPath(scaleX: number, scaleY: number): string {
   // Into the pill's sides at its middle, or within them where the edge is narrower.
   const side = Math.min(width / 2 - 1, top / 2);
   const bend = mix(ay + (half - ay) * 0.35, 0);
-  const n = (value: number) => Math.round(value * 10) / 10;
   const curve = (sign: number) => [
     mix(ax + sign * (top / 2 - FILLET * 0.55), ax + sign * across / 2),
     ay,
     mix(bx + sign * side, bx + sign * across / 2),
     bend,
-  ].map(n);
+  ].map(tenth);
   const [l1x, l1y, l2x, l2y] = curve(-1);
   const [r1x, r1y, r2x, r2y] = curve(1);
 
   // The ends reach into the selection's stroke and the pill, painted alike, so no seam
   // shows.
-  return `M${n(ax - top / 2)} ${n(ay - 3)}V${n(ay)}C${l1x} ${l1y} ${l2x} ${l2y} ${n(bx - side)} ${n(half)}`
-    + `H${n(bx + side)}C${r2x} ${r2y} ${r1x} ${r1y} ${n(ax + top / 2)} ${n(ay)}V${n(ay - 3)}Z`;
+  return `M${tenth(ax - top / 2)} ${tenth(ay - 3)}V${tenth(ay)}C${l1x} ${l1y} ${l2x} ${l2y} ${tenth(bx - side)} ${tenth(half)}`
+    + `H${tenth(bx + side)}C${r2x} ${r2y} ${r1x} ${r1y} ${tenth(ax + top / 2)} ${tenth(ay)}V${tenth(ay - 3)}Z`;
 }
 
 /** Sets the menu where the spring has it, its pill drawn out along the way it goes, as a drop is, and its neck. */
@@ -446,7 +535,7 @@ function move(now: number) {
 
   if (stale) {
     stale = false;
-    aim(true, true);
+    target();
   }
 
   // A frame late (a busy page, a tab in the background) moves as far as one on time.
@@ -467,8 +556,7 @@ function move(now: number) {
     && Math.abs(reach - root.x) < 0.5 && Math.abs(root.vx) < 10;
 
   if (rests || still.matches) {
-    Object.assign(spring, { x: Math.round(spring.tx), y: Math.round(spring.ty), vx: 0, vy: 0 });
-    Object.assign(root, { x: rootAim(), vx: 0 });
+    settle();
   }
   else {
     frame = requestAnimationFrame(move);
@@ -486,19 +574,19 @@ function kick() {
 }
 
 /**
- * Sets the menu where it belongs: as it shows, there at once, or coming out of the
- * selection as a drop of it; there on its spring after.
+ * Sets the menu where it belongs, measured afresh: as it shows, there at once, or coming
+ * out of the selection as a drop of it; there on its spring after.
  *
  * @param jump - Whether it shows
  */
 function place(jump = false) {
-  aim(!jump);
+  measure();
+  target();
 
   if (jump || still.matches) {
     cancelAnimationFrame(frame);
     frame = 0;
-    Object.assign(spring, { x: Math.round(spring.tx), y: Math.round(spring.ty), vx: 0, vy: 0 });
-    Object.assign(root, { x: rootAim(), vx: 0 });
+    settle();
 
     if (jump && !still.matches && !above) {
       spring.y -= bar.height * 0.6;
@@ -512,15 +600,11 @@ function place(jump = false) {
   }
 }
 
-/**
- * Shows the menu for the selection, or hides it where there is none in the page's text.
- * Text selected in a field is the field's own, wherever the browser says the selection
- * is (Chrome, at the field's parent).
- */
+/** Shows the menu for the selection, or hides it where there is none in the page's text. */
 function check() {
-  const selection = getSelection();
+  const selection = ownSelection();
 
-  if (!menu || !selection?.toString().trim() || document.activeElement?.matches(FIELDS) || !inText(selection.anchorNode) || !inText(selection.focusNode)) {
+  if (!menu || !selection) {
     if (!engaged) {
       hide();
     }
@@ -710,9 +794,11 @@ async function copyCitation(format: HTMLButtonElement) {
  * link names stands in, the browser already there.
  *
  * @param asked - The passage
+ * @param hush - Whether Chrome's own mark gives way to the selection: where its link names
+ * this passage alone
  * @returns Once it is selected, or can't be
  */
-async function arrive(asked: TextFragment) {
+async function arrive(asked: TextFragment, hush: boolean) {
   const [error, matcher] = await tryCatch(() => import("text-fragments-polyfill/text-fragment-utils"));
 
   if (error) {
@@ -727,7 +813,16 @@ async function arrive(asked: TextFragment) {
   }
 
   // Chrome's own mark, for its own kind of link, gives way to the selection.
-  document.documentElement.toggleAttribute("data-quoted", true);
+  document.documentElement.toggleAttribute("data-quoted", hush);
+
+  // A press or a key meanwhile is the reader's: their own selection stands.
+  let acted = false;
+  const act = () => {
+    acted = true;
+  };
+
+  addEventListener("pointerdown", act, { capture: true, once: true });
+  addEventListener("keydown", act, { capture: true, once: true });
 
   // Measured once its words are set in the page's own fonts.
   await document.fonts.ready;
@@ -756,26 +851,54 @@ async function arrive(asked: TextFragment) {
     }
   }
 
-  selection.removeAllRanges();
-  selection.addRange(found);
+  removeEventListener("pointerdown", act, { capture: true });
+  removeEventListener("keydown", act, { capture: true });
+
+  if (!acted) {
+    selection.removeAllRanges();
+    selection.addRange(found);
+  }
 }
 
 if (menu && main) {
-  const navigation = performance.getEntriesByType("navigation")[0];
-  const asked = askedPassage(location.search) ?? directivePassage(navigation?.name ?? "");
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const address = navigation?.name ?? "";
+  // Back, Forward or a reload return to where the reader was, as Chrome's own links do.
+  const fresh = navigation?.type !== "back_forward" && navigation?.type !== "reload";
+  const asked = fresh ? askedPassage(location.search) ?? directivePassage(address) : null;
+  // Chrome's link may name more passages than the one selected: its mark stays for them.
+  const hush = (address.split(":~:")[1]?.split("&").filter(part => part.startsWith("text=")).length ?? 0) <= 1;
   let marking = 0;
+  /** Whether the menu is to be looked at again with the marker: a mouse's selection, as it grows. */
+  let growing = false;
   // Once a frame, however often the selection or the page changes.
   const remark = () => {
     marking ||= requestAnimationFrame(() => {
       marking = 0;
       mark();
+
+      if (growing) {
+        growing = false;
+        check();
+      }
     });
   };
+  // The page laid out again (the window resized, an image or a font come in): the marker
+  // and the menu with it.
+  const relayout = () => {
+    remark();
 
-  new ResizeObserver(remark).observe(main);
+    if (!menu.hidden) {
+      place();
+    }
+  };
+
+  new ResizeObserver(relayout).observe(main);
+  // A font come in sets the lines anew, the page's size or not.
+  document.fonts.addEventListener("loadingdone", relayout);
 
   if (asked) {
-    arrive(asked).catch(() => {});
+    arrive(asked, hush).catch(() => {});
   }
 
   document.addEventListener("selectionchange", () => {
@@ -783,7 +906,7 @@ if (menu && main) {
     clearTimeout(timer);
 
     if (dragging) {
-      check();
+      growing = true;
     }
     else if (!pressed) {
       timer = window.setTimeout(check, SETTLE);
@@ -860,15 +983,9 @@ if (menu && main) {
     }
   });
 
-  addEventListener("resize", () => {
-    remark();
-
-    // The page reflows under the pointer: the menu goes back under the selection's end.
-    if (!menu.hidden) {
-      pointer = null;
-      place();
-    }
-  });
+  // The window, as well as the page: its height decides whether the menu fits under the
+  // selection.
+  addEventListener("resize", relayout);
 
   addEventListener("keydown", (event) => {
     if (menu.hidden) {

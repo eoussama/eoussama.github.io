@@ -166,11 +166,16 @@ body::after {
   background: transparent;
 }
 
-/* The passage a link from elsewhere points to (#:~:text=, as a browser's own "Copy link
-   to highlight" writes it), as the browser marks it: in the selection's color. The
-   site's own links select theirs (lib/quote-link.ts). Opened in Chrome, the page stands
-   still for it (Base.astro); elsewhere, a first visit's text rising in takes the mark
-   away as it settles. */
+/* Boxes that scroll on their own keep it (scripts/quote.ts, SCROLLS). */
+:root[data-marking] main :is(pre, .table-box, .math-block) ::selection {
+  background: var(--sel);
+}
+
+/* The passage a browser's own link points to (#:~:text=, as "Copy link to highlight"
+   writes it), as the browser marks it: in the selection's color. Chrome lets the page
+   read it, which then selects it as its own links' (scripts/quote.ts), and this mark
+   gives way; elsewhere it stays, and a first visit's text rising in takes it away as it
+   settles. */
 ::target-text {
   background: var(--sel);
   color: var(--ink);
@@ -4545,22 +4550,6 @@ button.chip {
   pointer-events: none;
 }
 
-/* The selection as a marker leaves it, over the text and taking it in (--sel-blend), so
-   the text stays as it is under its ink; under the menu. Drawn on the page from its
-   corner. */
-.qt-mark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 4;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  fill: var(--sel);
-  pointer-events: none;
-  mix-blend-mode: var(--sel-blend);
-}
-
 /* Coming out of the selection, the script moving it: only its fading in is the sheet's. */
 @keyframes qt-in {
   from {
@@ -4568,7 +4557,9 @@ button.chip {
   }
 }
 
-/* Drawn from the menu's corner, up to the selection. */
+/* Drawn in the selection's color from a corner: the marker's strokes from the page's,
+   the neck from the menu's, up to the selection. */
+.qt-mark,
 .qt-neck {
   position: absolute;
   top: 0;
@@ -4580,6 +4571,18 @@ button.chip {
   pointer-events: none;
 }
 
+/* Over the text and taking it in (--sel-blend), so the text stays as it is under its
+   ink; under the menu. */
+.qt-mark {
+  z-index: 4;
+  mix-blend-mode: var(--sel-blend);
+}
+
+/* Outside the page, which the drawer fades and moves aside as it opens: away with it. */
+:root[data-open] .qt-mark {
+  visibility: hidden;
+}
+
 .qt-bar,
 .qt-fmts {
   display: flex;
@@ -4587,19 +4590,18 @@ button.chip {
   background: var(--bg);
 }
 
-/* Over the neck, and drawn out from its top, where the neck meets it. */
+/* Over the neck, and drawn out from its top, where the neck meets it. Hanging from the
+   selection, a drop of it; above it, with no room under it, a pill of the page's own. */
 .qt-bar {
   position: relative;
   padding: 2px;
-  border-color: transparent;
   border-radius: 999px;
-  background: var(--sel);
   transform-origin: 50% 0;
 }
 
-.qt[data-above] .qt-bar {
-  border-color: var(--line);
-  background: var(--bg);
+.qt:not([data-above]) .qt-bar {
+  border-color: transparent;
+  background: var(--sel);
 }
 
 .qt-fmts {
