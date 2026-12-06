@@ -158,7 +158,9 @@ function reveal(): () => void {
   }
 
   const units: Unit[] = [];
-  const texts: { orig: Text; span: HTMLElement }[] = [];
+  // The page's own text, and the words that stand in for it; where a link is held
+  // together with the punctuation after it (see joins), that punctuation's box too.
+  const texts: { orig: Text; span: HTMLElement; mark?: HTMLElement }[] = [];
   // Links held together with the punctuation after them (see joins).
   const groups: HTMLElement[] = [];
   const anims = new Set<Animation>();
@@ -710,9 +712,10 @@ function reveal(): () => void {
 
         const boxes = document.createElement("span");
         const span = boxed(node.nodeValue ?? "", boxes);
+        const line: (typeof texts)[number] = { orig: node, span };
 
         node.parentNode!.replaceChild(span, node);
-        texts.push({ orig: node, span });
+        texts.push(line);
 
         // The next look picks up after the text's box, the text itself gone from the page.
         if (from === node) {
@@ -867,6 +870,7 @@ function reveal(): () => void {
           mark.setAttribute("aria-hidden", "true");
           group.append(mark);
           groups.push(group);
+          line.mark = mark;
         }
       });
 
@@ -1302,22 +1306,25 @@ function reveal(): () => void {
 
   /**
    * Where a point in a line's words is in the line's own text, put back in its place:
-   * the same number of characters in. A point outside the words stays as it is.
+   * the same number of characters in, counted from the punctuation held with a link
+   * before it, where there is some. A point outside the words stays as it is.
    *
    * @param node - The point's node
    * @param offset - Its offset in it
    * @returns The same point, in the line's own text
    */
   function home(node: Node, offset: number): [Node, number] {
-    const line = texts.find(({ span }) => span.contains(node));
+    const line = texts.find(({ span, mark }) => span.contains(node) || mark?.contains(node));
 
     if (!line) {
       return [node, offset];
     }
 
+    // The punctuation's box ends its group, just before the words: what lies between
+    // them is the line's own text, in order.
     const before = document.createRange();
 
-    before.setStart(line.span, 0);
+    before.setStart(line.mark ?? line.span, 0);
     before.setEnd(node, offset);
 
     return [line.orig, Math.min(before.toString().length, line.orig.length)];
@@ -1358,8 +1365,8 @@ function reveal(): () => void {
         // Text selected meanwhile (the press that settled the entrance began it) is kept:
         // each end, in a line's words, goes to the same place in the line's own text.
         const selection = getSelection();
-        const kept = selection && selection.rangeCount && !selection.isCollapsed
-          ? [home(selection.anchorNode!, selection.anchorOffset), home(selection.focusNode!, selection.focusOffset)]
+        const kept = selection && !selection.isCollapsed
+          ? [...home(selection.anchorNode!, selection.anchorOffset), ...home(selection.focusNode!, selection.focusOffset)] as const
           : null;
 
         texts.forEach(({ orig, span }) => span.parentNode?.replaceChild(orig, span));
@@ -1368,8 +1375,8 @@ function reveal(): () => void {
           group.remove();
         });
 
-        if (kept) {
-          selection!.setBaseAndExtent(kept[0]![0], kept[0]![1], kept[1]![0], kept[1]![1]);
+        if (selection && kept) {
+          selection.setBaseAndExtent(...kept);
         }
 
         const moved = anchor ? anchor.block.getBoundingClientRect().top - anchor.top : 0;
