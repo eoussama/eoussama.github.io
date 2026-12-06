@@ -176,17 +176,44 @@ function showFormats(open: boolean) {
 /**
  * The selection, where it is in the page's own text, in one piece: the marker and the
  * menu are for it alone. Text selected in a field is the field's own, wherever the
- * browser says the selection is (Chrome, at the field's parent).
+ * browser says the selection is (Chrome, at the field's parent). Firefox cuts a
+ * selection into ranges around what can't be selected (a note that comes and goes with
+ * the pointer): one piece still, where nothing seen lies between them; its several
+ * ranges chosen at once (a table's cells, Ctrl and a drag) keep its own mark.
  *
- * @returns The selection, or null where there is none in the page's text
+ * @returns The selection's range, from its first range's start to its last's end, or
+ * null where there is none in the page's text
  */
-function ownSelection(): Selection | null {
+function ownRange(): Range | null {
   const selection = getSelection();
 
-  // Firefox's several ranges at once (a table's cells, Ctrl and a drag) keep its own mark.
-  return selection?.rangeCount === 1 && selection.toString().trim() && !document.activeElement?.matches(FIELDS) && inText(selection.anchorNode) && inText(selection.focusNode)
-    ? selection
-    : null;
+  if (!selection?.rangeCount || !selection.toString().trim() || document.activeElement?.matches(FIELDS)) {
+    return null;
+  }
+
+  const whole = selection.getRangeAt(0).cloneRange();
+
+  for (let index = 1; index < selection.rangeCount; index++) {
+    const next = selection.getRangeAt(index);
+
+    // In the order they were made, not the page's: only a range after the last joins it.
+    if (whole.comparePoint(next.startContainer, next.startOffset) < 0) {
+      return null;
+    }
+
+    const between = document.createRange();
+
+    between.setStart(whole.endContainer, whole.endOffset);
+    between.setEnd(next.startContainer, next.startOffset);
+
+    if (seenIn(between)) {
+      return null;
+    }
+
+    whole.setEnd(next.endContainer, next.endOffset);
+  }
+
+  return inText(whole.startContainer) && inText(whole.endContainer) ? whole : null;
 }
 
 /**
@@ -200,11 +227,79 @@ function tenth(value: number): number {
 }
 
 /**
+ * Whether an element, or one it is in, keeps out of selections (a note that comes and
+ * goes with the pointer), asked once per element of a measure: many share their
+ * ancestors. Safari before its unprefixed property says so only prefixed.
+ *
+ * @param element - The element
+ * @param known - What is known of elements already
+ * @returns Whether it does
+ */
+function unselectable(element: Element | null, known: Map<Element, boolean>): boolean {
+  if (!element || element === main) {
+    return false;
+  }
+
+  let answer = known.get(element);
+
+  if (answer === undefined) {
+    const style = getComputedStyle(element);
+
+    answer = (style.userSelect || style.getPropertyValue("-webkit-user-select")) === "none" || unselectable(element.parentElement, known);
+    known.set(element, answer);
+  }
+
+  return answer;
+}
+
+/**
+ * Whether an element's text shows as selected: not a screen reader's alone (clipped out
+ * of sight, its box still as wide as its words), nor hidden, nor faded out (drawn again
+ * once it has come in), nor kept out of selections.
+ *
+ * @param element - The element
+ * @param known - What is known of elements already, as to selections
+ * @returns Whether its text shows selected
+ */
+function seen(element: Element, known: Map<Element, boolean>): boolean {
+  return !element.closest(".sr")
+    && element.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false
+    && !unselectable(element, known);
+}
+
+/**
+ * Whether a range holds any text a reader sees: code, a table, a button's words
+ * included, which the marker leaves to the browser, but not what can't be selected, nor
+ * what is hidden or faded out.
+ *
+ * @param at - The range
+ * @returns Whether it does
+ */
+function seenIn(at: Range): boolean {
+  const walker = document.createTreeWalker(at.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+  const known = new Map<Element, boolean>();
+
+  walker.currentNode = at.startContainer;
+
+  for (let node = at.startContainer instanceof Text ? at.startContainer : walker.nextNode(); node; node = walker.nextNode()) {
+    if (at.comparePoint(node, 0) > 0) {
+      return false;
+    }
+
+    if (node instanceof Text && node.parentElement && node.data.trim() && at.intersectsNode(node) && seen(node.parentElement, known)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * The lines of a range's text on the page, each from where the range starts on it to
  * where it ends, as tall as its letters. Its text alone, the page's own: an element
  * wholly in the range would stand for all its lines at once, and a button's words, a
- * field's, a screen reader's or a box's that scrolls on its own aren't marked. Only the
- * range's own text is walked, from where it starts to where it ends.
+ * field's, a box's that scrolls on its own, or text not seen selected (seen) aren't
+ * marked. Only the range's own text is walked, from where it starts to where it ends.
  *
  * @param at - The range
  * @returns Its lines, in order
@@ -213,6 +308,9 @@ function linesOf(at: Range): Line[] {
   const lines: Line[] = [];
   const walker = document.createTreeWalker(at.commonAncestorContainer, NodeFilter.SHOW_TEXT);
   const part = document.createRange();
+  // Asked once per element: most of a selection's text is in a few.
+  const shows = new Map<Element, boolean>();
+  const known = new Map<Element, boolean>();
 
   walker.currentNode = at.startContainer;
 
@@ -221,7 +319,20 @@ function linesOf(at: Range): Line[] {
       break;
     }
 
-    if (!(node instanceof Text) || !node.data.trim() || !at.intersectsNode(node) || !inText(node) || node.parentElement?.closest(SCROLLS)) {
+    const element = node.parentElement;
+
+    if (!(node instanceof Text) || !element || !node.data.trim() || !at.intersectsNode(node) || !inText(node) || element.closest(SCROLLS)) {
+      continue;
+    }
+
+    let shown = shows.get(element);
+
+    if (shown === undefined) {
+      shown = seen(element, known);
+      shows.set(element, shown);
+    }
+
+    if (!shown) {
       continue;
     }
 
@@ -316,13 +427,14 @@ function strokePath(line: Line): string {
  * Marks the selection as a marker would, where it is in the page's own text; the
  * browser's own mark, where it isn't. Its strokes are drawn again only where they
  * change, and their ink grained only as far as they go.
+ *
+ * @param own - The selection's range in the page's text, where it is already known
  */
-function mark() {
-  const selection = ownSelection();
-  const marked = selection ? linesOf(selection.getRangeAt(0)) : [];
+function mark(own = ownRange()) {
+  const marked = own ? linesOf(own) : [];
   const strokes = marked.map(strokePath).join("");
 
-  document.documentElement.toggleAttribute("data-marking", !!selection);
+  document.documentElement.toggleAttribute("data-marking", !!own);
 
   if (!ink || ink.getAttribute("d") === strokes) {
     return;
@@ -600,11 +712,13 @@ function place(jump = false) {
   }
 }
 
-/** Shows the menu for the selection, or hides it where there is none in the page's text. */
-function check() {
-  const selection = ownSelection();
-
-  if (!menu || !selection) {
+/**
+ * Shows the menu for the selection, or hides it where there is none in the page's text.
+ *
+ * @param own - The selection's range in the page's text, where it is already known
+ */
+function check(own = ownRange()) {
+  if (!menu || !own) {
     if (!engaged) {
       hide();
     }
@@ -614,7 +728,7 @@ function check() {
 
   const fresh = menu.hidden === true;
 
-  range = selection.getRangeAt(0).cloneRange();
+  range = own;
   engaged = false;
   unsay();
   showFormats(false);
@@ -875,11 +989,15 @@ if (menu && main) {
   const remark = () => {
     marking ||= requestAnimationFrame(() => {
       marking = 0;
-      mark();
+
+      // Found once for the two.
+      const own = ownRange();
+
+      mark(own);
 
       if (growing) {
         growing = false;
-        check();
+        check(own);
       }
     });
   };
@@ -894,6 +1012,18 @@ if (menu && main) {
   };
 
   new ResizeObserver(relayout).observe(main);
+  // Text faded out isn't marked, nor hung from (seen): once it has come in, it is. Only
+  // while there is a mark, and only for what fades, not every link's hover.
+  main.addEventListener("animationend", () => {
+    if (document.documentElement.hasAttribute("data-marking")) {
+      relayout();
+    }
+  });
+  main.addEventListener("transitionend", (event) => {
+    if (document.documentElement.hasAttribute("data-marking") && (event.propertyName === "opacity" || event.propertyName === "visibility")) {
+      relayout();
+    }
+  });
   // A font come in sets the lines anew, the page's size or not.
   document.fonts.addEventListener("loadingdone", relayout);
 

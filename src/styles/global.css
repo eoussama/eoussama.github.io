@@ -2706,6 +2706,10 @@ a[data-loading] > .lk-ic,
   opacity: 0;
   transform: translateX(-8px);
   pointer-events: none;
+  /* Shown only while its item is pointed at: a selection across the list passes it by,
+     rather than take in words that come and go with the pointer. */
+  -webkit-user-select: none;
+  user-select: none;
   transition:
     opacity 110ms linear,
     transform var(--fast) var(--ease);
