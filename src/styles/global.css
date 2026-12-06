@@ -4145,6 +4145,16 @@ html {
   transform: rotate(-45deg);
 }
 
+/* The way in from the arrow: pointing anywhere between it and the name is pointing at
+   the link, rather than at a gap the arrow and the name both light up beside. */
+.crumb::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -28px;
+  width: 28px;
+}
+
 .crumb:hover::before,
 .crumb:focus-visible::before {
   opacity: 1;
@@ -4174,6 +4184,11 @@ html {
 
   .crumb::before {
     inset-inline-start: 2px;
+  }
+
+  /* The arrow inside the link here: nothing between them to reach over. */
+  .crumb::after {
+    content: none;
   }
 }
 
