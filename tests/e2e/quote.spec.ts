@@ -88,6 +88,55 @@ test("a post's selected text copies a link to it, and the post's citation", asyn
   await expect.poll(() => copied(page)).toBe("Essamadi, O. (2023, December 17). Autocomplete is prediction. https://ouss.es/p/posts/autocomplete-is-prediction/");
 });
 
+test("a mouse's selection has the menu as it is made, which goes along under the pointer over it, and back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A phone has no pointer to hover with.");
+
+  await page.goto("/p/posts/autocomplete-is-prediction/");
+
+  // The paragraph's first line.
+  const line = await page.locator(".prose p").nth(3).evaluate((element) => {
+    element.scrollIntoView({ block: "center" });
+
+    const range = document.createRange();
+
+    range.selectNodeContents(element);
+
+    const { left, top, bottom } = [...range.getClientRects()].find(rect => rect.width > 0)!;
+
+    return { left, y: (top + bottom) / 2 };
+  });
+  const menu = page.locator(".qt");
+  // How far the menu's middle is from a point across the window.
+  const off = (x: number) => menu.evaluate((element, at) => {
+    const box = element.getBoundingClientRect();
+
+    return Math.abs(box.left + box.width / 2 - at);
+  }, x);
+
+  await page.mouse.move(line.left + 2, line.y);
+  await page.mouse.down();
+  await page.mouse.move(line.left + 300, line.y, { steps: 5 });
+  await expect(menu).toBeVisible();
+  // Out of the way of the selection still being made.
+  await expect(menu).toHaveCSS("pointer-events", "none");
+  await page.mouse.up();
+  await expect(menu).toHaveCSS("pointer-events", "auto");
+
+  await page.mouse.move(line.left + 100, line.y);
+  await expect.poll(() => off(line.left + 100)).toBeLessThan(2);
+
+  // Off the selection, back to the middle of its end.
+  const middle = await page.evaluate(() => {
+    const rects = getSelection()!.getRangeAt(0).getClientRects();
+    const end = rects[rects.length - 1]!;
+
+    return (end.left + end.right) / 2;
+  });
+
+  await page.mouse.move(line.left + 100, line.y - 150);
+  await expect.poll(() => off(middle)).toBeLessThan(2);
+});
+
 test.describe("a link to a passage, for a visitor in another language", () => {
   test.use({ locale: "fr-FR" });
 
@@ -102,7 +151,7 @@ test.describe("a link to a passage, on a first visit with motion", () => {
   // The text rises in on a first visit, taking its words apart: not on a link to a passage.
   test.use({ reducedMotion: "no-preference" });
 
-  test("opens the page on it, selected, its text standing still", async ({ page }) => {
+  test("opens the page on it, selected and marked, with its menu, its text standing still", async ({ page }) => {
     await page.goto("/p/posts/agentic-coding/?quote=any+cheaper+is+everything+around+the");
     await expect(page.locator("html")).not.toHaveAttribute("data-rv");
     await expect(page.locator(".prose .rv-w")).toHaveCount(0);
@@ -112,10 +161,32 @@ test.describe("a link to a passage, on a first visit with motion", () => {
 
       return box.top > 0 && box.bottom < innerHeight;
     })).toBe(true);
-    // Selected for the reader to see, not to share again: no menu until they select.
-    await settled(page);
-    await expect(page.locator(".qt")).toBeHidden();
+    // As if just selected.
+    await expect(page.locator("html")).toHaveAttribute("data-marking", "");
+    await expect(page.locator(".qt")).toBeVisible();
   });
+});
+
+test("a browser's own link to a passage opens the page on it, selected, in Chrome, which lets the page read it", async ({ page }) => {
+  await page.goto("/p/posts/autocomplete-is-prediction/#autocomplete-thanks-to-statistics:~:text=problem%20is%20that%20counting");
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("problem is that counting");
+  await expect(page.locator(".qt")).toBeVisible();
+});
+
+test("selected text in the page's own is marked as a marker would, and the browser's mark put away", async ({ page }) => {
+  await page.goto("/p/posts/autocomplete-is-prediction/");
+  await select(page, ".prose p:nth-of-type(4)");
+
+  const html = page.locator("html");
+  const strokes = page.locator(".qt-mark path");
+
+  await expect(html).toHaveAttribute("data-marking", "");
+  await expect(strokes).toHaveAttribute("d", /^M/);
+
+  // Not the header's: the browser marks that.
+  await select(page, ".crumb");
+  await expect(html).not.toHaveAttribute("data-marking");
+  await expect(strokes).toHaveAttribute("d", "");
 });
 
 test("a project's selected text copies a link, with no citation, and the header's has no menu", async ({ page }) => {

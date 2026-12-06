@@ -13,6 +13,9 @@
   --ul: var(--lg-acc);
   --soft: #e4dff8;
   --sel: #d5ccf7;
+  /* How the marker over selected text takes the page under it (.qt-mark): its color on
+     the paper, the text as it is. */
+  --sel-blend: darken;
   --line: rgba(30, 34, 48, 0.16);
   /* The logo: the ink, with a lavender crescent. */
   --lg-a: var(--ink);
@@ -53,6 +56,7 @@
   --ul: var(--acc);
   --soft: #2e2a4f;
   --sel: #4a4283;
+  --sel-blend: lighten;
   --line: rgba(236, 234, 243, 0.18);
   --lg-acc: #b8aef5;
   /* A faint grain: soft-light on the dark ground picks out its every fleck, and any
@@ -151,10 +155,15 @@ body::after {
   opacity: var(--paper-b);
 }
 
-/* Selected text in the site's lavender, not the browser's blue. */
+/* Selected text in the site's lavender, not the browser's blue. In the page's own text,
+   a marker's stroke draws it instead (.qt-mark), the browser's mark put away. */
 ::selection {
   background: var(--sel);
   color: var(--ink);
+}
+
+:root[data-marking] main ::selection {
+  background: transparent;
 }
 
 /* The passage a link from elsewhere points to (#:~:text=, as a browser's own "Copy link
@@ -165,6 +174,12 @@ body::after {
 ::target-text {
   background: var(--sel);
   color: var(--ink);
+}
+
+/* Chrome's own, once the page has selected the passage itself (scripts/quote.ts). */
+:root[data-quoted] ::target-text {
+  background: transparent;
+  color: inherit;
 }
 
 button {
@@ -4509,10 +4524,15 @@ button.chip {
 /*
  * Under a selection in the page's text: a pill of buttons, "Copy link" and, on a post,
  * "Cite", whose formats open in a panel below, as the header's menus do. On the page,
- * above its text, below what opens over it (the drawer's veil).
+ * above its text, below what opens over it (the drawer's veil). Moved from the page's
+ * corner (translate), on a spring; while a selection is being made under it, out of its
+ * way (data-drag). Its pill is a drop of the selection, in its color, hanging from it by
+ * a neck (.qt-neck); above the selection, with no room under it, a pill of the page's own.
  */
 .qt {
   position: absolute;
+  top: 0;
+  left: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -4521,11 +4541,43 @@ button.chip {
   animation: qt-in 120ms var(--ease);
 }
 
+.qt[data-drag] {
+  pointer-events: none;
+}
+
+/* The selection as a marker leaves it, over the text and taking it in (--sel-blend), so
+   the text stays as it is under its ink; under the menu. Drawn on the page from its
+   corner. */
+.qt-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: var(--sel);
+  pointer-events: none;
+  mix-blend-mode: var(--sel-blend);
+}
+
+/* Coming out of the selection, the script moving it: only its fading in is the sheet's. */
 @keyframes qt-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
   }
+}
+
+/* Drawn from the menu's corner, up to the selection. */
+.qt-neck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: var(--sel);
+  pointer-events: none;
 }
 
 .qt-bar,
@@ -4535,9 +4587,19 @@ button.chip {
   background: var(--bg);
 }
 
+/* Over the neck, and drawn out from its top, where the neck meets it. */
 .qt-bar {
+  position: relative;
   padding: 2px;
+  border-color: transparent;
   border-radius: 999px;
+  background: var(--sel);
+  transform-origin: 50% 0;
+}
+
+.qt[data-above] .qt-bar {
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .qt-fmts {
@@ -4550,13 +4612,13 @@ button.chip {
 .qt-b {
   width: 28px;
   height: 28px;
+  color: var(--ink);
 }
 
 .qt-b:hover,
 .qt-b:focus-visible,
 .qt-b[aria-expanded="true"] {
-  background: var(--soft);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .qt-b[data-done=""] {
@@ -6304,6 +6366,7 @@ a.anchor .rv-i,
   .ck,
   .consent,
   .qt,
+  .qt-mark,
   .foot,
   .chips-more {
     display: none !important;

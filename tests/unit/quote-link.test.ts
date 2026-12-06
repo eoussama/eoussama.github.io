@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { askedPassage, QUOTE, quoteLink } from "~/lib/quote-link";
+import { askedPassage, directivePassage, QUOTE, quoteLink } from "~/lib/quote-link";
 
 
 
@@ -44,5 +44,21 @@ describe("quote-link", () => {
     expect(askedPassage("?quote=")).toBeNull();
     expect(askedPassage("")).toBeNull();
     expect(askedPassage("?misquote=faster")).toBeNull();
+  });
+
+  it("reads the passage a browser's own link asks for, each of its parts", () => {
+    expect(directivePassage(`${PAGE}?quote#section:~:text=problem%20is%20that%20counting`)).toEqual({ textStart: "problem is that counting", textEnd: "", prefix: "", suffix: "" });
+    expect(directivePassage(`${PAGE}#:~:text=x%2Dy-,a%2C%20b,c%20%26%20d,-e`)).toEqual({ prefix: "x-y", textStart: "a, b", textEnd: "c & d", suffix: "e" });
+    // The first text directive, after any other.
+    expect(directivePassage(`${PAGE}#:~:note=1&text=first&text=second`)).toEqual({ textStart: "first", textEnd: "", prefix: "", suffix: "" });
+  });
+
+  it("reads none where a browser's link asks for none, or can't be read", () => {
+    expect(directivePassage(PAGE)).toBeNull();
+    expect(directivePassage(`${PAGE}#section`)).toBeNull();
+    expect(directivePassage(`${PAGE}#:~:note=1`)).toBeNull();
+    expect(directivePassage(`${PAGE}#:~:text=`)).toBeNull();
+    expect(directivePassage(`${PAGE}#:~:text=a,b,c`)).toBeNull();
+    expect(directivePassage(`${PAGE}#:~:text=100%`)).toBeNull();
   });
 });

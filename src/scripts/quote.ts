@@ -2,7 +2,7 @@ import type { TextFragment } from "~/lib/quote-link";
 
 import { tryCatch } from "@eoussama/core";
 
-import { askedPassage, quoteLink } from "~/lib/quote-link";
+import { askedPassage, directivePassage, quoteLink } from "~/lib/quote-link";
 
 import { track } from "./analytics";
 import { once } from "./once";
@@ -10,19 +10,29 @@ import { once } from "./once";
 
 
 /*
- * The menu over selected text (Quote.astro). Once a selection in the page's own text
- * settles, a small menu shows under it: "Copy link" puts a link to the passage on the
- * clipboard, which opens the page on it, selected (lib/quote-link.ts); on a post, "Cite"
- * opens its citation's formats, each copied as it is (lib/cite.ts).
+ * The menu over selected text (Quote.astro). A small menu shows under a selection in the
+ * page's own text, as soon as a mouse starts one, once it settles otherwise: "Copy link"
+ * puts a link to the passage on the clipboard, which opens the page on it, selected
+ * (lib/quote-link.ts); on a post, "Cite" opens its citation's formats, each copied as it
+ * is (lib/cite.ts).
+ *
+ * The selection itself, in the page's own text, is drawn as a marker leaves it (mark):
+ * a stroke over each line, its edges not quite straight nor even, its ink grained, the
+ * browser's own mark put away (data-marking). The menu hangs from it as a drop of it, in
+ * its color, touching it, and comes out of it as it shows. On a spring, it slides along
+ * under the pointer while the pointer is over the selection, under the lowest of its
+ * lines there, going up where the last one stops short, then back; where it meets the
+ * selection, liquid draws out into a neck as the two pull apart, and snaps once drawn
+ * too far. On its way down to the menu, the pointer leaves it where it is.
  *
  * The passage is named by Google's text fragment generator, loaded the first time the
  * menu shows. A selection outside the page's text (the header, a menu, a field) has no
  * menu. The menu keeps the selection: pressing its buttons doesn't clear it, and what it
  * copies is the selection as it was when it showed.
  *
- * Opened from such a link, the page finds the passage with the same library's matcher,
- * selects it, as it was when it was shared, and brings it into view. The menu stays
- * away from it: it shows again for what the reader selects.
+ * Opened from such a link, or from a browser's own where Chrome lets it be read, the page
+ * finds the passage with the same library's matcher, selects it, as it was when it was
+ * shared, and brings it into view, marked and with its menu, as if just selected.
  */
 
 // Found by their classes and attributes: an id could be a heading's, made from its words.
@@ -32,6 +42,9 @@ const main = document.querySelector<HTMLElement>("main");
 const linkButton = menu?.querySelector<HTMLButtonElement>("[data-quote-link]");
 const citeButton = menu?.querySelector<HTMLButtonElement>("[data-quote-cite]");
 const formats = menu?.querySelector<HTMLElement>(".qt-fmts");
+const pill = menu?.querySelector<HTMLElement>(".qt-bar");
+const neck = menu?.querySelector<SVGPathElement>(".qt-neck path");
+const ink = document.querySelector<SVGPathElement>(".qt-mark path");
 
 /** How long a selection rests before the menu shows, and how long "copied" shows. */
 const SETTLE = 250;
@@ -40,6 +53,39 @@ const DONE = 1600;
 /** Where text is typed: a selection in it, or focus on it, is the field's own. */
 const FIELDS = "input, textarea, select, [contenteditable]";
 
+/** How far the menu keeps from the window's edges, and from a selection it sits above. */
+const EDGE = 8;
+
+/** How far a marker's stroke reaches over a line's letters, and under them. */
+const INK_OVER = 1;
+const INK_UNDER = 2;
+
+/**
+ * The menu's spring: how hard it pulls, and how much it holds back, a little short of
+ * enough for it to settle without going past.
+ */
+const STIFFNESS = 400;
+const DAMPING = 24;
+
+/** The spring of the neck's root on the selection: softer, so it trails the menu, and just enough held back not to go past. */
+const ROOT_STIFFNESS = 200;
+const ROOT_DAMPING = 28;
+
+/**
+ * Where the drop meets the selection: how far past the pill's sides the fillets reach
+ * along the selection's edge, touching; drawn apart, how wide the neck is at its
+ * narrowest, how much wider where it leaves the selection, and how long it may be drawn
+ * out before it snaps.
+ */
+const FILLET = 8;
+const WAIST = 12;
+const FLARE = 20;
+const SNAP = 28;
+/** How far behind the menu the neck's root may trail, along the selection's edge. */
+const LAG = 12;
+
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
 const loadGenerator = once(() => import("text-fragments-polyfill/dist/fragment-generation-utils.js").then((module) => {
   // A long page takes it longer than its own half second to make a passage unique.
   module.setTimeout(1500);
@@ -47,13 +93,33 @@ const loadGenerator = once(() => import("text-fragments-polyfill/dist/fragment-g
   return module;
 }));
 
-/** The selection the menu shows for, as it was then. */
+/** A line of selected text on the page: how far across it goes, and its letters' top and bottom. */
+type Line = { left: number; right: number; top: number; bottom: number };
+
+/** The selection the menu shows for, as it was then, and its lines. */
 let range: Range | null = null;
+let lines: Line[] = [];
 let pressed = false;
+/** Whether a mouse or a pen is down, making a selection the menu shows for as it grows. */
+let dragging = false;
+/** Where a mouse or a pen is, in the window: null for a touch, or out of the window. */
+let pointer: { x: number; y: number } | null = null;
+/** Where the menu is on the page, how fast it is going, and where it is headed. */
+const spring = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+/** Whether where it is headed is to be worked out again, the pointer or the page having moved. */
+let stale = false;
+/** The line the menu hangs from: its stroke's bottom edge on the page, and how far along it nothing selected lies under it. */
+const edge = { left: 0, right: 0, y: 0 };
+/** Where the neck leaves the selection's edge, on the page, on a spring of its own. */
+const root = { x: 0, vx: 0 };
+/** The menu's pill: where its middle is across the menu, and its size. */
+const bar = { middle: 0, width: 0, height: 0 };
+/** Whether the menu is above the selection, with no room under it: with no neck then. */
+let above = false;
+let frame = 0;
+let last = 0;
 /** Whether the menu was pressed since it showed: the selection a press on it clears (a touch screen's does), it keeps showing for. */
 let engaged = false;
-/** The passage the page was opened on, selected, as long as it stays so. */
-let given: Range | null = null;
 let timer = 0;
 let doneTimer = 0;
 
@@ -95,30 +161,355 @@ function showFormats(open: boolean) {
 }
 
 /**
- * Sets the menu under the selection's end, centered on it and kept in the window, clear
- * of its scrollbar; above it where there is no room below. Under, as a phone's own menu
- * sits above a selection.
+ * The lines of a range's text on the page, each from where the range starts on it to
+ * where it ends, as tall as its letters. Its text alone, the page's own: an element
+ * wholly in the range would stand for all its lines at once, and a button's words, a
+ * field's or a screen reader's aren't marked.
+ *
+ * @param at - The range
+ * @returns Its lines, in order
  */
-function place() {
+function linesOf(at: Range): Line[] {
+  const lines: Line[] = [];
+  const within = at.commonAncestorContainer;
+  const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+  const part = document.createRange();
+
+  for (let node = within instanceof Text ? within : walker.nextNode(); node; node = walker.nextNode()) {
+    if (!(node instanceof Text) || !node.data.trim() || !at.intersectsNode(node) || !inText(node)) {
+      continue;
+    }
+
+    part.selectNodeContents(node);
+
+    if (node === at.startContainer) {
+      part.setStart(node, at.startOffset);
+    }
+
+    if (node === at.endContainer) {
+      part.setEnd(node, at.endOffset);
+    }
+
+    for (const rect of part.getClientRects()) {
+      if (rect.width < 2 || rect.height < 4) {
+        continue;
+      }
+
+      const box = { left: rect.left + scrollX, right: rect.right + scrollX, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      const middle = (box.top + box.bottom) / 2;
+      const line = lines.find(other => middle > other.top && middle < other.bottom);
+
+      if (line) {
+        Object.assign(line, { left: Math.min(line.left, box.left), right: Math.max(line.right, box.right), top: Math.min(line.top, box.top), bottom: Math.max(line.bottom, box.bottom) });
+      }
+      else {
+        lines.push(box);
+      }
+    }
+  }
+
+  return lines;
+}
+
+/**
+ * A number from -1 to 1 that wanders smoothly along the page, the same at the same place
+ * each time: a stroke keeps its shape as the selection grows.
+ *
+ * @param x - Where along the page
+ * @param seed - Which wander
+ * @returns It, there
+ */
+function wander(x: number, seed: number): number {
+  const at = x / 37;
+  const step = Math.floor(at);
+  const ease = (at - step) ** 2 * (3 - 2 * (at - step));
+  const pick = (n: number) => {
+    const value = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453;
+
+    return (value - Math.floor(value)) * 2 - 1;
+  };
+
+  return pick(step) + (pick(step + 1) - pick(step)) * ease;
+}
+
+/**
+ * A marker's stroke over a line, as a hand leaves it: its edges not quite straight, nor
+ * as far apart all along, its ends cut on a slant by the marker's tip, the whole a
+ * little off level. The ink's own grain is the sheet's (#qt-ink).
+ *
+ * @param line - The line
+ * @returns The stroke's path, on the page
+ */
+function strokePath(line: Line): string {
+  const seed = Math.round(line.top);
+  const left = line.left - 2;
+  const right = line.right + 2;
+  const rise = wander(seed, 1) * 1.2 / Math.max(right - left, 1);
+  const top = (x: number) => line.top - INK_OVER + wander(x, seed) * 1.2 + (x - left) * rise;
+  const bottom = (x: number) => line.bottom + INK_UNDER + wander(x, seed + 5) * 1.5 + (x - left) * rise;
+  const n = (value: number) => Math.round(value * 10) / 10;
+  const xs: number[] = [];
+
+  for (let x = left + 3; x < right - 3; x += 8) {
+    xs.push(x);
+  }
+
+  xs.push(right - 3);
+
+  const over = xs.map(x => `L${n(x)} ${n(top(x))}`).join("");
+  const under = xs.toReversed().map(x => `L${n(x)} ${n(bottom(x))}`).join("");
+  const middle = (line.top + line.bottom) / 2;
+
+  return `M${n(left + 1)} ${n(top(left) + 1)}${over}`
+    + `Q${n(right + 1)} ${n(middle)} ${n(right - 1)} ${n(bottom(right))}${under}`
+    + `Q${n(left - 2)} ${n(middle)} ${n(left + 1)} ${n(top(left) + 1)}Z`;
+}
+
+/** Marks the selection as a marker would, where it is in the page's own text; the browser's own mark, where it isn't. */
+function mark() {
+  const selection = getSelection();
+  const marks = !!selection?.toString().trim() && !document.activeElement?.matches(FIELDS) && inText(selection.anchorNode) && inText(selection.focusNode);
+
+  document.documentElement.toggleAttribute("data-marking", marks);
+  ink?.setAttribute("d", marks ? linesOf(selection!.getRangeAt(0)).map(strokePath).join("") : "");
+}
+
+/**
+ * Works out where the menu is headed: hanging under the selection's last line, in its
+ * middle; while the pointer is over the selection, under the pointer, from the lowest of
+ * its lines there, so it goes up where the last line stops short; where it is while the
+ * pointer is on it, or on its way down to it. Kept in the window, clear of its scrollbar;
+ * above the line where there is no room under it. Under, as a phone's own menu sits
+ * above a selection.
+ *
+ * @param shown - Whether it already shows, where the pointer may be on its way to it
+ * @param across - Whether only where along the selection is worked out, the selection's
+ * lines and whether under or above them kept: as the pointer moves, or the page under it,
+ * which would otherwise send it over the selection and back as the page scrolls
+ */
+function aim(shown = true, across = false) {
   if (!menu || !range) {
     return;
   }
 
-  const { clientWidth, clientHeight } = document.documentElement;
-  const rects = range.getClientRects();
-  const end = rects[rects.length - 1] ?? range.getBoundingClientRect();
-  const box = menu.getBoundingClientRect();
-  const gap = 10;
-  let top = end.bottom + gap;
-
-  if (top + box.height > clientHeight - 8 && end.top - gap - box.height > 8) {
-    top = end.top - gap - box.height;
+  if (!across) {
+    lines = linesOf(range);
   }
 
-  const left = Math.min(Math.max(8, (end.left + end.right) / 2 - box.width / 2), clientWidth - box.width - 8);
+  const end = lines.at(-1);
 
-  menu.style.top = `${Math.round(top + scrollY)}px`;
-  menu.style.left = `${Math.round(left + scrollX)}px`;
+  if (!end) {
+    return;
+  }
+
+  const { clientWidth, clientHeight } = document.documentElement;
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  let line = end;
+  let middle = (end.left + end.right) / 2;
+
+  if (pill) {
+    Object.assign(bar, { middle: pill.offsetLeft + pill.offsetWidth / 2, width: pill.offsetWidth, height: pill.offsetHeight });
+  }
+
+  if (pointer) {
+    const x = pointer.x + scrollX;
+    const y = pointer.y + scrollY;
+    const onMenu = x >= spring.x - 4 && x <= spring.x + width + 4 && y >= spring.y - 4 && y <= spring.y + height + 4;
+    const under = lines.filter(other => x >= other.left - 4 && x <= other.right + 4);
+
+    if (!onMenu && under.some(other => y >= other.top - 6 && y <= other.bottom + 6)) {
+      line = under.reduce((lowest, other) => (other.bottom > lowest.bottom ? other : lowest));
+      middle = Math.min(Math.max(x, line.left), line.right);
+    }
+    // On it, or on its way down to it: where it is headed, as it was, the formats opening
+    // under it included.
+    else if (shown && (onMenu || (x >= spring.x - 24 && x <= spring.x + width + 24 && y >= edge.y - 8 && y <= spring.y + height))) {
+      return;
+    }
+  }
+
+  // Along the line, how far its edge goes with nothing selected under it.
+  let from = line.left;
+  let to = line.right;
+
+  for (const other of lines) {
+    if (other.top >= line.bottom - 2) {
+      if (other.right <= middle) {
+        from = Math.max(from, other.right);
+      }
+      else if (other.left >= middle) {
+        to = Math.min(to, other.left);
+      }
+    }
+  }
+
+  Object.assign(edge, { left: from, right: to, y: line.bottom + INK_UNDER });
+  spring.tx = Math.min(Math.max(scrollX + EDGE, middle - bar.middle), scrollX + clientWidth - width - EDGE);
+
+  if (!across) {
+    above = edge.y - scrollY + height > clientHeight - EDGE && line.top - scrollY - EDGE - height > EDGE;
+    menu.toggleAttribute("data-above", above);
+  }
+
+  spring.ty = above ? line.top - INK_OVER - EDGE - height : edge.y;
+}
+
+/**
+ * Where along the selection's edge the neck leaves it: over the menu's pill, as far as
+ * the edge goes.
+ *
+ * @returns Its distance from the page's left
+ */
+function rootAim(): number {
+  const reach = Math.min(bar.width + 2 * FILLET, edge.right - edge.left) / 2;
+
+  return Math.min(Math.max(spring.x + bar.middle, edge.left + reach), edge.right - reach);
+}
+
+/**
+ * Where the drop meets the selection, as liquid does: touching it, a fillet on either
+ * side from the selection's edge down into the pill's; drawn apart, a neck pinched
+ * between the two, thinner the further it is drawn, and gone once drawn too far, or
+ * while the pill is still mostly in the selection, coming out of it.
+ *
+ * @param scaleX - How far the pill is drawn out across
+ * @param scaleY - And down
+ * @returns Its path, in the menu's own space, or "" where there is none
+ */
+function neckPath(scaleX: number, scaleY: number): string {
+  const ax = root.x - spring.x;
+  const ay = edge.y - spring.y;
+  const bx = bar.middle;
+  const width = bar.width * scaleX;
+  const half = (bar.height * scaleY) / 2;
+  const apart = Math.max(-ay, 0);
+  const stretch = Math.hypot(bx - ax, apart) / SNAP;
+
+  if (ay >= half || stretch >= 1) {
+    return "";
+  }
+
+  const pinch = Math.min(apart / (SNAP / 2), 1);
+  const mix = (from: number, to: number) => from + (to - from) * pinch;
+  const waist = WAIST * (1 - stretch ** 2);
+  // As wide across as it must be for its leaning to leave it as thick.
+  const across = waist * Math.min(Math.hypot(bx - ax, half - ay) / (half - ay), 2);
+  const top = Math.min(mix(width + 2 * FILLET, waist + FLARE), edge.right - edge.left);
+  // Into the pill's sides at its middle, or within them where the edge is narrower.
+  const side = Math.min(width / 2 - 1, top / 2);
+  const bend = mix(ay + (half - ay) * 0.35, 0);
+  const n = (value: number) => Math.round(value * 10) / 10;
+  const curve = (sign: number) => [
+    mix(ax + sign * (top / 2 - FILLET * 0.55), ax + sign * across / 2),
+    ay,
+    mix(bx + sign * side, bx + sign * across / 2),
+    bend,
+  ].map(n);
+  const [l1x, l1y, l2x, l2y] = curve(-1);
+  const [r1x, r1y, r2x, r2y] = curve(1);
+
+  // The ends reach into the selection's stroke and the pill, painted alike, so no seam
+  // shows.
+  return `M${n(ax - top / 2)} ${n(ay - 3)}V${n(ay)}C${l1x} ${l1y} ${l2x} ${l2y} ${n(bx - side)} ${n(half)}`
+    + `H${n(bx + side)}C${r2x} ${r2y} ${r1x} ${r1y} ${n(ax + top / 2)} ${n(ay)}V${n(ay - 3)}Z`;
+}
+
+/** Sets the menu where the spring has it, its pill drawn out along the way it goes, as a drop is, and its neck. */
+function draw() {
+  if (!menu) {
+    return;
+  }
+
+  const sx = Math.min(Math.abs(spring.vx) / 4000, 0.15);
+  const sy = Math.min(Math.abs(spring.vy) / 4000, 0.15);
+  const scaleX = (1 + sx) / (1 + sy);
+  const scaleY = (1 + sy) / (1 + sx);
+
+  menu.style.translate = `${spring.x}px ${spring.y}px`;
+  pill?.style.setProperty("scale", sx || sy ? `${scaleX} ${scaleY}` : "");
+  neck?.setAttribute("d", above ? "" : neckPath(scaleX, scaleY));
+}
+
+/**
+ * Moves the menu a frame's worth along its spring, and on to the next frame until it
+ * rests where it is headed.
+ *
+ * @param now - The frame's time
+ */
+function move(now: number) {
+  frame = 0;
+
+  if (!menu || menu.hidden) {
+    return;
+  }
+
+  if (stale) {
+    stale = false;
+    aim(true, true);
+  }
+
+  // A frame late (a busy page, a tab in the background) moves as far as one on time.
+  const dt = Math.min(Math.max(now - last, 0), 1000 / 30) / 1000;
+
+  last = now;
+  spring.vx += (STIFFNESS * (spring.tx - spring.x) - DAMPING * spring.vx) * dt;
+  spring.vy += (STIFFNESS * (spring.ty - spring.y) - DAMPING * spring.vy) * dt;
+  spring.x += spring.vx * dt;
+  spring.y += spring.vy * dt;
+
+  const reach = rootAim();
+
+  root.vx += (ROOT_STIFFNESS * (reach - root.x) - ROOT_DAMPING * root.vx) * dt;
+  root.x = Math.min(Math.max(root.x + root.vx * dt, reach - LAG), reach + LAG);
+
+  const rests = Math.abs(spring.tx - spring.x) < 0.5 && Math.abs(spring.ty - spring.y) < 0.5 && Math.abs(spring.vx) < 10 && Math.abs(spring.vy) < 10
+    && Math.abs(reach - root.x) < 0.5 && Math.abs(root.vx) < 10;
+
+  if (rests || still.matches) {
+    Object.assign(spring, { x: Math.round(spring.tx), y: Math.round(spring.ty), vx: 0, vy: 0 });
+    Object.assign(root, { x: rootAim(), vx: 0 });
+  }
+  else {
+    frame = requestAnimationFrame(move);
+  }
+
+  draw();
+}
+
+/** Sets the menu moving toward where it is headed, from the next frame. */
+function kick() {
+  if (!frame) {
+    last = performance.now();
+    frame = requestAnimationFrame(move);
+  }
+}
+
+/**
+ * Sets the menu where it belongs: as it shows, there at once, or coming out of the
+ * selection as a drop of it; there on its spring after.
+ *
+ * @param jump - Whether it shows
+ */
+function place(jump = false) {
+  aim(!jump);
+
+  if (jump || still.matches) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    Object.assign(spring, { x: Math.round(spring.tx), y: Math.round(spring.ty), vx: 0, vy: 0 });
+    Object.assign(root, { x: rootAim(), vx: 0 });
+
+    if (jump && !still.matches && !above) {
+      spring.y -= bar.height * 0.6;
+      kick();
+    }
+
+    draw();
+  }
+  else {
+    kick();
+  }
 }
 
 /**
@@ -130,8 +521,6 @@ function check() {
   const selection = getSelection();
 
   if (!menu || !selection?.toString().trim() || document.activeElement?.matches(FIELDS) || !inText(selection.anchorNode) || !inText(selection.focusNode)) {
-    given = null;
-
     if (!engaged) {
       hide();
     }
@@ -139,21 +528,14 @@ function check() {
     return;
   }
 
-  const at = selection.getRangeAt(0);
+  const fresh = menu.hidden === true;
 
-  // The passage the page was opened on, as it was: selected for the reader to see, not
-  // to share again. Scrolling past it, on a touch screen too, keeps it so.
-  if (given && !at.compareBoundaryPoints(Range.START_TO_START, given) && !at.compareBoundaryPoints(Range.END_TO_END, given)) {
-    return;
-  }
-
-  given = null;
-  range = at.cloneRange();
+  range = selection.getRangeAt(0).cloneRange();
   engaged = false;
   unsay();
   showFormats(false);
   menu.hidden = false;
-  place();
+  place(fresh);
   loadGenerator().catch(() => {});
 }
 
@@ -322,10 +704,10 @@ async function copyCitation(format: HTMLButtonElement) {
 }
 
 /**
- * Selects the passage a link opened the page on, and brings it into view, clear of the
- * bar at the top (the page's scroll-padding), in the middle of the window where it
- * fits. Where it can't be found, the section the link names stands in, the browser
- * already there.
+ * Brings the passage a link opened the page on into view, clear of the bar at the top
+ * (the page's scroll-padding), in the middle of the window where it fits, then selects
+ * it: marked, with its menu, as any selection. Where it can't be found, the section the
+ * link names stands in, the browser already there.
  *
  * @param asked - The passage
  * @returns Once it is selected, or can't be
@@ -344,9 +726,8 @@ async function arrive(asked: TextFragment) {
     return;
   }
 
-  given = found;
-  selection.removeAllRanges();
-  selection.addRange(found);
+  // Chrome's own mark, for its own kind of link, gives way to the selection.
+  document.documentElement.toggleAttribute("data-quoted", true);
 
   // Measured once its words are set in the page's own fonts.
   await document.fonts.ready;
@@ -357,28 +738,61 @@ async function arrive(asked: TextFragment) {
   if (box.top < clear || box.bottom > innerHeight) {
     scrollBy({
       top: box.top - clear - Math.max(0, (innerHeight - clear - box.height) / 2),
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: still.matches ? "instant" : "smooth",
     });
+
+    // Selected once there, so its menu comes out of it where it is to be read, rather
+    // than set above it while it is still low in the window. Safari says no scroll has
+    // ended: a second is long enough for one.
+    if (!still.matches) {
+      await new Promise<void>((done) => {
+        const late = setTimeout(done, 1000);
+
+        addEventListener("scrollend", () => {
+          clearTimeout(late);
+          done();
+        }, { once: true });
+      });
+    }
   }
+
+  selection.removeAllRanges();
+  selection.addRange(found);
 }
 
 if (menu && main) {
-  const asked = askedPassage(location.search);
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const asked = askedPassage(location.search) ?? directivePassage(navigation?.name ?? "");
+  let marking = 0;
+  // Once a frame, however often the selection or the page changes.
+  const remark = () => {
+    marking ||= requestAnimationFrame(() => {
+      marking = 0;
+      mark();
+    });
+  };
+
+  new ResizeObserver(remark).observe(main);
 
   if (asked) {
     arrive(asked).catch(() => {});
   }
 
   document.addEventListener("selectionchange", () => {
+    remark();
     clearTimeout(timer);
 
-    if (!pressed) {
+    if (dragging) {
+      check();
+    }
+    else if (!pressed) {
       timer = window.setTimeout(check, SETTLE);
     }
   });
 
-  // While the pointer is down, a selection is still being made: it is looked at once
-  // it is let go. A press elsewhere puts the menu away.
+  // A press elsewhere puts the menu away. While a mouse or a pen is down, the selection
+  // it makes has the menu as it grows, the menu out of its way (data-drag); while a
+  // finger is, whose selection the browser's own handles make, once it is let go.
   addEventListener("pointerdown", (event) => {
     if (menu.contains(event.target as Node)) {
       engaged = true;
@@ -387,16 +801,48 @@ if (menu && main) {
     }
 
     pressed = true;
+    dragging = event.pointerType !== "touch";
+    menu.toggleAttribute("data-drag", dragging);
     hide();
   }, true);
 
   const released = () => {
     if (pressed) {
       pressed = false;
+      dragging = false;
+      menu.removeAttribute("data-drag");
       clearTimeout(timer);
       timer = window.setTimeout(check, 10);
     }
   };
+
+  /** Works out again, at the next frame, where along the selection the menu is headed. */
+  const follow = () => {
+    if (!menu.hidden) {
+      stale = true;
+      kick();
+    }
+  };
+
+  // The pointer the menu follows: a mouse's or a pen's, not a finger's, which lifts.
+  addEventListener("pointermove", (event) => {
+    pointer = event.pointerType === "touch" ? null : { x: event.clientX, y: event.clientY };
+    follow();
+  }, { passive: true });
+
+  addEventListener("pointerout", (event) => {
+    if (!event.relatedTarget) {
+      pointer = null;
+      follow();
+    }
+  });
+
+  // The page moves under the pointer.
+  addEventListener("scroll", () => {
+    if (pointer) {
+      follow();
+    }
+  }, { passive: true });
 
   addEventListener("pointerup", released, true);
   addEventListener("pointercancel", released, true);
@@ -415,7 +861,11 @@ if (menu && main) {
   });
 
   addEventListener("resize", () => {
+    remark();
+
+    // The page reflows under the pointer: the menu goes back under the selection's end.
     if (!menu.hidden) {
+      pointer = null;
       place();
     }
   });

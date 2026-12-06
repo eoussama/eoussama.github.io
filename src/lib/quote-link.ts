@@ -17,6 +17,10 @@
  * Each part of the passage is a field of the query of its own, as plain text: the site's
  * scripts write the query again as they change it (the list drawer, the analytics tags),
  * which keeps a field's text as it is but not a text fragment's own escapes.
+ *
+ * A browser's own link to a passage (#:~:text=, as Chrome's "Copy link to highlight"
+ * writes it) is read too, where the browser lets a page see it: Chrome, in the
+ * navigation's address. The page selects that passage as it does its own.
  */
 
 /** The passage, as a text fragment names it: its words, and what comes before and after where they aren't unique. */
@@ -69,4 +73,38 @@ export function askedPassage(search: string): TextFragment | null {
   return textStart
     ? { textStart, textEnd: query.get(FIELDS.textEnd) ?? "", prefix: query.get(FIELDS.prefix) ?? "", suffix: query.get(FIELDS.suffix) ?? "" }
     : null;
+}
+
+/**
+ * The passage a browser's own link to one asks for: the first text directive of its
+ * fragment (#:~:text=[prefix-,]start[,end][,-suffix]).
+ *
+ * @param address - The address, its fragment's directives included
+ * @returns The passage, or null where none is asked for, or it can't be read
+ */
+export function directivePassage(address: string): TextFragment | null {
+  const directive = address.split(":~:")[1]?.split("&").find(part => part.startsWith("text="));
+
+  if (!directive) {
+    return null;
+  }
+
+  const parts = directive.slice("text=".length).split(",");
+  // Marked by their dashes, and only beside the passage's own words.
+  const prefix = parts.length > 1 && parts[0]!.endsWith("-") ? parts.shift()!.slice(0, -1) : "";
+  const suffix = parts.length > 1 && parts.at(-1)!.startsWith("-") ? parts.pop()!.slice(1) : "";
+
+  if (parts.length > 2) {
+    return null;
+  }
+
+  try {
+    const [textStart, textEnd = ""] = parts.map(decodeURIComponent);
+
+    return textStart ? { textStart, textEnd, prefix: decodeURIComponent(prefix), suffix: decodeURIComponent(suffix) } : null;
+  }
+  catch {
+    // A stray "%".
+    return null;
+  }
 }
