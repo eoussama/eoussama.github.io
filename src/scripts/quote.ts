@@ -5,6 +5,7 @@ import { tryCatch } from "@eoussama/core";
 import { quoteLink } from "~/lib/quote-link";
 
 import { track } from "./analytics";
+import { once } from "./once";
 
 
 
@@ -31,9 +32,13 @@ const formats = menu?.querySelector<HTMLElement>("#quote-formats");
 const SETTLE = 250;
 const DONE = 1600;
 
-type Generator = typeof import("text-fragments-polyfill/dist/fragment-generation-utils.js");
+const loadGenerator = once(() => import("text-fragments-polyfill/dist/fragment-generation-utils.js").then((module) => {
+  // A long page takes it longer than its own half second to make a passage unique.
+  module.setTimeout(1500);
 
-let generator: Promise<Generator> | null = null;
+  return module;
+}));
+
 /** The selection the menu shows for, as it was then. */
 let range: Range | null = null;
 let pressed = false;
@@ -41,25 +46,6 @@ let pressed = false;
 let pressedMenuAt = 0;
 let timer = 0;
 let doneTimer = 0;
-
-/**
- * Loads the generator once, and again after a failure (offline, say).
- *
- * @returns It
- */
-function loadGenerator(): Promise<Generator> {
-  generator ??= import("text-fragments-polyfill/dist/fragment-generation-utils.js").then((module) => {
-    // A long page takes it longer than its own half second to make a passage unique.
-    module.setTimeout(1500);
-
-    return module;
-  }).catch((error: unknown) => {
-    generator = null;
-    throw error;
-  });
-
-  return generator;
-}
 
 /**
  * Whether a node is in the page's own text: in its main content, outside a field, a

@@ -14,8 +14,8 @@ import { defineConfig } from "vitest/config";
  * Coverage counts every file of the site's logic, a file no test imports included, at
  * 100% of its lines, branches, functions and statements: what is built (src/lib), its
  * words (src/i18n), the tools (tools), and the browser's logic kept apart from the page
- * it runs in (src/scripts' random-pick and chart-data). The rest of the browser's code
- * is the end-to-end tests' (tests/e2e, playwright.config.ts).
+ * it runs in (src/scripts' random-pick, chart-data and once). The rest of the browser's
+ * code is the end-to-end tests' (tests/e2e, playwright.config.ts).
  */
 
 const src = fileURLToPath(new URL("./src", import.meta.url));
@@ -40,7 +40,7 @@ export default defineConfig({
     unstubGlobals: true,
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts", "src/i18n/**/*.ts", "tools/**/*.ts", "src/scripts/random-pick.ts", "src/scripts/chart-data.ts"],
+      include: ["src/lib/**/*.ts", "src/i18n/**/*.ts", "tools/**/*.ts", "src/scripts/random-pick.ts", "src/scripts/chart-data.ts", "src/scripts/once.ts"],
       reporter: ["text", "html", "json-summary"],
       thresholds: { 100: true },
     },

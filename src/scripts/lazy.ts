@@ -3,6 +3,7 @@ import type { List } from "./lists";
 import { syncLanguageLinks } from "./languages";
 import { listFailed, listPage, loadItems, loadList } from "./lists";
 import { closeNote, openNote } from "./note";
+import { once } from "./once";
 
 
 
@@ -16,25 +17,6 @@ import { closeNote, openNote } from "./note";
  */
 
 const root = document.documentElement;
-
-/**
- * Loads a module once, and again after a failure (offline, say).
- *
- * @param load - What imports it
- * @returns What loads it, or hands it over once loaded
- */
-function once<T>(load: () => Promise<T>): () => Promise<T> {
-  let module: Promise<T> | null = null;
-
-  return () => {
-    module ??= load().catch((error: unknown) => {
-      module = null;
-      throw error;
-    });
-
-    return module;
-  };
-}
 
 /* ---------- The list drawer ---------- */
 
