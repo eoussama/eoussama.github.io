@@ -21,16 +21,20 @@ import { once } from "./once";
  * copies is the selection as it was when it showed.
  */
 
-const menu = document.querySelector<HTMLElement>("#quote");
-const status = document.querySelector<HTMLElement>("#quote-status");
+// Found by their classes and attributes: an id could be a heading's, made from its words.
+const menu = document.querySelector<HTMLElement>(".qt");
+const status = document.querySelector<HTMLElement>("[data-quote-status]");
 const main = document.querySelector<HTMLElement>("main");
 const linkButton = menu?.querySelector<HTMLButtonElement>("[data-quote-link]");
 const citeButton = menu?.querySelector<HTMLButtonElement>("[data-quote-cite]");
-const formats = menu?.querySelector<HTMLElement>("#quote-formats");
+const formats = menu?.querySelector<HTMLElement>(".qt-fmts");
 
 /** How long a selection rests before the menu shows, and how long "copied" shows. */
 const SETTLE = 250;
 const DONE = 1600;
+
+/** Where text is typed: a selection in it, or focus on it, is the field's own. */
+const FIELDS = "input, textarea, select, [contenteditable]";
 
 const loadGenerator = once(() => import("text-fragments-polyfill/dist/fragment-generation-utils.js").then((module) => {
   // A long page takes it longer than its own half second to make a passage unique.
@@ -42,14 +46,14 @@ const loadGenerator = once(() => import("text-fragments-polyfill/dist/fragment-g
 /** The selection the menu shows for, as it was then. */
 let range: Range | null = null;
 let pressed = false;
-/** When the menu was last pressed: the selection a press on it clears, it keeps showing. */
-let pressedMenuAt = 0;
+/** Whether the menu was pressed since it showed: the selection a press on it clears (a touch screen's does), it keeps showing for. */
+let engaged = false;
 let timer = 0;
 let doneTimer = 0;
 
 /**
  * Whether a node is in the page's own text: in its main content, outside a field, a
- * button, a dialog and this menu.
+ * button and a dialog. The menu is outside the main content.
  *
  * @param node - The node
  * @returns Whether a selection may start or end in it
@@ -57,60 +61,70 @@ let doneTimer = 0;
 function inText(node: Node | null): boolean {
   const element = node instanceof Element ? node : node?.parentElement;
 
-  return !!element && !!main?.contains(element) && !element.closest("input, textarea, select, button, [contenteditable], dialog, .qt");
+  return !!element && !!main?.contains(element) && !element.closest(`${FIELDS}, button, dialog`);
 }
 
 /** Hides the menu, its formats folded. */
 function hide() {
   if (menu && !menu.hidden) {
     menu.hidden = true;
-    fold();
+    showFormats(false);
   }
 
   range = null;
+  engaged = false;
 }
 
-/** Folds the citation's formats away. */
-function fold() {
-  citeButton?.setAttribute("aria-expanded", "false");
+/**
+ * Opens the citation's formats, or folds them away.
+ *
+ * @param open - Whether they show
+ */
+function showFormats(open: boolean) {
+  citeButton?.setAttribute("aria-expanded", String(open));
 
   if (formats) {
-    formats.hidden = true;
+    formats.hidden = !open;
   }
 }
 
 /**
- * Sets the menu under the selection's end, centered on it and kept in the window; above
- * it where there is no room below. Under, as a phone's own menu sits above a selection.
+ * Sets the menu under the selection's end, centered on it and kept in the window, clear
+ * of its scrollbar; above it where there is no room below. Under, as a phone's own menu
+ * sits above a selection.
  */
 function place() {
   if (!menu || !range) {
     return;
   }
 
+  const { clientWidth, clientHeight } = document.documentElement;
   const rects = range.getClientRects();
   const end = rects[rects.length - 1] ?? range.getBoundingClientRect();
   const box = menu.getBoundingClientRect();
   const gap = 10;
   let top = end.bottom + gap;
 
-  if (top + box.height > innerHeight - 8 && end.top - gap - box.height > 8) {
+  if (top + box.height > clientHeight - 8 && end.top - gap - box.height > 8) {
     top = end.top - gap - box.height;
   }
 
-  const left = Math.min(Math.max(8, (end.left + end.right) / 2 - box.width / 2), innerWidth - box.width - 8);
+  const left = Math.min(Math.max(8, (end.left + end.right) / 2 - box.width / 2), clientWidth - box.width - 8);
 
   menu.style.top = `${Math.round(top + scrollY)}px`;
   menu.style.left = `${Math.round(left + scrollX)}px`;
 }
 
-/** Shows the menu for the selection, or hides it where there is none in the page's text. */
+/**
+ * Shows the menu for the selection, or hides it where there is none in the page's text.
+ * Text selected in a field is the field's own, wherever the browser says the selection
+ * is (Chrome, at the field's parent).
+ */
 function check() {
   const selection = getSelection();
 
-  if (!menu || !selection || selection.isCollapsed || !selection.rangeCount || !selection.toString().trim() || !inText(selection.anchorNode) || !inText(selection.focusNode)) {
-    // A press on the menu may clear the selection before its click: the menu stays.
-    if (Date.now() - pressedMenuAt > 600) {
+  if (!menu || !selection?.toString().trim() || document.activeElement?.matches(FIELDS) || !inText(selection.anchorNode) || !inText(selection.focusNode)) {
+    if (!engaged) {
       hide();
     }
 
@@ -118,8 +132,9 @@ function check() {
   }
 
   range = selection.getRangeAt(0).cloneRange();
+  engaged = false;
   unsay();
-  fold();
+  showFormats(false);
   menu.hidden = false;
   place();
   loadGenerator().catch(() => {});
@@ -132,44 +147,70 @@ function check() {
  * @returns The id, or "" before the first
  */
 function sectionOf(at: Range): string {
+  const start = document.createRange();
   let id = "";
 
+  // By where each starts, the range's start included, wherever that is (in a heading,
+  // or between two blocks).
   for (const heading of main?.querySelectorAll<HTMLElement>(":is(h1, h2, h3, h4, h5, h6)[id]") ?? []) {
-    const where = heading.compareDocumentPosition(at.startContainer);
+    start.setStart(heading, 0);
 
-    if (where & Node.DOCUMENT_POSITION_FOLLOWING || where & Node.DOCUMENT_POSITION_CONTAINED_BY || heading === at.startContainer) {
-      id = heading.id;
+    if (start.compareBoundaryPoints(Range.START_TO_START, at) > 0) {
+      break;
     }
+
+    id = heading.id;
   }
 
   return id;
 }
 
 /**
- * Puts text on the clipboard, with its HTML where it has some, so a document keeps its
- * italics.
+ * Text, as the clipboard takes it.
  *
- * @param text - The text
+ * @param text - The text, or what gives it
+ * @param type - Its type
+ * @returns It, once it is there
+ */
+async function blob(text: string | Promise<string>, type: string): Promise<Blob> {
+  return new Blob([await text], { type });
+}
+
+/**
+ * Puts text on the clipboard, with its HTML where it has some, so a document keeps its
+ * italics. Called as the button is pressed, which is what lets a page write to the
+ * clipboard: text still to come (a link, while its passage is named) is written once
+ * it is there, the write itself already under way.
+ *
+ * @param text - The text, or what gives it
  * @param html - Its HTML, or ""
  * @returns Whether it was copied
  */
-async function put(text: string, html = ""): Promise<boolean> {
-  const [error] = await tryCatch(() => (html && typeof ClipboardItem !== "undefined"
-    ? navigator.clipboard.write([new ClipboardItem({
-        "text/plain": new Blob([text], { type: "text/plain" }),
-        "text/html": new Blob([html], { type: "text/html" }),
-      })])
-    : navigator.clipboard.writeText(text)));
+async function put(text: string | Promise<string>, html = ""): Promise<boolean> {
+  // Run at once, up to its first wait: the write starts before it.
+  const [error] = await tryCatch(async () => {
+    if (typeof text === "string" && !html) {
+      return navigator.clipboard.writeText(text);
+    }
+
+    if (typeof ClipboardItem === "undefined") {
+      return navigator.clipboard.writeText(await text);
+    }
+
+    return navigator.clipboard.write([new ClipboardItem({
+      "text/plain": blob(text, "text/plain"),
+      ...(html && { "text/html": blob(html, "text/html") }),
+    })]);
+  });
 
   return !error;
 }
 
-/** Puts the buttons' words back, and stops what was said from putting the menu away later. */
+/** Puts the buttons' icons back, and stops what was said from putting the menu away later. */
 function unsay() {
   clearTimeout(doneTimer);
-  menu?.querySelectorAll<HTMLElement>("button > span[data-label]").forEach((label) => {
-    label.textContent = label.dataset.label ?? "";
-  });
+  linkButton?.removeAttribute("data-done");
+  citeButton?.removeAttribute("data-done");
 
   if (status) {
     status.textContent = "";
@@ -177,44 +218,35 @@ function unsay() {
 }
 
 /**
- * Says what was copied, on the button pressed and aloud, for a moment; or that it
- * couldn't be.
+ * Says what was copied, with a check on the button pressed and aloud, for a moment; or
+ * that it couldn't be, with a cross.
  *
  * @param button - The button
  * @param copied - Whether it was copied
  * @param done - What to say when it was
  */
 function said(button: HTMLButtonElement, copied: boolean, done: string) {
-  const label = button.querySelector<HTMLElement>("span");
-  const message = copied ? done : menu?.dataset.failed ?? "";
-
-  if (label) {
-    label.dataset.label ??= label.textContent ?? "";
-    label.textContent = message;
-  }
+  unsay();
+  button.dataset.done = copied ? "" : "failed";
 
   if (status) {
-    status.textContent = message;
+    status.textContent = copied ? done : menu?.dataset.failed ?? "";
   }
 
-  clearTimeout(doneTimer);
   doneTimer = window.setTimeout(() => {
-    if (label?.dataset.label) {
-      label.textContent = label.dataset.label;
-    }
+    unsay();
 
-    if (status) {
-      status.textContent = "";
-    }
-
-    if (copied) {
+    // Put away once copied, but not from under the keyboard that came to it (Tab from
+    // the selection): Escape, or Tab on, puts it away then.
+    if (copied && !menu?.contains(document.activeElement)) {
       hide();
     }
   }, DONE);
 }
 
 /**
- * Copies a link to the passage selected.
+ * Copies a link to the passage selected: to its section alone where the passage can't
+ * be named.
  *
  * @returns Once it is copied, or couldn't be
  */
@@ -225,19 +257,18 @@ async function copyLink() {
     return;
   }
 
-  let fragment: TextFragment | null = null;
-  const [error, module] = await tryCatch(loadGenerator);
+  const page = location.origin + location.pathname;
+  const section = sectionOf(at);
+  const link = loadGenerator()
+    .then((module): TextFragment | null => {
+      // It widens the range it is given to whole words: a copy, so the selection stays.
+      const made = module.generateFragmentFromRange(at.cloneRange());
 
-  if (!error) {
-    // It widens the range it is given to whole words: a copy, so the selection stays.
-    const made = module.generateFragmentFromRange(at.cloneRange());
-
-    if (made.status === module.GenerateFragmentStatus.SUCCESS && made.fragment) {
-      fragment = made.fragment;
-    }
-  }
-
-  const copied = await put(quoteLink(location.origin + location.pathname, sectionOf(at), fragment));
+      return made.status === module.GenerateFragmentStatus.SUCCESS && made.fragment ? made.fragment : null;
+    })
+    .catch(() => null)
+    .then(fragment => quoteLink(page, section, fragment));
+  const copied = await put(link);
 
   said(linkButton, copied, menu?.dataset.linkDone ?? "");
 
@@ -255,7 +286,14 @@ async function copyLink() {
 async function copyCitation(format: HTMLButtonElement) {
   const copied = await put(format.dataset.text ?? "", format.dataset.html ?? "");
 
-  fold();
+  // The formats fold away, and the menu with them back under the selection: focus on
+  // one goes back to Cite.
+  if (formats?.contains(document.activeElement)) {
+    citeButton?.focus();
+  }
+
+  showFormats(false);
+  place();
 
   if (citeButton) {
     said(citeButton, copied, menu?.dataset.citeDone ?? "");
@@ -279,7 +317,7 @@ if (menu && main) {
   // it is let go. A press elsewhere puts the menu away.
   addEventListener("pointerdown", (event) => {
     if (menu.contains(event.target as Node)) {
-      pressedMenuAt = Date.now();
+      engaged = true;
 
       return;
     }
@@ -304,8 +342,10 @@ if (menu && main) {
 
   document.addEventListener("focusin", (event) => {
     const target = event.target as Node;
+    // Focus on the menu, or on the page's text and its links, keeps it.
+    const stays = menu.contains(target) || (main.contains(target) && !(target instanceof Element && target.matches(FIELDS)));
 
-    if (!menu.hidden && !menu.contains(target) && !(main.contains(target) && !(target instanceof HTMLElement && target.matches("input, textarea, select, [contenteditable]")))) {
+    if (!stays) {
       hide();
     }
   });
@@ -332,7 +372,7 @@ if (menu && main) {
     }
     // From the selected text, Tab goes to the menu, which comes last on the page; not
     // from a link or a control that has focus, whose Tab is its own.
-    else if (event.key === "Tab" && !event.shiftKey && range && (document.activeElement === document.body || document.activeElement === main)) {
+    else if (event.key === "Tab" && !event.shiftKey && (document.activeElement === document.body || document.activeElement === main)) {
       event.preventDefault();
       linkButton?.focus();
     }
@@ -343,14 +383,9 @@ if (menu && main) {
   });
 
   citeButton?.addEventListener("click", () => {
-    const open = citeButton.getAttribute("aria-expanded") !== "true";
-
-    citeButton.setAttribute("aria-expanded", String(open));
-
-    if (formats) {
-      formats.hidden = !open;
-    }
-
+    // What was said of a link copied a moment ago would put the menu away under the formats.
+    unsay();
+    showFormats(citeButton.getAttribute("aria-expanded") !== "true");
     place();
   });
 

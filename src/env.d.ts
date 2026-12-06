@@ -9,17 +9,16 @@ interface ImportMeta {
 
 // Google's text fragment generator (scripts/quote.ts), which ships without types: what is used of it.
 declare module "text-fragments-polyfill/dist/fragment-generation-utils.js" {
-  /** What becomes of a passage asked for. */
-  export const GenerateFragmentStatus: { SUCCESS: 0; INVALID_SELECTION: 1; AMBIGUOUS: 2; TIMEOUT: 3; EXECUTION_FAILED: 4 };
+  /** What becomes of a passage asked for: named, or not (its other statuses say why). */
+  export const GenerateFragmentStatus: { SUCCESS: 0 };
 
   /**
    * Names a passage, unique on the page, widening the range given to whole words.
    *
    * @param range - The passage
-   * @param startTime - When the time it may take starts, now by default
    * @returns What became of it, and the passage named where it could be
    */
-  export function generateFragmentFromRange(range: Range, startTime?: number): { status: number; fragment?: import("./lib/quote-link").TextFragment };
+  export function generateFragmentFromRange(range: Range): { status: number; fragment?: import("./lib/quote-link").TextFragment };
 
   /**
    * Sets how long naming a passage may take.

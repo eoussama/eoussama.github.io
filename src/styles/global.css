@@ -629,8 +629,10 @@ a[data-loading] > .lk-ic,
   transform: none;
 }
 
-/* Lucide's copy and check (Home.astro), drawn on its grid of 24, whose middle is at 12. */
-.ic-copy {
+/* An icon that gives way to a check once what it copies is copied, or to a cross where
+   it couldn't be: the email's (Home.astro) and the menu over selected text's
+   (Quote.astro). Lucide's, drawn on its grid of 24, whose middle is at 12. */
+.ic-swap {
   transform-box: view-box;
   transform-origin: 12px 12px;
   transition:
@@ -638,19 +640,21 @@ a[data-loading] > .lk-ic,
     opacity 200ms linear 140ms;
 }
 
-.copy[data-done] .ic-copy {
+:is(.copy, .qt-b)[data-done] .ic-swap {
   opacity: 0;
   transform: scale(0.35) rotate(-35deg);
   transition-delay: 0s;
 }
 
-.ic-check {
+.ic-check,
+.ic-fail {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 220ms var(--ease);
 }
 
-.copy[data-done] .ic-check {
+:is(.copy, .qt-b)[data-done=""] .ic-check,
+.qt-b[data-done="failed"] .ic-fail {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 320ms var(--ease) 170ms;
 }
@@ -3743,9 +3747,11 @@ html {
   appearance: none;
 }
 
-/* A round icon button: the list's filters, and a post's thumbs (.fb-b). */
+/* A round icon button: the list's filters, a post's thumbs (.fb-b), and the menu over
+   selected text's (.qt-b). */
 .dr-fbtn,
-.fb-b {
+.fb-b,
+.qt-b {
   display: grid;
   place-items: center;
   width: 36px;
@@ -4502,12 +4508,8 @@ button.chip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   animation: qt-in 120ms var(--ease);
-}
-
-.qt[hidden] {
-  display: none;
 }
 
 @keyframes qt-in {
@@ -4519,77 +4521,60 @@ button.chip {
 
 .qt-bar,
 .qt-fmts {
+  display: flex;
   border: 1px solid var(--line);
   background: var(--bg);
 }
 
 .qt-bar {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 999px;
 }
 
 .qt-fmts {
-  display: flex;
   flex-direction: column;
-  min-width: 150px;
-  padding: 6px;
-  border-radius: 16px;
+  min-width: 112px;
+  padding: 4px;
+  border-radius: 12px;
 }
 
-.qt-fmts[hidden] {
-  display: none;
+.qt-b {
+  width: 28px;
+  height: 28px;
 }
 
-/* Lowered into the middle as the chips are (.chip); their icons stay there. */
-.qt-b,
+.qt-b:hover,
+.qt-b:focus-visible,
+.qt-b[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.qt-b[data-done=""] {
+  color: var(--lg-acc);
+}
+
+/* Lowered into the middle as the chips are (.chip). */
 .qt-f {
   --drop: 0.36em;
 
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: var(--drop) 12px 0;
+  height: 28px;
+  padding: var(--drop) 10px 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--fast) linear;
 }
 
-.qt-b svg {
-  margin-top: calc(-1 * var(--drop));
-  color: var(--mut);
-}
-
-.qt-f {
-  border-radius: 10px;
-}
-
-.qt-b:hover,
-.qt-b:focus-visible,
-.qt-b[aria-expanded="true"],
 .qt-f:hover,
 .qt-f:focus-visible {
   background: var(--soft);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qt {
-    animation: none;
-  }
-}
-
-@media print {
-  .qt {
-    display: none;
-  }
 }
 
 /* ---------- A list's own page ---------- */
@@ -6309,6 +6294,7 @@ a.anchor .rv-i,
   .dr-scrim,
   .ck,
   .consent,
+  .qt,
   .foot,
   .chips-more {
     display: none !important;
@@ -6528,7 +6514,8 @@ a.anchor .rv-i,
   .logo *,
   .sig mask path,
   .sig-wet,
-  .chips > li {
+  .chips > li,
+  .qt {
     animation: none !important;
   }
 

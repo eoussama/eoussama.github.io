@@ -1,12 +1,15 @@
 ---
+import type { LucideIconData } from "@lucide/icons";
 import type { Lang } from "~/i18n/langs";
 import type { Citation } from "~/lib/cite";
 
-import LinkIcon from "@lucide/icons/icons/link";
-import QuoteIcon from "@lucide/icons/icons/quote";
+import Check from "@lucide/icons/icons/check";
+import Link from "@lucide/icons/icons/link";
+import Quote from "@lucide/icons/icons/quote";
+import X from "@lucide/icons/icons/x";
 
-import Icon from "~/components/Icon.astro";
 import { ui } from "~/i18n/ui";
+import { partsMarkup, svgAttributes } from "~/lib/icons";
 
 
 
@@ -14,7 +17,9 @@ import { ui } from "~/i18n/ui";
  * The menu over selected text (scripts/quote.ts): a link to the passage, on every page,
  * and on a post, its citation in a few formats, each built with the site (lib/cite.ts),
  * so the page only copies it. Shown under a selection in the page's own text, hidden
- * otherwise; without scripts it never shows. Beside it, what was copied is said aloud.
+ * otherwise; without scripts it never shows. Its buttons are icons, named on hover; once
+ * one has copied, its icon gives way to a check (a cross where it couldn't), as the
+ * email's does (Home.astro), and what was copied is said aloud beside it.
  */
 interface Props {
   lang: Lang;
@@ -24,13 +29,29 @@ interface Props {
 
 const { lang, citations = [] } = Astro.props;
 const t = ui(lang);
+
+/**
+ * A button's icon, with the check and the cross that take its place.
+ *
+ * @param icon - The icon
+ * @returns Its svg's attributes, and what it draws
+ */
+function drawn(icon: LucideIconData) {
+  return {
+    attrs: svgAttributes(icon, { size: 16, stroke: 1.5 }),
+    html: `<g class="ic-swap">${partsMarkup(icon)}</g>${partsMarkup(Check, { class: "ic-check", pathLength: 1 })}${partsMarkup(X, { class: "ic-fail", pathLength: 1 })}`,
+  };
+}
+
+const link = drawn(Link);
+const quote = drawn(Quote);
 ---
 
-<div class="qt" id="quote" role="toolbar" aria-label={t.qtLabel} data-link-done={t.qtLinkDone} data-cite-done={t.qtCiteDone} data-failed={t.qtFailed} hidden>
+<div class="qt" role="toolbar" aria-label={t.qtLabel} data-link-done={t.qtLinkDone} data-cite-done={t.qtCiteDone} data-failed={t.qtFailed} hidden>
   <div class="qt-bar">
-    <button type="button" class="qt-b" data-quote-link><Icon icon={LinkIcon} size={14} stroke={1.5} /><span>{t.qtLink}</span></button>
+    <button type="button" class="qt-b" data-quote-link aria-label={t.qtLink} title={t.qtLink}><svg {...link.attrs} set:html={link.html} /></button>
     {citations.length > 0 && (
-      <button type="button" class="qt-b" data-quote-cite aria-expanded="false" aria-controls="quote-formats"><Icon icon={QuoteIcon} size={14} stroke={1.5} /><span>{t.qtCite}</span></button>
+      <button type="button" class="qt-b" data-quote-cite aria-label={t.qtCite} title={t.qtCite} aria-expanded="false" aria-controls="quote-formats"><svg {...quote.attrs} set:html={quote.html} /></button>
     )}
   </div>
   {citations.length > 0 && (
@@ -41,4 +62,4 @@ const t = ui(lang);
     </div>
   )}
 </div>
-<p class="sr" role="status" id="quote-status"></p>
+<p class="sr" role="status" data-quote-status></p>
