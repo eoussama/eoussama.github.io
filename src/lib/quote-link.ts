@@ -1,12 +1,22 @@
 /*
  * A link to a passage of a page, to share what was selected (scripts/quote.ts): the
- * page, then the section the passage is in, then the passage itself as a text fragment
- * (#:~:text=…), which browsers find, scroll to and highlight on their own. Where a
- * browser can't match the text, it still goes to the section.
+ * page, the passage as a text fragment names it (its words, and what comes before and
+ * after where they aren't unique) in its query, and the section the passage is in.
+ * Opened, the page finds the passage, selects it as the reader would have and brings it
+ * into view (scripts/quote.ts). Where it can't be found, or without scripts, the link
+ * still goes to the section.
  *
- * The link carries ?quote: a first visit to an English page goes on to the browser's
- * language (Base.astro), and no script can carry a text fragment along, as browsers
- * hide it from them; a link to a passage stays on the page it was copied from.
+ * The passage is not the browser's own text fragment (#:~:text=), which the browser
+ * would find and mark by itself: its mark doesn't look like the selection it was made
+ * from (in Chrome, it is only as tall as the letters), and browsers hide it from
+ * scripts. In the query, the page's head reads it too (Base.astro): a first visit to an
+ * English page stays on it rather than go on to the browser's language, where the
+ * passage would be lost, and its text doesn't rise in (scripts/reveal.ts), which would
+ * take apart the words looked for.
+ *
+ * Each part of the passage is a field of the query of its own, as plain text: the site's
+ * scripts write the query again as they change it (the list drawer, the analytics tags),
+ * which keeps a field's text as it is but not a text fragment's own escapes.
  */
 
 /** The passage, as a text fragment names it: its words, and what comes before and after where they aren't unique. */
@@ -17,36 +27,11 @@ export type TextFragment = {
   suffix?: string;
 };
 
-/** The query a link to a passage carries, which keeps it on its page. */
+/** The query a link to a passage carries its words in, the field that marks it as one. */
 export const QUOTE = "quote";
 
-/**
- * Encodes a part of a text fragment: without the spaces at its ends, percent-encoded,
- * "-" too, which with "," and "&" is the fragment's own syntax.
- *
- * @param text - The part
- * @returns It, encoded
- */
-function part(text: string): string {
-  return encodeURIComponent(text.trim()).replace(/-/g, "%2D");
-}
-
-/**
- * A passage as a text directive: text=[prefix-,]start[,end][,-suffix].
- *
- * @param fragment - The passage
- * @returns The directive
- */
-export function textDirective(fragment: TextFragment): string {
-  const parts = [
-    fragment.prefix && `${part(fragment.prefix)}-`,
-    part(fragment.textStart),
-    fragment.textEnd && part(fragment.textEnd),
-    fragment.suffix && `-${part(fragment.suffix)}`,
-  ];
-
-  return `text=${parts.filter(Boolean).join(",")}`;
-}
+/** The query's fields, for each part of the passage. */
+const FIELDS = { textStart: QUOTE, textEnd: `${QUOTE}-end`, prefix: `${QUOTE}-prefix`, suffix: `${QUOTE}-suffix` } as const;
 
 /**
  * The link to a passage.
@@ -57,8 +42,31 @@ export function textDirective(fragment: TextFragment): string {
  * @returns The link
  */
 export function quoteLink(page: string, section: string, fragment: TextFragment | null): string {
-  const directive = fragment ? `:~:${textDirective(fragment)}` : "";
-  const hash = section || directive ? `#${section}${directive}` : "";
+  const query = new URLSearchParams();
 
-  return `${page}?${QUOTE}${hash}`;
+  for (const [part, field] of Object.entries(FIELDS)) {
+    // Without the spaces a selection's ends may take in.
+    const text = fragment?.[part as keyof TextFragment]?.trim();
+
+    if (text) {
+      query.set(field, text);
+    }
+  }
+
+  return `${page}?${query.toString() || QUOTE}${section && `#${section}`}`;
+}
+
+/**
+ * The passage a page's address asks for.
+ *
+ * @param search - The address's query
+ * @returns The passage, or null where none is asked for
+ */
+export function askedPassage(search: string): TextFragment | null {
+  const query = new URLSearchParams(search);
+  const textStart = query.get(FIELDS.textStart);
+
+  return textStart
+    ? { textStart, textEnd: query.get(FIELDS.textEnd) ?? "", prefix: query.get(FIELDS.prefix) ?? "", suffix: query.get(FIELDS.suffix) ?? "" }
+    : null;
 }

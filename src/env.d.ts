@@ -28,6 +28,17 @@ declare module "text-fragments-polyfill/dist/fragment-generation-utils.js" {
   export function setTimeout(ms: number | null): void;
 }
 
+// Its matcher (scripts/quote.ts), which ships without types: what is used of it.
+declare module "text-fragments-polyfill/text-fragment-utils" {
+  /**
+   * Finds a passage on the page, as a browser finds a text fragment.
+   *
+   * @param fragment - The passage
+   * @returns Where it is: the first two places, where there are more than one; none where it isn't
+   */
+  export function processTextFragmentDirective(fragment: import("./lib/quote-link").TextFragment): Range[];
+}
+
 /** One of Lucide's icons, as data (lib/icons.ts): the package types only its index. */
 declare module "@lucide/icons/icons/*" {
   const icon: import("@lucide/icons").LucideIconData;

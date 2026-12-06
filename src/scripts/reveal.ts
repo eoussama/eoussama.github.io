@@ -7,8 +7,9 @@
  * once, and the page's own text is put back exactly as it was. On a page heavy with
  * markup, such as a post full of code, each block rises whole instead.
  *
- * It plays on a fresh load or a reload, not when moving between pages of the site,
- * and never with reduced motion: the page's head decides (data-rv="pre").
+ * It plays on a fresh load or a reload, not when moving between pages of the site, nor
+ * on a link to a passage, and never with reduced motion: the page's head decides
+ * (data-rv="pre").
  *
  * It runs from the page's head, written into the page itself (Base.astro, lib/reveal.ts)
  * rather than with the page's other scripts: those wait until all of the page has been

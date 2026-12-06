@@ -2,7 +2,7 @@ import type { TextFragment } from "~/lib/quote-link";
 
 import { tryCatch } from "@eoussama/core";
 
-import { quoteLink } from "~/lib/quote-link";
+import { askedPassage, quoteLink } from "~/lib/quote-link";
 
 import { track } from "./analytics";
 import { once } from "./once";
@@ -12,13 +12,17 @@ import { once } from "./once";
 /*
  * The menu over selected text (Quote.astro). Once a selection in the page's own text
  * settles, a small menu shows under it: "Copy link" puts a link to the passage on the
- * clipboard, which opens the page scrolled to it and highlighted (lib/quote-link.ts);
- * on a post, "Cite" opens its citation's formats, each copied as it is (lib/cite.ts).
+ * clipboard, which opens the page on it, selected (lib/quote-link.ts); on a post, "Cite"
+ * opens its citation's formats, each copied as it is (lib/cite.ts).
  *
  * The passage is named by Google's text fragment generator, loaded the first time the
  * menu shows. A selection outside the page's text (the header, a menu, a field) has no
  * menu. The menu keeps the selection: pressing its buttons doesn't clear it, and what it
  * copies is the selection as it was when it showed.
+ *
+ * Opened from such a link, the page finds the passage with the same library's matcher,
+ * selects it, as it was when it was shared, and brings it into view. The menu stays
+ * away from it: it shows again for what the reader selects.
  */
 
 // Found by their classes and attributes: an id could be a heading's, made from its words.
@@ -48,6 +52,8 @@ let range: Range | null = null;
 let pressed = false;
 /** Whether the menu was pressed since it showed: the selection a press on it clears (a touch screen's does), it keeps showing for. */
 let engaged = false;
+/** The passage the page was opened on, selected, as long as it stays so. */
+let given: Range | null = null;
 let timer = 0;
 let doneTimer = 0;
 
@@ -124,6 +130,8 @@ function check() {
   const selection = getSelection();
 
   if (!menu || !selection?.toString().trim() || document.activeElement?.matches(FIELDS) || !inText(selection.anchorNode) || !inText(selection.focusNode)) {
+    given = null;
+
     if (!engaged) {
       hide();
     }
@@ -131,7 +139,16 @@ function check() {
     return;
   }
 
-  range = selection.getRangeAt(0).cloneRange();
+  const at = selection.getRangeAt(0);
+
+  // The passage the page was opened on, as it was: selected for the reader to see, not
+  // to share again. Scrolling past it, on a touch screen too, keeps it so.
+  if (given && !at.compareBoundaryPoints(Range.START_TO_START, given) && !at.compareBoundaryPoints(Range.END_TO_END, given)) {
+    return;
+  }
+
+  given = null;
+  range = at.cloneRange();
   engaged = false;
   unsay();
   showFormats(false);
@@ -304,7 +321,54 @@ async function copyCitation(format: HTMLButtonElement) {
   }
 }
 
+/**
+ * Selects the passage a link opened the page on, and brings it into view, clear of the
+ * bar at the top (the page's scroll-padding), in the middle of the window where it
+ * fits. Where it can't be found, the section the link names stands in, the browser
+ * already there.
+ *
+ * @param asked - The passage
+ * @returns Once it is selected, or can't be
+ */
+async function arrive(asked: TextFragment) {
+  const [error, matcher] = await tryCatch(() => import("text-fragments-polyfill/text-fragment-utils"));
+
+  if (error) {
+    return;
+  }
+
+  const found = matcher.processTextFragmentDirective(asked)[0];
+  const selection = getSelection();
+
+  if (!found || !selection) {
+    return;
+  }
+
+  given = found;
+  selection.removeAllRanges();
+  selection.addRange(found);
+
+  // Measured once its words are set in the page's own fonts.
+  await document.fonts.ready;
+
+  const box = found.getBoundingClientRect();
+  const clear = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+
+  if (box.top < clear || box.bottom > innerHeight) {
+    scrollBy({
+      top: box.top - clear - Math.max(0, (innerHeight - clear - box.height) / 2),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+}
+
 if (menu && main) {
+  const asked = askedPassage(location.search);
+
+  if (asked) {
+    arrive(asked).catch(() => {});
+  }
+
   document.addEventListener("selectionchange", () => {
     clearTimeout(timer);
 

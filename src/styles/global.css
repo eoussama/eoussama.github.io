@@ -157,8 +157,11 @@ body::after {
   color: var(--ink);
 }
 
-/* The passage a link points to (#:~:text=, lib/quote-link.ts), as the browser marks it:
-   in the selection's color, as if just selected. */
+/* The passage a link from elsewhere points to (#:~:text=, as a browser's own "Copy link
+   to highlight" writes it), as the browser marks it: in the selection's color. The
+   site's own links select theirs (lib/quote-link.ts). Opened in Chrome, the page stands
+   still for it (Base.astro); elsewhere, a first visit's text rising in takes the mark
+   away as it settles. */
 ::target-text {
   background: var(--sel);
   color: var(--ink);
@@ -4374,6 +4377,12 @@ button.chip {
 :root[data-rv] .rise {
   animation: none;
   will-change: opacity;
+}
+
+/* Opened on a passage (lib/quote-link.ts), the page is there at once, for the passage to
+   be found and selected as soon as its scripts run (scripts/quote.ts). */
+:root.at-passage .rise {
+  animation: none;
 }
 
 @keyframes rise {

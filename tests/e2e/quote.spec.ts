@@ -78,7 +78,7 @@ test("a post's selected text copies a link to it, and the post's citation", asyn
   await expect(menu.locator("[data-quote-link]")).toHaveAttribute("data-done", "");
   await expect(page.locator("[data-quote-status]")).toHaveText("Link copied");
 
-  await expect.poll(() => copied(page)).toMatch(/\/p\/posts\/autocomplete-is-prediction\/\?quote#[\w-]+:~:text=\S+/);
+  await expect.poll(() => copied(page)).toMatch(/\/p\/posts\/autocomplete-is-prediction\/\?quote=\S+#[\w-]+$/);
 
   // Cite right after: the link's "copied" doesn't put the menu away under the formats.
   await menu.locator("[data-quote-cite]").click();
@@ -88,12 +88,34 @@ test("a post's selected text copies a link to it, and the post's citation", asyn
   await expect.poll(() => copied(page)).toBe("Essamadi, O. (2023, December 17). Autocomplete is prediction. https://ouss.es/p/posts/autocomplete-is-prediction/");
 });
 
-test("a link to a passage stays on its page for a visitor in another language", async ({ browser }) => {
-  const french = await browser.newPage({ locale: "fr-FR" });
+test.describe("a link to a passage, for a visitor in another language", () => {
+  test.use({ locale: "fr-FR" });
 
-  await french.goto("/p/posts/autocomplete-is-prediction/?quote#autocomplete-thanks-to-statistics:~:text=problem%20is%20that%20counting");
-  await expect(french).toHaveURL(/\/p\/posts\/autocomplete-is-prediction\/\?quote/);
-  await french.close();
+  test("stays on its page", async ({ page }) => {
+    await page.goto("/p/posts/autocomplete-is-prediction/?quote=problem+is+that+counting#autocomplete-thanks-to-statistics");
+    await expect(page).toHaveURL(/\/p\/posts\/autocomplete-is-prediction\/\?quote/);
+    await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("problem is that counting");
+  });
+});
+
+test.describe("a link to a passage, on a first visit with motion", () => {
+  // The text rises in on a first visit, taking its words apart: not on a link to a passage.
+  test.use({ reducedMotion: "no-preference" });
+
+  test("opens the page on it, selected, its text standing still", async ({ page }) => {
+    await page.goto("/p/posts/agentic-coding/?quote=any+cheaper+is+everything+around+the");
+    await expect(page.locator("html")).not.toHaveAttribute("data-rv");
+    await expect(page.locator(".prose .rv-w")).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("any cheaper is everything around the");
+    await expect.poll(() => page.evaluate(() => {
+      const box = getSelection()!.getRangeAt(0).getBoundingClientRect();
+
+      return box.top > 0 && box.bottom < innerHeight;
+    })).toBe(true);
+    // Selected for the reader to see, not to share again: no menu until they select.
+    await settled(page);
+    await expect(page.locator(".qt")).toBeHidden();
+  });
 });
 
 test("a project's selected text copies a link, with no citation, and the header's has no menu", async ({ page }) => {

@@ -24,6 +24,7 @@ import { langInfo, LANGS } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
 import { canonicalLang } from "~/lib/canonical";
 import { partsPath } from "~/lib/lists";
+import { QUOTE } from "~/lib/quote-link";
 import { REVEAL } from "~/lib/reveal";
 import { localized, url } from "~/lib/url";
 import { FILE_TYPES, NOT_AHEAD } from "~/scripts/ahead";
@@ -128,9 +129,9 @@ const speculation = JSON.stringify({
       page carries itself: its text is then the same on every page, and so is the hash
       the site's security policy allows it by (lib/csp.ts).
     */}
-    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: followLanguage, counting: !!gaId })}>
+    <script is:inline data-vars={JSON.stringify({ lang, alternates, codes, listParts, redirect: followLanguage, counting: !!gaId, quote: QUOTE })}>
       (() => {
-        const { lang, alternates, codes, listParts, redirect, counting } = JSON.parse(document.currentScript.dataset.vars);
+        const { lang, alternates, codes, listParts, redirect, counting, quote } = JSON.parse(document.currentScript.dataset.vars);
         const d = document.documentElement;
 
         // The storage is named, not passed: where it is blocked, even reaching it throws.
@@ -202,20 +203,31 @@ const speculation = JSON.stringify({
         // but not when moving from one page of the site to another, or back and forth.
         const nav = performance.getEntriesByType("navigation")[0];
         const fromHere = !!document.referrer && new URL(document.referrer).origin === location.origin;
+        // A link to a passage (?quote, lib/quote-link.ts) opens the page on it, there at
+        // once: its words are looked for as soon as the scripts run, in the page's own
+        // text, which neither the text rising in (it takes the words apart) nor the
+        // blocks fading in (a fading block isn't searched) may hold back. So does a
+        // browser's own (#:~:text=, Chrome's "Copy link to highlight"), where the browser
+        // lets it be seen: Chrome, in the navigation's address.
+        const passage = new URLSearchParams(location.search).has(quote) || (nav?.name ?? "").includes(":~:");
+
+        if (passage) {
+          d.classList.add("at-passage");
+        }
 
         if (nav?.type === "back_forward" || (fromHere && nav?.type !== "reload")) {
           d.classList.add("is-seen", "sig-drawn");
         }
-        else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        else if (!passage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           // The text rises in as the page first shows: hold it back until it starts.
           d.dataset.rv = "pre";
         }
 
         // Only on arriving from elsewhere: a page reached from the site, by Back or Forward,
         // or reloaded, is one the visitor chose, English included. The 404 sends visitors
-        // on itself, keeping the address they asked for. A link to a passage (?quote,
-        // lib/quote-link.ts) stays too: the passage it points to can't go along.
-        if (lang === "en" && redirect && !fromHere && nav?.type !== "back_forward" && nav?.type !== "reload" && !new URLSearchParams(location.search).has("quote")) {
+        // on itself, keeping the address they asked for. A link to a passage stays too:
+        // the passage it points to can't go along.
+        if (lang === "en" && redirect && !fromHere && nav?.type !== "back_forward" && nav?.type !== "reload" && !passage) {
           let want = read("localStorage", "lang");
 
           for (const tag of want ? [] : navigator.languages || [navigator.language || ""]) {

@@ -57,7 +57,8 @@ Links to a passage: Google's text-fragments-polyfill
 (https://github.com/GoogleChromeLabs/text-fragments-polyfill)
 ============================================================================
 
-Its fragment generator names the passage selected, for "Copy link".
+Its fragment generator names the passage selected, for "Copy link", and its
+matcher finds the passage again when the link is opened.
 
 Copyright 2020 Google LLC
 
