@@ -1,6 +1,6 @@
 ---
 title: Road to WorldSkills
-date: 2019-05-19T12:00:00Z
+date: 2019-05-05T12:00:00Z
 summary: Six months of selection and training toward WorldSkills Kazan 2019, from a first round in Tangier to a final among five in Marrakech, and what finishing second taught me.
 note: OFPPT's selection for WorldSkills Kazan 2019, Tangier to Marrakech.
 tags: [WorldSkills, C#, SQL]
@@ -44,4 +44,4 @@ And one I didn't expect: learning to read the room. Working beside the same peop
 
 I put studies and work on hold until this was over, and now it is. So the question I left open last summer is open again, only I'm asking it from a better place than I was then.
 
-Good luck to our competitor in Kazan this August, and thanks for reading.
+Good luck to our competitor in Kazan this August.
