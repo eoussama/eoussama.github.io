@@ -168,6 +168,14 @@ const speculation = JSON.stringify({
           d.setAttribute("data-counting", "");
         }
 
+        // The code blocks' options, as the visitor left them (scripts/code.ts), there from
+        // the first paint rather than laid out again once the page's scripts have run.
+        for (const option of ["code-nowrap", "code-lines"]) {
+          if (read("localStorage", option) === "1") {
+            d.setAttribute(`data-${option}`, "");
+          }
+        }
+
         // ?list=projects or ?list=posts opens the list drawer over the page.
         const lists = { projects: "work", posts: "writing" };
         const asked = new URLSearchParams(location.search).get("list");

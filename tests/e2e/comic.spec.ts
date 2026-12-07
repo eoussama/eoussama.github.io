@@ -85,3 +85,31 @@ test("the command menu's shortcut waits while a comic is open", async ({ page, i
   await page.keyboard.press("Control+k");
   await expect(page.locator("#palette")).toBeHidden();
 });
+
+test("a swipe on a touch screen sends the comic back, and a short one doesn't", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Only a touch screen swipes.");
+
+  await page.goto("/p/posts/agentic-coding/");
+  await page.locator(".comic-zoom").click();
+
+  const zoom = page.locator("dialog.zoom");
+
+  await expect(zoom).toBeVisible();
+
+  // A finger down on the comic, moved by so much, and lifted.
+  const swipe = (by: number) => zoom.locator(".zoom-img").evaluate((img, by) => {
+    const box = img.getBoundingClientRect();
+    const at = (y: number) => new Touch({ identifier: 1, target: img, clientX: box.left + box.width / 2, clientY: y });
+    const start = box.top + 40;
+
+    img.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [at(start)], changedTouches: [at(start)] }));
+    img.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches: [at(start + by)], changedTouches: [at(start + by)] }));
+    img.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [at(start + by)] }));
+  }, by);
+
+  await swipe(30);
+  await expect(zoom).toBeVisible();
+
+  await swipe(160);
+  await expect(zoom).toBeHidden();
+});

@@ -171,12 +171,15 @@ if (tip) {
     }
   });
 
-  // The keyboard's way to a control, not a press's.
+  // The keyboard's way to a control, not a press's. In a moment: focus can arrive while
+  // a popover is closing, given back to the control that opened it (a code block's
+  // options, to their gear), and no other can open until it has.
   document.addEventListener("focusin", (event) => {
     const control = controlOf(event.target);
 
     if (control?.matches(":focus-visible")) {
-      show(control);
+      clearTimeout(timer);
+      timer = window.setTimeout(show, 0, control);
     }
   });
 

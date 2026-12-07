@@ -42,4 +42,35 @@ export async function openMenu(page: Page, query = ""): Promise<void> {
   }
 }
 
+/**
+ * Has the page copy to a stand-in clipboard, the same in every browser, rather than the
+ * system's.
+ *
+ * @param page - The page, before it loads
+ * @returns Once it will
+ */
+export async function stubClipboard(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+
+    (window as unknown as { copied: string[] }).copied = copied;
+    navigator.clipboard.writeText = async (text) => {
+      copied.push(text);
+    };
+    navigator.clipboard.write = async ([item]) => {
+      copied.push(await (await item!.getType("text/plain")).text());
+    };
+  });
+}
+
+/**
+ * What the page copied last, to the stand-in clipboard.
+ *
+ * @param page - The page
+ * @returns It
+ */
+export function lastCopied(page: Page): Promise<string | undefined> {
+  return page.evaluate(() => (window as unknown as { copied: string[] }).copied.at(-1));
+}
+
 export { expect };

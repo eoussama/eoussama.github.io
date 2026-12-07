@@ -1,3 +1,4 @@
+import type { Options } from "~/lib/prose-code";
 import type { Element, Node } from "~/lib/satteri";
 
 import { describe, expect, it } from "vitest";
@@ -87,26 +88,30 @@ describe("a post's marked code", () => {
     expect(() => readMarks("⟦orange⟧x")).toThrow("⟦orange⟧ is never closed");
   });
 
+  it("can only be in a color the stylesheet has", () => {
+    expect(() => readMarks("⟦red⟧x⟦/red⟧")).toThrow("⟦red⟧ has no color in global.css");
+  });
+
   it("is highlighted where Shiki colors it", () => {
-    const options: { lang: string; decorations?: unknown[] } = { lang: "pawn", decorations: [{ start: 0, end: 1 }] };
+    const options: Options = { lang: "pawn", decorations: [{ start: 0, end: 1 }] };
 
     expect(transformer.preprocess("⟦orange⟧x⟦/orange⟧;", options)).toBe("x;");
-    expect(options.decorations).toEqual([{ start: 0, end: 1 }, { start: 0, end: 1, properties: { class: "mark", dataMark: "orange" } }]);
+    expect(options.decorations).toEqual([{ start: 0, end: 1 }, { start: 0, end: 1, alwaysWrap: true, properties: { dataMark: "orange" } }]);
   });
 
   it("leaves Shiki's decorations alone where nothing is marked", () => {
-    const options: { lang: string; decorations?: unknown[] } = { lang: "pawn" };
+    const options: Options = { lang: "pawn" };
 
     expect(transformer.preprocess("x;", options)).toBe("x;");
     expect(options.decorations).toBeUndefined();
   });
 
   it("adds to decorations Shiki has none of yet", () => {
-    const options: { lang: string; decorations?: unknown[] } = { lang: "pawn" };
+    const options: Options = { lang: "pawn" };
 
     transformer.preprocess("⟦blue⟧x⟦/blue⟧", options);
 
-    expect(options.decorations).toEqual([{ start: 0, end: 1, properties: { class: "mark", dataMark: "blue" } }]);
+    expect(options.decorations).toEqual([{ start: 0, end: 1, alwaysWrap: true, properties: { dataMark: "blue" } }]);
   });
 });
 

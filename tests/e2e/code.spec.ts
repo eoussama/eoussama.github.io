@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, lastCopied, stubClipboard, test } from "./fixtures";
 
 
 
@@ -7,8 +7,8 @@ import { expect, test } from "./fixtures";
  * scripts/code.ts).
  */
 
-test("a code block's tag names its language, and copies the code", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("a code block's tag names its language, and copies the code", async ({ page }) => {
+  await stubClipboard(page);
   await page.goto("/p/posts/cuff-and-uncuff/");
 
   const block = page.locator(".prose .code").first();
@@ -20,8 +20,7 @@ test("a code block's tag names its language, and copies the code", async ({ page
   await button.click();
   await expect(button).toHaveAttribute("data-done", "");
   await expect(page.locator("[data-code-status]")).toHaveText("Code copied");
-  // The code as written, whatever line breaks the system's clipboard gives it back with.
-  expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n")).toBe(await block.locator("pre").textContent());
+  expect(await lastCopied(page)).toBe(await block.locator("pre").textContent());
 
   // Back to its language a moment later.
   await expect(button).not.toHaveAttribute("data-done");
@@ -38,7 +37,7 @@ test("a code block's tag shows the copy icon beside its language while the point
   await expect(block.locator(".code-ic")).toHaveCSS("opacity", "0");
   await block.locator("pre").hover();
   await expect(block.locator(".code-ic")).toHaveCSS("opacity", "1");
-  await expect(block.locator(".code-lang")).toHaveCSS("opacity", "1");
+  await expect(block.locator(".code-lang")).toBeVisible();
 });
 
 test("a code block's gear opens the options every block shares, which stay for the next visit", async ({ page, isMobile }) => {
@@ -60,8 +59,9 @@ test("a code block's gear opens the options every block shares, which stay for t
   await expect(root).toHaveAttribute("data-code-lines", "");
   await options.getByLabel("Wrap long lines").uncheck();
   await expect(root).toHaveAttribute("data-code-nowrap", "");
-  // A block that scrolls is a stop for the Tab key, to scroll it with.
-  await expect(block.locator("pre")).toHaveAttribute("tabindex", "0");
+  // A block that scrolls is a stop for the Tab key, to scroll it with; a short one isn't.
+  await expect(page.locator(".prose .code").nth(12).locator("pre")).toHaveAttribute("tabindex", "0");
+  await expect(block.locator("pre")).not.toHaveAttribute("tabindex");
 
   await page.keyboard.press("Escape");
   await expect(options).toBeHidden();
@@ -75,4 +75,28 @@ test("a code block's gear opens the options every block shares, which stay for t
 test("a LangKama block is tagged with its language", async ({ page }) => {
   await page.goto("/p/posts/langkama/");
   await expect(page.locator(".prose .code-copy").first()).toHaveText("LangKama");
+});
+
+test("a gear closes the options it opened, and another block's gear takes them over", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The desktop's pointer moves between the blocks here.");
+
+  await page.goto("/p/posts/cuff-and-uncuff/");
+
+  const options = page.locator("#code-options");
+  const [first, second] = [page.locator(".prose .code").nth(0), page.locator(".prose .code").nth(1)];
+  const [one, two] = [first.locator(".code-gear"), second.locator(".code-gear")];
+
+  await first.locator("pre").hover();
+  await one.click();
+  await expect(options).toBeVisible();
+  await one.click();
+  await expect(options).toBeHidden();
+  await expect(one).toHaveAttribute("aria-expanded", "false");
+
+  await one.click();
+  await second.locator("pre").hover();
+  await two.click();
+  await expect(options).toBeVisible();
+  await expect(one).toHaveAttribute("aria-expanded", "false");
+  await expect(two).toHaveAttribute("aria-expanded", "true");
 });

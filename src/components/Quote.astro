@@ -1,15 +1,12 @@
 ---
-import type { LucideIconData } from "@lucide/icons";
 import type { Lang } from "~/i18n/langs";
 import type { Citation } from "~/lib/cite";
 
-import Check from "@lucide/icons/icons/check";
 import Link from "@lucide/icons/icons/link";
 import Quote from "@lucide/icons/icons/quote";
-import X from "@lucide/icons/icons/x";
 
 import { ui } from "~/i18n/ui";
-import { partsMarkup, svgAttributes } from "~/lib/icons";
+import { swapIcon } from "~/lib/icon-swap";
 
 
 
@@ -36,21 +33,9 @@ interface Props {
 const { lang, citations = [] } = Astro.props;
 const t = ui(lang);
 
-/**
- * A button's icon, with the check and the cross that take its place.
- *
- * @param icon - The icon
- * @returns Its svg's attributes, and what it draws
- */
-function drawn(icon: LucideIconData) {
-  return {
-    attrs: svgAttributes(icon, { size: 16, stroke: 1.5 }),
-    html: `<g class="ic-swap">${partsMarkup(icon)}</g>${partsMarkup(Check, { class: "ic-check", pathLength: 1 })}${partsMarkup(X, { class: "ic-fail", pathLength: 1 })}`,
-  };
-}
-
-const link = drawn(Link);
-const quote = drawn(Quote);
+// Each gives way to a check once copied, or a cross where it couldn't be.
+const link = swapIcon(Link, { size: 16, stroke: 1.5 });
+const quote = swapIcon(Quote, { size: 16, stroke: 1.5 });
 ---
 
 <svg class="qt-mark" aria-hidden="true">

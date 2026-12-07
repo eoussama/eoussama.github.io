@@ -663,7 +663,7 @@ a[data-loading] > .lk-ic,
     opacity 200ms linear 140ms;
 }
 
-:is(.copy, .qt-b, .code-copy)[data-done] .ic-swap {
+[data-done] .ic-swap {
   opacity: 0;
   transform: scale(0.35) rotate(-35deg);
   transition-delay: 0s;
@@ -676,8 +676,8 @@ a[data-loading] > .lk-ic,
   transition: stroke-dashoffset 220ms var(--ease);
 }
 
-:is(.copy, .qt-b, .code-copy)[data-done=""] .ic-check,
-:is(.qt-b, .code-copy)[data-done="failed"] .ic-fail {
+[data-done=""] .ic-check,
+[data-done="failed"] .ic-fail {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 320ms var(--ease) 170ms;
 }
@@ -753,6 +753,7 @@ a[data-loading] > .lk-ic,
 
   :root,
   :root:has(.crumb) {
+    --bar-h: 0px;
     scroll-padding-top: 24px;
   }
 }
@@ -1135,6 +1136,7 @@ a[data-loading] > .lk-ic,
 
 :root:not(.js),
 :root:not(.js):has(.crumb) {
+  --bar-h: 0px;
   scroll-padding-top: 24px;
 }
 
@@ -3377,16 +3379,19 @@ a.ck-item:hover {
 /* ---------- List drawer: a torn sheet of paper over the home page ---------- */
 
 html {
+  /* The header's height where it stays at the top: what a link's place, or a code
+     block's bar, keeps clear of. None where it scrolls away (above). */
+  --bar-h: 70px;
   scrollbar-gutter: stable;
   /* Whatever a link jumps to lands below the header, which stays at the top. */
-  scroll-padding-top: 96px;
+  scroll-padding-top: calc(var(--bar-h) + 26px);
 }
 
 @media (max-width: 860px) and (min-height: 431px) {
   /* On a phone or a narrow window a page's header takes two lines: the controls, then
      the way home (on a window as short as a phone on its side, it scrolls away). */
   html:has(.crumb) {
-    scroll-padding-top: 140px;
+    --bar-h: 114px;
   }
 }
 
@@ -5132,10 +5137,14 @@ button.chip {
   font: 500 0.8em/1 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* A post's code wraps, unless its options say otherwise (scripts/code.ts), and its
+   box's margin is the box around it's (.code). */
 .prose pre {
-  margin: 0 0 22px;
+  margin: 0;
   padding: 18px 20px;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: color-mix(in srgb, var(--soft) 40%, transparent) !important;
@@ -5157,38 +5166,33 @@ button.chip {
 
 /* A code block, in a box with its language's tag on the top border, at its end, like
    a fieldset's legend (lib/prose-code.ts). The tag sits in a bar of no height of its
-   own, which stays below the header (scripts/code.ts measures it, --code-top) while the
-   block scrolls by, and holds the block's buttons: the tag becomes the one that copies
-   the code, beside the gear for the options (scripts/code.ts). The language gives way
-   to the copy icon as the pointer comes over the block, or the keyboard to the button,
-   and stays an icon while the check or the cross shows. The code reads left to right
-   whatever the page, so the bar keeps to the right. */
+   own, which stays below the header (--bar-h) while the block scrolls by, and holds the
+   block's buttons: the tag becomes the one that copies the code, beside the gear for
+   the options (scripts/code.ts). The code reads left to right whatever the page, so
+   the bar keeps to the right. */
 .prose .code {
-  position: relative;
   margin: 0 0 22px;
-}
-
-.prose .code > pre {
-  margin: 0;
 }
 
 .prose .code-bar {
   position: sticky;
-  top: calc(var(--code-top, 70px) + 14px);
+  top: calc(var(--bar-h) + 26px);
   z-index: 2;
   display: flex;
   justify-content: flex-end;
-  gap: 6px;
   height: 0;
   padding: 0 16px;
   direction: ltr;
+  /* Its pill grows and shrinks as the pointer comes and goes: laid out on its own, not
+     with the whole page. */
+  contain: size layout style;
 }
 
 /* The tag, and the pill the script makes of it: the gear, then the copy button, which
-   shows the language. The gear only comes in while the pointer is over the block, or
-   the keyboard on it, or its options are open; a touch screen, with no pointer to
-   hover, always has it. While the options are open, the pill stays as the pointer left
-   it, so the options, which follow the gear, stay put. */
+   shows the language, and the copy icon after it. Both icons show; where the pointer
+   can hover, they only come in while it is over the block, or the keyboard is on it,
+   or the options are open. Then the pill stays as the pointer left it, so the options,
+   placed by the gear, stay put. A copied block keeps its icon for the check. */
 .prose :is(.code-bar > .code-lang, .code-tools) {
   translate: 0 -50%;
   height: 22px;
@@ -5210,96 +5214,68 @@ button.chip {
   display: flex;
 }
 
-/* Their focus rings inside the pill, which keeps to its own shape. */
-.prose :is(.code-copy, .code-gear):focus-visible {
-  border-radius: 999px;
-  outline-offset: -3px;
-}
-
+/* Each icon as tall as the language's letters, with as much room on either side, 8px,
+   the line between them the gear's. */
 .prose :is(.code-copy, .code-gear) {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100%;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font: inherit;
   cursor: pointer;
   transition: color var(--fast) linear;
 }
 
-/* Each icon as tall as the language's letters, with as much room on either side, 8px,
-   the line between them the gear's. */
 .prose .code-copy {
-  box-sizing: border-box;
   min-width: 27px;
   padding: 0 8px;
-}
-
-.prose .code-gear {
-  box-sizing: border-box;
-  width: 0;
-  overflow: hidden;
-  border-right: 0 solid var(--line);
-  opacity: 0;
-  transition:
-    width var(--fast) var(--ease),
-    opacity var(--fast) linear,
-    color var(--fast) linear;
-}
-
-.prose :is(.code:hover, .code:focus-within) .code-gear,
-.prose .code-gear[aria-expanded="true"] {
-  width: 28px;
-  border-right-width: 1px;
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .prose .code-gear {
-    width: 28px;
-    border-right-width: 1px;
-    opacity: 1;
-  }
-}
-
-/* The language stays, and the copy icon comes in after it, at the same times as the
-   gear, and while the check or the cross shows; a touch screen always has it. */
-.prose .code-copy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .prose .code-copy > .code-lang {
   white-space: nowrap;
 }
 
+.prose .code-gear {
+  width: 28px;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  transition:
+    width var(--fast) var(--ease),
+    border-width var(--fast) var(--ease),
+    opacity var(--fast) linear,
+    color var(--fast) linear;
+}
+
 .prose .code-ic {
-  width: 0;
-  margin-left: 0;
-  opacity: 0;
+  width: 11px;
+  margin-left: 6px;
   transition:
     width var(--fast) var(--ease),
     margin var(--fast) var(--ease),
     opacity var(--fast) linear;
 }
 
-.prose :is(.code:hover, .code:focus-within, .code:has(.code-gear[aria-expanded="true"])) .code-ic,
-.prose .code-copy[data-done] .code-ic {
-  width: 11px;
-  margin-left: 6px;
-  opacity: 1;
+@media (hover: hover) {
+  .prose .code:not(:hover, :focus-within, :has(.code-gear[aria-expanded="true"])) .code-gear {
+    width: 0;
+    border-right-width: 0;
+    opacity: 0;
+  }
+
+  .prose .code:not(:hover, :focus-within, :has(.code-gear[aria-expanded="true"])) .code-copy:not([data-done]) .code-ic {
+    width: 0;
+    margin-left: 0;
+    opacity: 0;
+  }
 }
 
-@media (hover: none) {
-  .prose .code-ic {
-    width: 11px;
-    margin-left: 6px;
-    opacity: 1;
-  }
+/* Their focus rings inside the pill, which keeps to its own shape. */
+.prose :is(.code-copy, .code-gear):focus-visible {
+  border-radius: 999px;
+  outline-offset: -3px;
 }
 
 .prose :is(.code-copy, .code-gear):is(:hover, :focus-visible),
@@ -5313,17 +5289,17 @@ button.chip {
 
 /* A post's marked code (lib/prose-code.ts), highlighted in the color its text names
    ("the orange parts"), as with a marker: over the code's own colors, which stay. */
-.prose .code .mark {
+.prose .code [data-mark] {
+  --mark-mix: 20%;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--mark) 20%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 20%, transparent);
+  background: color-mix(in srgb, var(--mark) var(--mark-mix), transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) var(--mark-mix), transparent);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-:root[data-mode="dark"] .prose .code .mark {
-  background: color-mix(in srgb, var(--mark) 30%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 30%, transparent);
+:root[data-mode="dark"] .prose .code [data-mark] {
+  --mark-mix: 30%;
 }
 
 .prose .code [data-mark="orange"] {
@@ -5342,10 +5318,12 @@ button.chip {
   --mark: #4169e1;
 }
 
-/* The options every block shares, under the gear that opened them. */
+/* The options every block shares, under the gear that opened them; shut otherwise, and
+   where a browser has no popovers (scripts/code.ts leaves out the gears there). */
 .code-options {
   position: fixed;
   inset: auto;
+  display: none;
   margin: 0;
   padding: 6px;
   border: 1px solid var(--line);
@@ -5354,6 +5332,10 @@ button.chip {
   color: var(--ink);
   font: 400 16px/22px var(--text);
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+}
+
+.code-options:popover-open {
+  display: block;
 }
 
 .code-options label {
@@ -5375,16 +5357,18 @@ button.chip {
   accent-color: var(--lg-acc);
 }
 
-/* Long lines scrolled rather than wrapped. */
-:root[data-code-nowrap] .prose .code pre {
-  white-space: pre !important;
-  overflow-wrap: normal !important;
+/* Long lines scrolled rather than wrapped, on screen: paper can't scroll. */
+@media screen {
+  :root[data-code-nowrap] .prose .code pre {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
 }
 
 /* Line numbers, which take no part in what is copied or selected, in a column as wide
-   as the block's last number, with as much room on its left as on its right. Each line
-   is a box of its own then, so a line that wraps carries on past its number, not
-   under it. */
+   as the block's last number (--digits), with as much room on its left as on its
+   right. Each line is a box of its own then, so a line that wraps carries on past its
+   number, not under it. */
 :root[data-code-lines] .prose .code pre {
   padding-left: 2ch;
 }
@@ -5396,8 +5380,8 @@ button.chip {
 :root[data-code-lines] .prose .code .line {
   display: inline-block;
   width: 100%;
-  padding-left: calc(var(--digits, 1) * 1ch + 2ch);
-  text-indent: calc(var(--digits, 1) * -1ch - 2ch);
+  padding-left: calc(var(--digits) * 1ch + 2ch);
+  text-indent: calc(var(--digits) * -1ch - 2ch);
 }
 
 :root[data-code-nowrap][data-code-lines] .prose .code .line {
@@ -5408,7 +5392,7 @@ button.chip {
   counter-increment: line;
   content: counter(line);
   display: inline-block;
-  width: calc(var(--digits, 1) * 1ch);
+  width: calc(var(--digits) * 1ch);
   margin-right: 2ch;
   color: var(--mut);
   text-align: right;
@@ -6931,7 +6915,7 @@ a.anchor .rv-i,
     clip-path: none !important;
   }
 
-  :is(.dot, .arrow, .nf-dot, .chip, .small, .code, pre, code, .table-box) {
+  :is(.rv-held, .dot, .arrow, .nf-dot, .chip, .small, pre, code) {
     opacity: 1 !important;
     translate: none !important;
   }

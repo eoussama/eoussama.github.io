@@ -1,6 +1,5 @@
 ---
 import type { Lang } from "~/i18n/langs";
-import Check from "@lucide/icons/icons/check";
 import Copy from "@lucide/icons/icons/copy";
 import Settings from "@lucide/icons/icons/settings";
 import ThumbsDown from "@lucide/icons/icons/thumbs-down";
@@ -17,7 +16,7 @@ import { ui } from "~/i18n/ui";
 import Base from "~/layouts/Base.astro";
 import { cite } from "~/lib/cite";
 import { formatDate } from "~/lib/dates";
-import { partsMarkup, svgAttributes } from "~/lib/icons";
+import { swapIcon } from "~/lib/icon-swap";
 import { LIST_PATHS } from "~/lib/lists";
 import { randomLink } from "~/lib/pages";
 import { getPosts, postPath } from "~/lib/posts";
@@ -52,9 +51,8 @@ const citations = cite({ title, date, url: canonical(lang, postPath(post)), slug
 // A post not written in this language shows in English, marked as such.
 const own = { lang: post.lang, dir: langInfo(post.lang).dir };
 
-// The code blocks' copy icon, and the check and the cross that take its place.
-const copyIcon = svgAttributes(Copy, { class: "code-ic", size: 11, stroke: 1.5 });
-const copyParts = `<g class="ic-swap">${partsMarkup(Copy)}</g>${partsMarkup(Check, { class: "ic-check", pathLength: 1 })}${partsMarkup(X, { class: "ic-fail", pathLength: 1 })}`;
+// The code blocks' copy icon, which gives way to a check once copied, or a cross where it couldn't be.
+const copyIcon = swapIcon(Copy, { class: "code-ic", size: 11, stroke: 1.5 });
 ---
 
 <Base lang={lang} path={postPath(post)} title={`${title} · ${t.name}`} description={summary} kind="article" label={title} citations={citations} schema={postSchema(lang, { path: postPath(post), title, summary, date, lang: post.lang, tags })}>
@@ -134,11 +132,11 @@ const copyParts = `<g class="ic-swap">${partsMarkup(Copy)}</g>${partsMarkup(Chec
   */}
   <template id="code-tools">
     <span class="code-tools">
-      <button type="button" class="code-gear" aria-label={t.codeOptions} data-tip aria-haspopup="true" aria-expanded="false" aria-controls="code-options"><Icon icon={Settings} size={11} stroke={1.5} /></button>
-      <button type="button" class="code-copy" data-tip={t.codeCopy} data-copied={t.codeCopied} data-failed={t.qtFailed}><svg {...copyIcon} set:html={copyParts} /></button>
+      <button type="button" class="code-gear" aria-label={t.codeOptions} data-tip aria-expanded="false" popovertarget="code-options"><Icon icon={Settings} size={11} stroke={1.5} /></button>
+      <button type="button" class="code-copy" data-tip={t.codeCopy} data-copied={t.codeCopied} data-failed={t.qtFailed}><svg {...copyIcon.attrs} set:html={copyIcon.html} /></button>
     </span>
   </template>
-  <div class="code-options" id="code-options" popover aria-label={t.codeOptions}>
+  <div class="code-options" id="code-options" popover role="group" aria-label={t.codeOptions}>
     <label><input type="checkbox" data-code-option="wrap" />{t.codeWrap}</label>
     <label><input type="checkbox" data-code-option="lines" />{t.codeLines}</label>
   </div>

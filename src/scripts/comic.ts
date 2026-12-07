@@ -6,7 +6,8 @@ import { thrifty } from "./ahead";
  * A comic in a post (.comic), opened over the page as large as it is drawn and as the
  * window allows, its credit under it (PostPage.astro's .zoom). It grows out of its place
  * in the post as the page fades back under it, and goes back into its place as it
- * closes: on a click anywhere but a link, on Escape, or with its close button. Without
+ * closes: on a click anywhere but a link, on Escape, with its close button, or on a touch
+ * screen, with a swipe. Without
  * the script, the link opens the comic alone.
  *
  * It opens at once, on the file the post shows, and its largest file takes over once it
@@ -23,6 +24,8 @@ const EASE = "cubic-bezier(.2,.75,.15,1)";
 /** How long the comic takes to grow into place, and to go back into the post. */
 const GROW = 420;
 const SHRINK = 300;
+/** How far a swipe goes, in pixels, before it sends the comic back. */
+const SWIPE = 80;
 
 if (dialog) {
   const card = dialog.querySelector<HTMLElement>(".zoom-card")!;
@@ -184,10 +187,87 @@ if (dialog) {
     shut();
   });
 
+  // On a touch screen, a swipe sends it back too: the comic follows the finger, and goes
+  // back into the post once let go far enough, or back to its place where it isn't. A
+  // comic taller than the window scrolls as it would, and swipes away from its ends.
+  let swipe: { x: number; y: number } | null = null;
+
+  /**
+   * How far a touch has gone since the swipe began.
+   *
+   * @param touch - The touch
+   * @returns Across and down
+   */
+  const moved = (touch: Touch) => ({ x: touch.clientX - swipe!.x, y: touch.clientY - swipe!.y });
+
+  /** The comic back to its place, where a swipe didn't go far enough. */
+  const settle = () => {
+    const from = card.style.transform;
+
+    swipe = null;
+
+    card.style.removeProperty("transform");
+
+    if (from && !still.matches) {
+      card.animate([{ transform: from }, { transform: "none" }], { duration: SHRINK, easing: EASE });
+    }
+  };
+
+  dialog.addEventListener("touchstart", (event) => {
+    const [touch] = event.touches;
+
+    swipe = event.touches.length === 1 && touch && !dialog.classList.contains("is-closing") ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+
+  dialog.addEventListener("touchmove", (event) => {
+    const [touch] = event.touches;
+
+    if (!swipe || !touch || event.touches.length !== 1) {
+      return;
+    }
+
+    const { x, y } = moved(touch);
+    const scrolls = dialog.scrollHeight > dialog.clientHeight + 1;
+    const atTop = dialog.scrollTop <= 0;
+    const atEnd = dialog.scrollTop >= dialog.scrollHeight - dialog.clientHeight - 1;
+
+    // A comic that scrolls, swiped up or down away from its ends: a scroll, not a swipe.
+    if (!card.style.transform && scrolls && Math.abs(y) > Math.abs(x) && !(y > 0 ? atTop : atEnd)) {
+      swipe = null;
+
+      return;
+    }
+
+    if (Math.hypot(x, y) > 10) {
+      card.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  }, { passive: true });
+
+  dialog.addEventListener("touchend", (event) => {
+    const [touch] = event.changedTouches;
+
+    if (!swipe || !touch) {
+      return;
+    }
+
+    const { x, y } = moved(touch);
+
+    if (Math.hypot(x, y) > SWIPE) {
+      swipe = null;
+      shut();
+    }
+    else {
+      settle();
+    }
+  });
+
+  dialog.addEventListener("touchcancel", settle);
+
   // However it closed, as it was before it opened. The browser hands focus back to the link.
   dialog.addEventListener("close", () => {
     dialog.classList.remove("is-closing");
     dialog.scrollTop = 0;
+    card.style.removeProperty("transform");
 
     for (const animation of card.getAnimations()) {
       animation.cancel();

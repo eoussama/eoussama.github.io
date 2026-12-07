@@ -117,7 +117,9 @@ export default defineConfig({
       // Catppuccin, adjusted to AA contrast; the page picks a mode with CSS.
       themes: CODE_THEMES,
       defaultColor: false,
-      wrap: true,
+      // No wrapping of Shiki's own, written on each block: the stylesheet wraps the code,
+      // and the blocks' options unwrap it (global.css, scripts/code.ts).
+      wrap: null,
     },
   },
 });

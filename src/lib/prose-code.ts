@@ -26,20 +26,15 @@ import { h, satteri } from "./satteri";
  * line at a time and from its first character to its last (global.css).
  */
 
-/** The names the tags show, by the language a block is fenced as. */
+/** The names the tags show, by the language a block is fenced as, where it isn't just the language capitalized. */
 const NAMES: Record<string, string> = {
-  bash: "Bash",
-  c: "C",
   cpp: "C++",
   css: "CSS",
   html: "HTML",
   js: "JavaScript",
   json: "JSON",
   langkama: "LangKama",
-  pawn: "Pawn",
   plaintext: "Text",
-  python: "Python",
-  text: "Text",
   ts: "TypeScript",
 };
 
@@ -47,14 +42,17 @@ const NAMES: Record<string, string> = {
  * The name a code block's tag shows for its language.
  *
  * @param lang - The language the block is fenced as
- * @returns Its name, or the language itself, capitalized, where it has none here
+ * @returns Its name, or the language itself, capitalized
  */
 export function languageName(lang: string): string {
   return NAMES[lang] ?? lang.charAt(0).toUpperCase() + lang.slice(1);
 }
 
+/** The colors a part can be marked in, each given in global.css ([data-mark], --mark). */
+const COLORS = ["orange", "green", "seagreen", "blue"];
+
 /** A part of a block marked in a color: where it starts and ends in the code, without the marks. */
-export type Mark = { start: number; end: number; color: string };
+type Mark = { start: number; end: number; color: string };
 
 /**
  * A marked part, split into its lines, each from its first character to its last.
@@ -102,6 +100,10 @@ export function readMarks(code: string): { code: string; marks: Mark[] } {
   for (const match of code.matchAll(/⟦(\/?)([a-z]+)⟧/g)) {
     const [whole, closing, color] = match as unknown as [string, string, string];
 
+    if (!COLORS.includes(color)) {
+      throw new Error(`prose-code: ⟦${color}⟧ has no color in global.css (--mark), which has ${COLORS.join(", ")}.`);
+    }
+
     plain += code.slice(last, match.index);
     last = match.index! + whole.length;
 
@@ -130,7 +132,8 @@ export function readMarks(code: string): { code: string; marks: Mark[] } {
 }
 
 type Root = { type: "root"; children: Node[] };
-type Options = { lang: string; decorations?: unknown[] };
+/** What Shiki colors a block with, as the transformer reads it. */
+export type Options = { lang: string; decorations?: unknown[] };
 
 /** The transformer, with the language Shiki colors the block as. */
 export const transformer = {
@@ -142,13 +145,15 @@ export const transformer = {
     if (marks.length) {
       options.decorations = [
         ...(options.decorations ?? []),
-        ...marks.map(({ start, end, color }) => ({ start, end, properties: { class: "mark", dataMark: color } })),
+        // Each in a span of its own, even across a whole line, which line numbers widen.
+        ...marks.map(({ start, end, color }) => ({ start, end, alwaysWrap: true, properties: { dataMark: color } })),
       ];
     }
 
     return plain;
   },
-  // The code wraps and never scrolls, so a block is no place to stop with the Tab key.
+  // Code that wraps never scrolls, so a block is no stop for the Tab key; where the
+  // blocks' options unwrap it, scripts/code.ts makes it one.
   pre(node: Element): void {
     delete node.properties.tabindex;
   },

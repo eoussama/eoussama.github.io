@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./fixtures";
+import { lastCopied as copied, expect, stubClipboard, test } from "./fixtures";
 
 
 
@@ -9,19 +9,7 @@ import { expect, test } from "./fixtures";
  * clipboard, the same in every browser.
  */
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    const copied: string[] = [];
-
-    (window as unknown as { copied: string[] }).copied = copied;
-    navigator.clipboard.writeText = async (text) => {
-      copied.push(text);
-    };
-    navigator.clipboard.write = async ([item]) => {
-      copied.push(await (await item!.getType("text/plain")).text());
-    };
-  });
-});
+test.beforeEach(({ page }) => stubClipboard(page));
 
 /**
  * Selects the start of a paragraph of the page's text, settled first as a press would.
@@ -45,15 +33,6 @@ async function select(page: Page, selector: string): Promise<void> {
   });
 }
 
-/**
- * What was copied last.
- *
- * @param page - The page
- * @returns It
- */
-function copied(page: Page): Promise<string | undefined> {
-  return page.evaluate(() => (window as unknown as { copied: string[] }).copied.at(-1));
-}
 
 /**
  * Lets the menu's wait for a selection to settle go by, for what doesn't show to be
