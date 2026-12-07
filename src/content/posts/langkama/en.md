@@ -15,7 +15,7 @@ That's how [Langkama](../../projects/langkama/) was born, a small dynamically ty
 
 Here's a factorial:
 
-```text
+```langkama
 let me cook factorial(n) {
   hear me out val is 0.
 

@@ -1,5 +1,8 @@
 ---
 import type { Lang } from "~/i18n/langs";
+import Check from "@lucide/icons/icons/check";
+import Copy from "@lucide/icons/icons/copy";
+import Settings from "@lucide/icons/icons/settings";
 import ThumbsDown from "@lucide/icons/icons/thumbs-down";
 import ThumbsUp from "@lucide/icons/icons/thumbs-up";
 import X from "@lucide/icons/icons/x";
@@ -14,6 +17,7 @@ import { ui } from "~/i18n/ui";
 import Base from "~/layouts/Base.astro";
 import { cite } from "~/lib/cite";
 import { formatDate } from "~/lib/dates";
+import { partsMarkup, svgAttributes } from "~/lib/icons";
 import { LIST_PATHS } from "~/lib/lists";
 import { randomLink } from "~/lib/pages";
 import { getPosts, postPath } from "~/lib/posts";
@@ -47,6 +51,10 @@ const citations = cite({ title, date, url: canonical(lang, postPath(post)), slug
 
 // A post not written in this language shows in English, marked as such.
 const own = { lang: post.lang, dir: langInfo(post.lang).dir };
+
+// The code blocks' copy icon, and the check and the cross that take its place.
+const copyIcon = svgAttributes(Copy, { class: "code-ic", size: 11, stroke: 1.5 });
+const copyParts = `<g class="ic-swap">${partsMarkup(Copy)}</g>${partsMarkup(Check, { class: "ic-check", pathLength: 1 })}${partsMarkup(X, { class: "ic-fail", pathLength: 1 })}`;
 ---
 
 <Base lang={lang} path={postPath(post)} title={`${title} · ${t.name}`} description={summary} kind="article" label={title} citations={citations} schema={postSchema(lang, { path: postPath(post), title, summary, date, lang: post.lang, tags })}>
@@ -118,8 +126,26 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
     <div class="zoom-card"></div>
     <div class="zoom-cap" {...own}></div>
   </dialog>
+
+  {/*
+    What a code block's bar gets (scripts/code.ts): the button for the options all the
+    blocks share, and its language's tag made the button that copies its code; the
+    options themselves, and where a copy is said.
+  */}
+  <template id="code-tools">
+    <span class="code-tools">
+      <button type="button" class="code-gear" aria-label={t.codeOptions} data-tip aria-haspopup="true" aria-expanded="false" aria-controls="code-options"><Icon icon={Settings} size={11} stroke={1.5} /></button>
+      <button type="button" class="code-copy" data-tip={t.codeCopy} data-copied={t.codeCopied} data-failed={t.qtFailed}><svg {...copyIcon} set:html={copyParts} /></button>
+    </span>
+  </template>
+  <div class="code-options" id="code-options" popover aria-label={t.codeOptions}>
+    <label><input type="checkbox" data-code-option="wrap" />{t.codeWrap}</label>
+    <label><input type="checkbox" data-code-option="lines" />{t.codeLines}</label>
+  </div>
+  <p class="sr" aria-live="polite" data-code-status></p>
 </Base>
 
 <script>
   import "~/scripts/feedback";
+  import "~/scripts/code";
 </script>

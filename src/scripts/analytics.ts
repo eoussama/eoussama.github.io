@@ -14,7 +14,8 @@ import { tryCatchSync } from "@eoussama/core";
  * And the short links at to.ouss.es opened from the site (short_link, with its slug),
  * whether a post was useful, from its thumbs (post_feedback, scripts/feedback.ts), and
  * a link to a passage copied (share, method quote_link) or a post's citation (cite, with
- * its format), from the menu over selected text (scripts/quote.ts).
+ * its format), from the menu over selected text (scripts/quote.ts), and a post's code
+ * block copied (code_copy, with its language, scripts/code.ts).
  *
  * A visit through a short link to this site arrives with UTM tags (the redirector adds
  * them), which GA reads as its source. Once the visitor has answered, they leave the

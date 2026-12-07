@@ -653,8 +653,8 @@ a[data-loading] > .lk-ic,
 }
 
 /* An icon that gives way to a check once what it copies is copied, or to a cross where
-   it couldn't be: the email's (Home.astro) and the menu over selected text's
-   (Quote.astro). Lucide's, drawn on its grid of 24, whose middle is at 12. */
+   it couldn't be: the email's (Home.astro), the menu over selected text's (Quote.astro)
+   and a code block's (PostPage.astro). Lucide's, drawn on its grid of 24, whose middle is at 12. */
 .ic-swap {
   transform-box: view-box;
   transform-origin: 12px 12px;
@@ -663,7 +663,7 @@ a[data-loading] > .lk-ic,
     opacity 200ms linear 140ms;
 }
 
-:is(.copy, .qt-b)[data-done] .ic-swap {
+:is(.copy, .qt-b, .code-copy)[data-done] .ic-swap {
   opacity: 0;
   transform: scale(0.35) rotate(-35deg);
   transition-delay: 0s;
@@ -676,8 +676,8 @@ a[data-loading] > .lk-ic,
   transition: stroke-dashoffset 220ms var(--ease);
 }
 
-:is(.copy, .qt-b)[data-done=""] .ic-check,
-.qt-b[data-done="failed"] .ic-fail {
+:is(.copy, .qt-b, .code-copy)[data-done=""] .ic-check,
+:is(.qt-b, .code-copy)[data-done="failed"] .ic-fail {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 320ms var(--ease) 170ms;
 }
@@ -5155,6 +5155,268 @@ button.chip {
   color: var(--shiki-dark);
 }
 
+/* A code block, in a box with its language's tag on the top border, at its end, like
+   a fieldset's legend (lib/prose-code.ts). The tag sits in a bar of no height of its
+   own, which stays below the header (scripts/code.ts measures it, --code-top) while the
+   block scrolls by, and holds the block's buttons: the tag becomes the one that copies
+   the code, beside the gear for the options (scripts/code.ts). The language gives way
+   to the copy icon as the pointer comes over the block, or the keyboard to the button,
+   and stays an icon while the check or the cross shows. The code reads left to right
+   whatever the page, so the bar keeps to the right. */
+.prose .code {
+  position: relative;
+  margin: 0 0 22px;
+}
+
+.prose .code > pre {
+  margin: 0;
+}
+
+.prose .code-bar {
+  position: sticky;
+  top: calc(var(--code-top, 70px) + 14px);
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 0;
+  padding: 0 16px;
+  direction: ltr;
+}
+
+/* The tag, and the pill the script makes of it: the gear, then the copy button, which
+   shows the language. The gear only comes in while the pointer is over the block, or
+   the keyboard on it, or its options are open; a touch screen, with no pointer to
+   hover, always has it. While the options are open, the pill stays as the pointer left
+   it, so the options, which follow the gear, stay put. */
+.prose :is(.code-bar > .code-lang, .code-tools) {
+  translate: 0 -50%;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--mut);
+  font: 500 11px/20px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  user-select: none;
+}
+
+.prose .code-bar > .code-lang {
+  min-width: 30px;
+  padding: 0 8px;
+}
+
+.prose .code-tools {
+  display: flex;
+}
+
+/* Their focus rings inside the pill, which keeps to its own shape. */
+.prose :is(.code-copy, .code-gear):focus-visible {
+  border-radius: 999px;
+  outline-offset: -3px;
+}
+
+.prose :is(.code-copy, .code-gear) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--fast) linear;
+}
+
+/* Each icon as tall as the language's letters, with as much room on either side, 8px,
+   the line between them the gear's. */
+.prose .code-copy {
+  box-sizing: border-box;
+  min-width: 27px;
+  padding: 0 8px;
+}
+
+.prose .code-gear {
+  box-sizing: border-box;
+  width: 0;
+  overflow: hidden;
+  border-right: 0 solid var(--line);
+  opacity: 0;
+  transition:
+    width var(--fast) var(--ease),
+    opacity var(--fast) linear,
+    color var(--fast) linear;
+}
+
+.prose :is(.code:hover, .code:focus-within) .code-gear,
+.prose .code-gear[aria-expanded="true"] {
+  width: 28px;
+  border-right-width: 1px;
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .prose .code-gear {
+    width: 28px;
+    border-right-width: 1px;
+    opacity: 1;
+  }
+}
+
+/* The language stays, and the copy icon comes in after it, at the same times as the
+   gear, and while the check or the cross shows; a touch screen always has it. */
+.prose .code-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prose .code-copy > .code-lang {
+  white-space: nowrap;
+}
+
+.prose .code-ic {
+  width: 0;
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    width var(--fast) var(--ease),
+    margin var(--fast) var(--ease),
+    opacity var(--fast) linear;
+}
+
+.prose :is(.code:hover, .code:focus-within, .code:has(.code-gear[aria-expanded="true"])) .code-ic,
+.prose .code-copy[data-done] .code-ic {
+  width: 11px;
+  margin-left: 6px;
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .prose .code-ic {
+    width: 11px;
+    margin-left: 6px;
+    opacity: 1;
+  }
+}
+
+.prose :is(.code-copy, .code-gear):is(:hover, :focus-visible),
+.prose .code-gear[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.prose .code-copy[data-done=""] {
+  color: var(--lg-acc);
+}
+
+/* A post's marked code (lib/prose-code.ts), highlighted in the color its text names
+   ("the orange parts"), as with a marker: over the code's own colors, which stay. */
+.prose .code .mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mark) 20%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 20%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+:root[data-mode="dark"] .prose .code .mark {
+  background: color-mix(in srgb, var(--mark) 30%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 30%, transparent);
+}
+
+.prose .code [data-mark="orange"] {
+  --mark: #f08c00;
+}
+
+.prose .code [data-mark="green"] {
+  --mark: #2f9e44;
+}
+
+.prose .code [data-mark="seagreen"] {
+  --mark: #20a070;
+}
+
+.prose .code [data-mark="blue"] {
+  --mark: #4169e1;
+}
+
+/* The options every block shares, under the gear that opened them. */
+.code-options {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/22px var(--text);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+}
+
+.code-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.code-options label:hover {
+  background: var(--soft);
+}
+
+.code-options input {
+  margin: 0;
+  accent-color: var(--lg-acc);
+}
+
+/* Long lines scrolled rather than wrapped. */
+:root[data-code-nowrap] .prose .code pre {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+}
+
+/* Line numbers, which take no part in what is copied or selected, in a column as wide
+   as the block's last number, with as much room on its left as on its right. Each line
+   is a box of its own then, so a line that wraps carries on past its number, not
+   under it. */
+:root[data-code-lines] .prose .code pre {
+  padding-left: 2ch;
+}
+
+:root[data-code-lines] .prose .code code {
+  counter-reset: line;
+}
+
+:root[data-code-lines] .prose .code .line {
+  display: inline-block;
+  width: 100%;
+  padding-left: calc(var(--digits, 1) * 1ch + 2ch);
+  text-indent: calc(var(--digits, 1) * -1ch - 2ch);
+}
+
+:root[data-code-nowrap][data-code-lines] .prose .code .line {
+  width: auto;
+}
+
+:root[data-code-lines] .prose .code .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: calc(var(--digits, 1) * 1ch);
+  margin-right: 2ch;
+  color: var(--mut);
+  text-align: right;
+  text-indent: 0;
+  opacity: 0.6;
+  user-select: none;
+}
+
 /*
  * The old posts colour some words and code, and their text names the colours (red,
  * green and blue channels; "highlighted in green"). Each keeps its colour, in a shade
@@ -6642,6 +6904,8 @@ a.anchor .rv-i,
   .skip,
   .dr,
   .zoom,
+  .code-bar,
+  .code-options,
   .dr-scrim,
   .ck,
   .consent,
@@ -6667,7 +6931,7 @@ a.anchor .rv-i,
     clip-path: none !important;
   }
 
-  :is(.dot, .arrow, .nf-dot, .chip, .small, pre, code) {
+  :is(.dot, .arrow, .nf-dot, .chip, .small, .code, pre, code, .table-box) {
     opacity: 1 !important;
     translate: none !important;
   }
@@ -6809,6 +7073,7 @@ a.anchor .rv-i,
   }
 
   .row:not(:has(.prose)),
+  .prose .code,
   .prose pre,
   .prose table,
   .prose figure {

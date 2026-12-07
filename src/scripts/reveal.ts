@@ -183,7 +183,7 @@ function reveal(): () => void {
 
   // 1. The visible text, block by block. Our own boxes are left out, as the text is
   // taken in a little at a time.
-  const skip = (el: Element | null) => !el || !!el.closest("svg, math, .chart, script, style, noscript, .sr, .note, .small, .sig, .bar .tools, .slot, .ck, .dr, .kbd, .chip, pre, code.no-rv, .rv-t, .bar-title");
+  const skip = (el: Element | null) => !el || !!el.closest("svg, math, .chart, script, style, noscript, .sr, .note, .small, .sig, .bar .tools, .slot, .ck, .dr, .kbd, .chip, pre, .code, .table-box, code.no-rv, .rv-t, .bar-title");
   const BLOCK = "h1, h2, h3, p, li, dt, dd, figcaption, blockquote, .crumb, .nf-path";
   const filter = { acceptNode: (node: Node) => (node.nodeValue?.trim() && !skip(node.parentElement)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT };
 
@@ -915,10 +915,12 @@ function reveal(): () => void {
       taken.add(unit.block);
     };
 
-    // A block of code arrives whole, in its place in the page's order: word by word, a
-    // long post's code would be thousands of pieces. So do a chart and a formula set
-    // apart, whose words are parts of a drawing, and a comic, which has none to box.
-    fresh("pre, .chart, .math-block, .comic img").filter(near).forEach(pre => insert({ block: pre, words: [], atoms: [pre] }));
+    // A block of code arrives whole, with its language's tag, in its place in the page's
+    // order: word by word, a long post's code would be thousands of pieces. So do a chart
+    // and a formula set apart, whose words are parts of a drawing, a comic, which has
+    // none to box, and a table, whose lines and header would stand empty while its words
+    // rose (a chart's own table of its numbers comes with the chart).
+    fresh(".code, pre:not(.code > pre), .chart, .math-block, .comic img, .table-box:not(.chart .table-box)").filter(near).forEach(pre => insert({ block: pre, words: [], atoms: [pre] }));
 
     // A list page's search and filters arrive whole too, after its lead and before the
     // list they narrow, rather than stand there while the words around them rise.

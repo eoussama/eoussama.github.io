@@ -154,7 +154,7 @@ const posts = await getPosts(lang);
     <section class="row" id="writings" aria-label={t.writing}>
       <h2 class="lab" id="writing"><a class="anchor" href="#writing" aria-label={t.writing + t.anchor}>{t.writing}</a></h2>
       <ul class="list">
-        {posts.slice(0, 2).map(post => (
+        {posts.slice(0, 3).map(post => (
           <li>
             <i class="dot z-cross"></i><a class="link" href={localized(lang, postPath(post))} lang={post.lang}><span dir={langInfo(post.lang).dir}>{post.entry.data.title}</span><LinkIcon kind="page" /></a> <span class="mut when">{formatDate(post.entry.data.date, lang)}</span>
             {/* The note sits in the page's margin, set out in the page's direction; only its words are the post's. */}
@@ -169,11 +169,10 @@ const posts = await getPosts(lang);
       <h2 class="lab" id="whereabouts"><a class="anchor" href="#whereabouts" aria-label={t.where + t.anchor}>{t.where}</a></h2>
       <div class="where">
         <ul class="list">
-          <li><i class="dot z-dia"></i><Glue after={t.codeTail}><Ext href={PROFILE.github} hint={t.newTab}><span dir="ltr">{links.text(PROFILE.github)}</span></Ext></Glue></li>
-          <li><i class="dot z-dia"></i><Glue after={t.workTail}><Ext href={PROFILE.linkedin} hint={t.newTab}><span dir="ltr">{links.text(PROFILE.linkedin)}</span></Ext></Glue></li>
-          <li><i class="dot z-dia"></i><Glue after={t.designSep}><Ext href={PROFILE.behance} hint={t.newTab}>Behance</Ext></Glue><Glue after={t.designAnd}><Ext href={PROFILE.dribbble} hint={t.newTab}>Dribbble</Ext></Glue><Glue after={t.designTail}><Ext href={PROFILE.figma} hint={t.newTab}>Figma</Ext></Glue></li>
-          <li><i class="dot z-dia"></i>{t.cvPre}<Glue after={t.cvOr}><a class="link" href={localized(lang, "cv/")}>{t.cvLink}<LinkIcon kind="page" /></a></Glue><Glue after={t.cvAnd}><a class="link" href={url(PROFILE.resume)} download="Oussama-Essamadi-CV.pdf">{t.cvPdf}<LinkIcon kind="download" /></a></Glue><Glue after={t.cvEnd}><a class="link" href={localized(lang, "now/")}>{t.nowLink}<LinkIcon kind="page" /></a></Glue></li>
           <li><i class="dot z-dia"></i><span class="em-screen"><Glue after={t.emailOr}><button type="button" class="link copy" data-copy={PROFILE.email} data-copied={t.copied} data-copied-long={t.copiedLong}><span class="cp-win" data-copy-label><span class="cp-t">{t.copyEmail}</span></span><svg {...svgAttributes(Copy, { class: "copy-ic", size: 11, stroke: 1.3 })}><g class="ic-swap" set:html={partsMarkup(Copy)} /><Fragment set:html={partsMarkup(Check, { "class": "ic-check", "pathLength": 1, "stroke-width": lineWidth(Copy, 11, 1.5) })} /></svg></button></Glue><Glue after={t.emailEnd}><a class="link" href={links.href(`mailto:${PROFILE.email}`)} data-email>{t.writeMe}<LinkIcon kind="mail" /></a></Glue></span><span class="em-print">{t.mailAt}<Glue after={t.mailAtEnd}><a class="link" href={links.href(`mailto:${PROFILE.email}`)} data-email><span dir="ltr">{PROFILE.email}</span><LinkIcon kind="mail" /></a></Glue></span><span class="sr" aria-live="polite" data-copy-status></span></li>
+          <li><i class="dot z-dia"></i>{t.cvPre}<Glue after={t.cvOr}><a class="link" href={localized(lang, "cv/")}>{t.cvLink}<LinkIcon kind="page" /></a></Glue><Glue after={t.cvAnd}><a class="link" href={url(PROFILE.resume)} download="Oussama-Essamadi-CV.pdf">{t.cvPdf}<LinkIcon kind="download" /></a></Glue><Glue after={t.cvEnd}><a class="link" href={localized(lang, "now/")}>{t.nowLink}<LinkIcon kind="page" /></a></Glue></li>
+          <li><i class="dot z-dia"></i><Glue after={t.and}><Ext href={PROFILE.github} hint={t.newTab}>GitHub</Ext></Glue><Glue after={t.codeWorkTail}><Ext href={PROFILE.linkedin} hint={t.newTab}>LinkedIn</Ext></Glue></li>
+          <li><i class="dot z-dia"></i><Glue after={t.designSep}><Ext href={PROFILE.behance} hint={t.newTab}>Behance</Ext></Glue><Glue after={t.and}><Ext href={PROFILE.dribbble} hint={t.newTab}>Dribbble</Ext></Glue><Glue after={t.designTail}><Ext href={PROFILE.figma} hint={t.newTab}>Figma</Ext></Glue></li>
           <li><i class="dot z-dia"></i><Glue after={t.supportOr}><Ext href={PROFILE.sponsors} hint={t.newTab}>{t.sponsor}</Ext></Glue><Glue after={t.supportEnd}><Ext href={PROFILE.paypal} hint={t.newTab}>{t.tip}</Ext></Glue></li>
         </ul>
         <Footer lang={lang} />

@@ -1,0 +1,79 @@
+{
+  "name": "langkama",
+  "displayName": "LangKama",
+  "scopeName": "source.langkama",
+  "comment": "LangKama, the group's slang as a language (https://github.com/nakamaorg/langkama): its keywords as its lexer reads them (src/core/consts/keywords.const.ts), and the names its environment declares (src/runtime/environment.ts).",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#function" },
+    { "include": "#declaration" },
+    { "include": "#keyword" },
+    { "include": "#constant" },
+    { "include": "#builtin" },
+    { "include": "#call" },
+    { "include": "#number" },
+    { "include": "#operator" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.langkama",
+      "match": "\\bbs\\b.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.langkama",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.langkama", "match": "\\\\." }
+      ]
+    },
+    "function": {
+      "match": "\\b(let\\s+me\\s+cook)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "storage.type.function.langkama" },
+        "2": { "name": "entity.name.function.langkama" }
+      }
+    },
+    "declaration": {
+      "match": "\\b(a\\s+sa7\\s+hear\\s+me\\s+out|hear\\s+me\\s+out)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "storage.type.langkama" },
+        "2": { "name": "variable.other.langkama" }
+      }
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.control.langkama", "match": "\\b(big\\s+if\\s+true|jk|sike|cook\\s+until|reda)\\b" },
+        { "name": "keyword.operator.assignment.langkama", "match": "\\bis\\b" }
+      ]
+    },
+    "constant": {
+      "name": "constant.language.langkama",
+      "match": "\\b(W|L|bruh)\\b"
+    },
+    "builtin": {
+      "name": "support.function.builtin.langkama",
+      "match": "\\b(loncina|bait|length|push|pop)\\b(?=\\s*\\()"
+    },
+    "call": {
+      "name": "entity.name.function.langkama",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b(?=\\s*\\()"
+    },
+    "number": {
+      "name": "constant.numeric.langkama",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "operator": {
+      "name": "keyword.operator.langkama",
+      "match": "[+\\-*/%=<>&|!]"
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.terminator.statement.langkama", "match": "\\.(?!\\d)" },
+        { "name": "punctuation.separator.comma.langkama", "match": "," }
+      ]
+    }
+  }
+}

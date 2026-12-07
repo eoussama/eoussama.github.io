@@ -266,6 +266,38 @@ Copyright 2020 Google LLC
    limitations under the License.
 
 ============================================================================
+Pawn's colors in the posts' code: the Pawn grammar of vscode-pawn
+(https://github.com/Southclaws/vscode-pawn)
+============================================================================
+
+The grammar the posts' Pawn code is colored with, as vscode-pawn ships it.
+It is SublimeCImproved's (https://github.com/abusalimov/SublimeCImproved),
+derived from C.tmLanguage, the original TextMate and Sublime Text syntax
+definition, and modified for the Pawn language:
+
+The MIT License (MIT)
+
+Copyright (c) 2013-2014 Eldar Abusalimov
+Modified for the Pawn Language by Sergei Marochkin 2016
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+============================================================================
 Fonts, under the SIL Open Font License, Version 1.1
 ============================================================================
 
@@ -392,7 +424,8 @@ The comics in the posts are xkcd's, each credited and linked under it:
 - Documents (https://xkcd.com/1459/), in "Your notes are the best context: RAG
   over Notion and Obsidian"
 - Types (https://xkcd.com/1537/), in "Writing an interpreter in our group's
-  slang"
+  slang", its colors inverted: drawn white on black, it is shown black on
+  white like the others
 - Watson Medical Algorithm (https://xkcd.com/1619/), in "Drafting pathology
   reports with AI"
 - Digital Data (https://xkcd.com/1683/), in "Prediction is compression"

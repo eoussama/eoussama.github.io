@@ -7,6 +7,7 @@ import { canonicalLang } from "./src/lib/canonical";
 import { CODE_THEMES } from "./src/lib/code-themes";
 import csp from "./src/lib/csp";
 import proseCharts from "./src/lib/prose-charts";
+import proseCode from "./src/lib/prose-code";
 import proseLinks from "./src/lib/prose-links";
 import proseMath from "./src/lib/prose-math";
 
@@ -103,6 +104,8 @@ export default defineConfig({
     proseMath(),
     // A post's ```chart blocks of data become charts.
     proseCharts(),
+    // Pawn gets its own colors, and a post's code blocks a tag with their language, which copies the code.
+    proseCode(),
     // What the pages may run and load, written into each once they are built.
     csp(),
   ],
@@ -113,16 +116,8 @@ export default defineConfig({
     shikiConfig: {
       // Catppuccin, adjusted to AA contrast; the page picks a mode with CSS.
       themes: CODE_THEMES,
-      // Shiki has no Pawn grammar; Pawn is close enough to C to read right as C.
-      langAlias: { pawn: "c" },
       defaultColor: false,
       wrap: true,
-      // The code wraps and never scrolls, so a block is no place to stop with the Tab key.
-      transformers: [{
-        pre(node) {
-          delete node.properties.tabindex;
-        },
-      }],
     },
   },
 });
