@@ -167,7 +167,7 @@ Now to the main event. open.mp isn't a fork, the team [rewrote the server from s
 And the part that matters the most for us scripters, Pawn stays. It's still the official way to write a game mode and it's not going anywhere, what changes is pretty much everything around it.
 
 <figure class="comic" style="--w: 531px">
-<a class="comic-zoom" href="/p/comics/xkcd-2224-2x.png" data-title="xkcd 2224, Software Updates"><img src="/p/comics/xkcd-2224.png" srcset="/p/comics/xkcd-2224-2x.png 2x" width="531" height="460" alt="An xkcd chart of software version over time: a gray staircase, the support zone, between the newest version and the oldest supported one. &quot;My current version&quot; climbs with it from the first install, until &quot;an update finally breaks a feature I&#x27;m unwilling to lose&quot;; from there it runs flat, out of the support zone, into the abyss. The caption: all software is software as a service." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-2224-2x.png" data-width="1062" data-height="919" data-title="xkcd 2224, Software Updates"><img src="/p/comics/xkcd-2224.png" srcset="/p/comics/xkcd-2224-2x.png 2x" width="531" height="460" alt="An xkcd chart of software version over time: a gray staircase, the support zone, between the newest version and the oldest supported one. &quot;My current version&quot; climbs with it from the first install, until &quot;an update finally breaks a feature I&#x27;m unwilling to lose&quot;; from there it runs flat, out of the support zone, into the abyss. The caption: all software is software as a service." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

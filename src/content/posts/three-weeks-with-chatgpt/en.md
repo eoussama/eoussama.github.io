@@ -23,7 +23,7 @@ The less something exists online, the worse it gets. And when it doesn't know, i
 That's the part that worries me. A wrong answer that looks wrong is fine, you just move on. A wrong answer that looks exactly like a right one costs you an hour, and you only find out once you run it.
 
 <figure class="comic" style="--w: 500px">
-<a class="comic-zoom" href="/p/comics/xkcd-285.png" data-title="xkcd 285, Wikipedian Protester"><img src="/p/comics/xkcd-285.png" width="500" height="271" alt="An xkcd comic. A politician speaks at a podium to a crowd, and in the middle of it, someone holds up a sign reading &quot;citation needed&quot;." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-285.png" data-width="500" data-height="271" data-title="xkcd 285, Wikipedian Protester"><img src="/p/comics/xkcd-285.png" width="500" height="271" alt="An xkcd comic. A politician speaks at a podium to a crowd, and in the middle of it, someone holds up a sign reading &quot;citation needed&quot;." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

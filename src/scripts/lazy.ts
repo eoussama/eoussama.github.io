@@ -2,7 +2,7 @@ import type { List } from "./lists";
 
 import { syncLanguageLinks } from "./languages";
 import { listFailed, listPage, loadItems, loadList } from "./lists";
-import { closeNote, openNote } from "./note";
+import { closeNote, openNote, overOther } from "./note";
 import { once } from "./once";
 
 
@@ -225,6 +225,10 @@ if (dialog) {
    * type in. Its code takes over as it arrives.
    */
   const toggle = () => {
+    if (overOther()) {
+      return;
+    }
+
     if (menuIn) {
       ready().then(module => module.toggle(), () => {});
 

@@ -1,4 +1,4 @@
-import { FILE_TYPES, NOT_AHEAD } from "./ahead";
+import { FILE_TYPES, NOT_AHEAD, thrifty } from "./ahead";
 
 
 
@@ -24,10 +24,6 @@ import { FILE_TYPES, NOT_AHEAD } from "./ahead";
 /** How long the pointer rests on a link before its page is fetched, in milliseconds. */
 const DWELL = 80;
 const BASE = import.meta.env.BASE_URL;
-
-/** The Network Information API, where the browser has it (not in TypeScript's DOM types). */
-const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-const thrifty = !!connection?.saveData || /2g/.test(connection?.effectiveType ?? "");
 
 if (!HTMLScriptElement.supports?.("speculationrules") && !thrifty) {
   const asked = new Set<string>();

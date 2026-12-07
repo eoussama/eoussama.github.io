@@ -54,3 +54,34 @@ test("a post's title shows in the header once its heading has gone up under it, 
   await page.evaluate(() => scrollTo(0, 0));
   await expect(bar).not.toHaveAttribute("data-titled");
 });
+
+test("a comic taller than the window opens no smaller than in the post, and scrolls", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The phone's window is the one the post's column fills already.");
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/p/posts/langkama/");
+
+  const link = page.locator(".comic-zoom");
+
+  await link.scrollIntoViewIfNeeded();
+
+  const small = (await link.locator("img").boundingBox())!;
+
+  await link.click();
+
+  const zoom = page.locator("dialog.zoom");
+
+  await expect(zoom).toBeVisible();
+  expect((await zoom.locator(".zoom-img").boundingBox())!.width).toBeGreaterThanOrEqual(small.width);
+  expect(await zoom.evaluate(dialog => dialog.scrollHeight > dialog.clientHeight)).toBe(true);
+});
+
+test("the command menu's shortcut waits while a comic is open", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A phone has no keyboard shortcut.");
+
+  await page.goto("/p/posts/agentic-coding/");
+  await page.locator(".comic-zoom").click();
+  await expect(page.locator("dialog.zoom")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(page.locator("#palette")).toBeHidden();
+});

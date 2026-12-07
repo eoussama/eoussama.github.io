@@ -8,20 +8,18 @@ const bar = document.querySelector<HTMLElement>(".bar");
 const heading = document.querySelector<HTMLElement>(".post h1");
 
 if (bar?.querySelector(".bar-title") && heading) {
-  let frame = 0;
+  let watch: IntersectionObserver | undefined;
 
-  /** Shows the title once the heading's last line is under the header, and hides it as it comes back out. */
-  const check = () => {
-    frame = 0;
-    bar.toggleAttribute("data-titled", heading.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
-  };
+  // The heading watched against the header's lower edge, which moves as the header
+  // wraps onto two lines on a narrow screen: told only as it crosses it.
+  new ResizeObserver(() => {
+    watch?.disconnect();
+    // The latest of what it was told at once: a quick scroll can cross twice in a frame.
+    watch = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1)!;
 
-  /** Checks again on the next frame, once however many times it is asked for before then. */
-  const soon = () => {
-    frame ||= requestAnimationFrame(check);
-  };
-
-  addEventListener("scroll", soon, { passive: true });
-  addEventListener("resize", soon);
-  check();
+      bar.toggleAttribute("data-titled", !entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0));
+    }, { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` });
+    watch.observe(heading);
+  }).observe(bar);
 }

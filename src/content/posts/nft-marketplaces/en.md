@@ -26,7 +26,7 @@ So most of the work wasn't the blockchain at all, it was the filtering: keeping 
 There is no sign-up in these apps. You connect a wallet, and the collection page reads what that wallet owns. Building a user's page without a user table also means a lot less to store and a lot less to secure on our side.
 
 <figure class="comic" style="--w: 280px">
-<a class="comic-zoom" href="/p/comics/xkcd-2267-2x.png" data-title="xkcd 2267, Blockchain"><img src="/p/comics/xkcd-2267.png" srcset="/p/comics/xkcd-2267-2x.png 2x" width="280" height="394" alt="An xkcd flowchart. &quot;Should your project use a blockchain?&quot; leads to &quot;Are you making the decision using a flowchart you found?&quot; Yes leads to No. No leads to &quot;You definitely are&quot;, and from there, to No." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-2267-2x.png" data-width="560" data-height="789" data-title="xkcd 2267, Blockchain"><img src="/p/comics/xkcd-2267.png" srcset="/p/comics/xkcd-2267-2x.png 2x" width="280" height="394" alt="An xkcd flowchart. &quot;Should your project use a blockchain?&quot; leads to &quot;Are you making the decision using a flowchart you found?&quot; Yes leads to No. No leads to &quot;You definitely are&quot;, and from there, to No." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

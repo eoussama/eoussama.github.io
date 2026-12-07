@@ -23,7 +23,7 @@ The training was intense, and it was almost entirely SQL and C#. Each day, we he
 It's a different way of writing code from the one I was used to. On a game server, a fix that works is a fix that ships (_the players are waiting, after all_). Here, there was time to ask whether it was the right fix, and someone who would ask it for you if you didn't.
 
 <figure class="comic" style="--w: 640px">
-<a class="comic-zoom" href="/p/comics/xkcd-399.png" data-title="xkcd 399, Travelling Salesman Problem"><img src="/p/comics/xkcd-399.png" width="640" height="283" alt="An xkcd comic in three panels on the travelling salesman problem. Brute-force solution: O(n!). Dynamic programming algorithms: O(n² 2ⁿ). Selling on eBay: O(1). Someone at a computer asks the salesman, who is still drawing the map: &quot;Still working on your route?&quot; &quot;Shut the hell up.&quot;" loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-399.png" data-width="640" data-height="283" data-title="xkcd 399, Travelling Salesman Problem"><img src="/p/comics/xkcd-399.png" width="640" height="283" alt="An xkcd comic in three panels on the traveling salesman problem. Brute-force solution: O(n!). Dynamic programming algorithms: O(n² 2ⁿ). Selling on eBay: O(1). Someone at a computer asks the salesman, who is still drawing the map: &quot;Still working on your route?&quot; &quot;Shut the hell up.&quot;" loading="lazy" decoding="async"></a>
 
 <figcaption>
 

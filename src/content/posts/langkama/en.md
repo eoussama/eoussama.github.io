@@ -53,7 +53,7 @@ and here's pretty much the whole language in one table:
 A couple of things worth noticing past the words, statements end with a dot instead of a semicolon (_like an actual sentence_), and `=` is comparison, not assignment, assignment is the keyword `is`, so `x = 1` is a boolean, and you can't mix the two up even if you tried.
 
 <figure class="comic" style="--w: 256px">
-<a class="comic-zoom" href="/p/comics/xkcd-1537-2x.png" data-title="xkcd 1537, Types"><img src="/p/comics/xkcd-1537.png" srcset="/p/comics/xkcd-1537-2x.png 2x" width="256" height="702" alt="An xkcd comic: &quot;My new language is great, but it has a few quirks regarding type,&quot; over a console session of absurd answers. 2 + &quot;2&quot; gives &quot;4&quot;, a list plus 2 gives FALSE while the same list plus 4 gives TRUE, 2+2 gives DONE, RANGE(1,5) gives 1, 4, 3, 4, 5, and FLOOR(10.5) draws 10.5 lying on a floor." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-1537-2x.png" data-width="512" data-height="1404" data-title="xkcd 1537, Types"><img src="/p/comics/xkcd-1537.png" srcset="/p/comics/xkcd-1537-2x.png 2x" width="256" height="702" alt="An xkcd comic: &quot;My new language is great, but it has a few quirks regarding type,&quot; over a console session of absurd answers. 2 + &quot;2&quot; gives &quot;4&quot;, a list plus 2 gives FALSE while the same list plus 4 gives TRUE, 2+2 gives DONE, RANGE(1,5) gives 1, 4, 3, 4, 5, and FLOOR(10.5) draws 10.5 lying on a floor." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

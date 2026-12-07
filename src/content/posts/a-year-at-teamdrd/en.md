@@ -25,7 +25,7 @@ I fixed many, many bugs that year, but one I still remember is `/cuff <playerid>
 Bugs weren't the scariest part, though. The data was. The database went back years, almost a decade's worth of player data by then, so every migration, and any change that touched it, was stressful.
 
 <figure class="comic" style="--w: 278px">
-<a class="comic-zoom" href="/p/comics/xkcd-1172-2x.png" data-title="xkcd 1172, Workflow"><img src="/p/comics/xkcd-1172.png" srcset="/p/comics/xkcd-1172-2x.png 2x" width="278" height="386" alt="An xkcd comic: a changelog. Version 10.17: the CPU no longer overheats when you hold down the spacebar. LongtimeUser4 comments: &quot;This update broke my workflow! My control key is hard to reach, so I hold spacebar instead, and I configured Emacs to interpret a rapid temperature rise as control.&quot; The admin: &quot;That&#x27;s horrifying.&quot; LongtimeUser4: &quot;Look, my setup works for me. Just add an option to reenable spacebar heating.&quot;" loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-1172-2x.png" data-width="555" data-height="772" data-title="xkcd 1172, Workflow"><img src="/p/comics/xkcd-1172.png" srcset="/p/comics/xkcd-1172-2x.png 2x" width="278" height="386" alt="An xkcd comic: a changelog. Version 10.17: the CPU no longer overheats when you hold down the spacebar. LongtimeUser4 comments: &quot;This update broke my workflow! My control key is hard to reach, so I hold spacebar instead, and I configured Emacs to interpret a rapid temperature rise as control.&quot; The admin: &quot;That&#x27;s horrifying.&quot; LongtimeUser4: &quot;Look, my setup works for me. Just add an option to reenable spacebar heating.&quot;" loading="lazy" decoding="async"></a>
 
 <figcaption>
 

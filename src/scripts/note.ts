@@ -48,6 +48,16 @@ export function closeNote(dialog: HTMLDialogElement, instant = false): Promise<v
 }
 
 /**
+ * Whether a dialog that isn't a note is open over the page (a post's comic): the notes'
+ * shortcuts wait for it to close rather than open over it.
+ *
+ * @returns Whether one is
+ */
+export function overOther(): boolean {
+  return document.querySelector("dialog[open]:not(.ck)") !== null;
+}
+
+/**
  * Opens a note, or keeps it open if it was folding away.
  *
  * @param dialog - The dialog

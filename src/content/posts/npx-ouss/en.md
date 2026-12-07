@@ -55,7 +55,7 @@ A short, memorable handle that every Node developer can reach with one command, 
 One thing worth keeping in mind: npm frowns on names claimed only to sit on them. A card that does something, even something this small, is a real package with a real purpose.
 
 <figure class="comic" style="--w: 385px">
-<a class="comic-zoom" href="/p/comics/xkcd-2347-2x.png" data-title="xkcd 2347, Dependency"><img src="/p/comics/xkcd-2347.png" srcset="/p/comics/xkcd-2347-2x.png 2x" width="385" height="489" alt="An xkcd comic. A tall, teetering tower of blocks labeled &quot;All modern digital infrastructure&quot;, all of it resting on one thin block near the bottom: &quot;A project some random person in Nebraska has been thanklessly maintaining since 2003.&quot;" loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-2347-2x.png" data-width="770" data-height="978" data-title="xkcd 2347, Dependency"><img src="/p/comics/xkcd-2347.png" srcset="/p/comics/xkcd-2347-2x.png 2x" width="385" height="489" alt="An xkcd comic. A tall, teetering tower of blocks labeled &quot;All modern digital infrastructure&quot;, all of it resting on one thin block near the bottom: &quot;A project some random person in Nebraska has been thanklessly maintaining since 2003.&quot;" loading="lazy" decoding="async"></a>
 
 <figcaption>
 

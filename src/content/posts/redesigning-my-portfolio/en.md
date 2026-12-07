@@ -16,7 +16,7 @@ The first version, in 2018, was a single HTML page I wrote by hand. It did the j
 Both were built the same way: I opened the editor and designed in the browser, one tweak at a time. That works for a while, then every new section looks a little different from the last one, and you end up with a page that is fine in parts and messy as a whole.
 
 <figure class="comic" style="--w: 455px">
-<a class="comic-zoom" href="/p/comics/xkcd-844.png" data-title="xkcd 844, Good Code"><img src="/p/comics/xkcd-844.png" width="455" height="695" alt="An xkcd flowchart, &quot;How to write good code&quot;. Start project. Do things right or do them fast? Fast: code fast until it almost works, but has become a mass of kludges and spaghetti code. Right: code well until the requirements change. Either way: throw it all out and start over. &quot;Good code&quot; is reached only from a question mark." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-844.png" data-width="455" data-height="695" data-title="xkcd 844, Good Code"><img src="/p/comics/xkcd-844.png" width="455" height="695" alt="An xkcd flowchart, &quot;How to write good code&quot;. Start project. Do things right or do them fast? Fast: code fast until it almost works, but has become a mass of kludges and spaghetti code. Right: code well until the requirements change. Either way: throw it all out and start over. &quot;Good code&quot; is reached only from a question mark." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

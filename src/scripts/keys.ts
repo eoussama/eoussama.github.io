@@ -1,5 +1,5 @@
 import { track } from "./analytics";
-import { closeNote, foldOnDismiss, openNote } from "./note";
+import { closeNote, foldOnDismiss, openNote, overOther } from "./note";
 
 
 
@@ -145,6 +145,10 @@ document.addEventListener("keydown", (event) => {
 
   // The question mark wherever the layout puts it: Arabic keyboards type "؟" there.
   if (event.key === "?" || event.key === "؟" || (event.code === "Slash" && event.shiftKey)) {
+    if (overOther()) {
+      return;
+    }
+
     event.preventDefault();
 
     if (keys?.open && !keys.classList.contains("is-closing")) {

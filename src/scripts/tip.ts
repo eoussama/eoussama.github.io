@@ -66,22 +66,24 @@ function hide() {
 /**
  * Sets the tooltip under a control, centered on it and kept in the window; over it where
  * there is no room under it. Where anchor positioning doesn't place it (data-free).
+ * Kept from the window's sides by the stylesheet's own measure of it (100%): with the
+ * page held still under a dialog, Chromium keeps the scrollbar's strip and paints it
+ * over the tooltip, though the page's width says the strip is free.
  *
  * @param popover - The tooltip
  * @param control - The control
  */
 function place(popover: HTMLElement, control: HTMLElement) {
   const box = control.getBoundingClientRect();
-  const { clientWidth, clientHeight } = document.documentElement;
   const { offsetWidth: width, offsetHeight: height } = popover;
   let top = box.bottom + GAP;
 
-  if (top + height > clientHeight - GAP) {
+  if (top + height > document.documentElement.clientHeight - GAP) {
     top = box.top - GAP - height;
   }
 
   popover.style.top = `${Math.round(top)}px`;
-  popover.style.left = `${Math.round(Math.min(Math.max(GAP, box.left + box.width / 2 - width / 2), clientWidth - width - GAP))}px`;
+  popover.style.left = `clamp(${GAP}px, ${Math.round(box.left + box.width / 2 - width / 2)}px, 100% - ${width + GAP}px)`;
 }
 
 /**

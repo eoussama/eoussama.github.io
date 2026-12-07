@@ -25,7 +25,7 @@ The ones that pay off the most:
 - **Code**, for dates, sums, unit conversions, a model doing arithmetic in its head will get it wrong eventually, one that calls a function won't.
 
 <figure class="comic" style="--w: 237px">
-<a class="comic-zoom" href="/p/comics/xkcd-2510-2x.png" data-title="xkcd 2510, Modern Tools"><img src="/p/comics/xkcd-2510.png" srcset="/p/comics/xkcd-2510-2x.png 2x" width="237" height="446" alt="An xkcd comic. Someone at a laptop: &quot;Okay, I&#x27;ve got this neural net generating mostly valid makefiles. Next, I&#x27;m going to train it to distinguish between Bash and Zsh...&quot; The caption: people often use ancient tools and UIs to develop modern cutting-edge technology, but I do it the other way around." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-2510-2x.png" data-width="474" data-height="892" data-title="xkcd 2510, Modern Tools"><img src="/p/comics/xkcd-2510.png" srcset="/p/comics/xkcd-2510-2x.png 2x" width="237" height="446" alt="An xkcd comic. Someone at a laptop: &quot;Okay, I&#x27;ve got this neural net generating mostly valid makefiles. Next, I&#x27;m going to train it to distinguish between Bash and Zsh...&quot; The caption: people often use ancient tools and UIs to develop modern cutting-edge technology, but I do it the other way around." loading="lazy" decoding="async"></a>
 
 <figcaption>
 

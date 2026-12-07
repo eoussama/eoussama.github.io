@@ -2836,7 +2836,8 @@ a[data-loading] > .lk-ic,
 
 /* ---------- Command menu ---------- */
 
-.ck {
+.ck,
+.zoom {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -2864,7 +2865,7 @@ html:has(.ck[open]:not(.is-closing)) :is(.page, .dr) {
   opacity: 0.26;
 }
 
-html:has(.ck[open]) {
+html:has(:is(.ck, .zoom)[open]) {
   overflow: hidden;
 }
 
@@ -2874,11 +2875,12 @@ html:has(.ck[open]) {
  * usual cursor.
  */
 .ck,
-.dr-scrim {
+.dr-scrim,
+.zoom {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%23faf7f2' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%231e2230' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
-:root[data-mode="dark"] :is(.ck, .dr-scrim) {
+:root[data-mode="dark"] :is(.ck, .dr-scrim, .zoom) {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%230f1116' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%23eceaf3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
@@ -2910,6 +2912,10 @@ html:has(.ck[open]) {
   position: absolute;
   inset: 0 0 10px;
   pointer-events: none;
+}
+
+.note-shadow,
+.zoom-card {
   box-shadow:
     0 1px 1px color-mix(in srgb, var(--shade-near) 60%, transparent),
     0 4px calc(var(--shade-blur) * 1.6) color-mix(in srgb, var(--shade-far) 75%, transparent),
@@ -4247,12 +4253,14 @@ html {
 
 /* A post's title, beside the way home once its heading has gone up under the header
    (scripts/bar-title.ts): muted, after a slash, cut short where the header runs out of
-   room. It rises into place out of the line, as the page's words do on a first visit,
-   and sinks back as the heading comes down again. */
+   room, in whatever room the header's controls leave. It rises into place out of the
+   line, as the page's words do on a first visit, and sinks back as the heading comes
+   down again. The slash is the page's, on its side of the way home; the title, in its
+   own direction, shows its start and is cut short at its end. */
 .bar-title {
-  flex: 0 1 auto;
+  display: flex;
+  flex: 1 1 0;
   min-width: 0;
-  margin: 0;
   margin-inline-end: 28px;
   overflow: hidden;
   font-size: 20px;
@@ -4263,11 +4271,22 @@ html {
   user-select: none;
 }
 
+.bar-title::before {
+  content: "/";
+  flex: none;
+  margin-inline: 12px 10px;
+  color: color-mix(in srgb, var(--mut) 60%, transparent);
+}
+
 .bar-title > span {
-  display: block;
+  min-width: 0;
   overflow: hidden;
   color: var(--mut);
   text-overflow: ellipsis;
+}
+
+.bar-title::before,
+.bar-title > span {
   opacity: 0;
   translate: 0 100%;
   transition:
@@ -4275,12 +4294,7 @@ html {
     opacity 200ms linear;
 }
 
-.bar-title > span::before {
-  content: "/";
-  margin-inline: 12px 10px;
-  opacity: 0.6;
-}
-
+.bar[data-titled] .bar-title::before,
 .bar[data-titled] .bar-title > span {
   opacity: 1;
   translate: none;
@@ -4300,13 +4314,12 @@ html {
   }
 
   .bar-title {
-    flex: 1 1 0;
     order: 4;
     margin: 14px 0 0;
     line-height: 30px;
   }
 
-  .bar-title > span::before {
+  .bar-title::before {
     margin-inline: 8px 6px;
   }
 }
@@ -5235,61 +5248,46 @@ button.chip {
   margin: 0 0 10px;
   border-radius: 0;
   background: none;
-  text-decoration: none;
   cursor: zoom-in;
 }
 
 .prose .comic-zoom:focus-visible {
-  outline: 2px solid var(--acc);
   outline-offset: 4px;
 }
 
 .prose .comic img {
-  display: block;
   width: 100%;
-  height: auto;
   margin: 0;
   border-radius: 0;
   mix-blend-mode: multiply;
 }
 
-:root[data-mode="dark"] :is(.prose .comic img, .zoom-img) {
-  filter: invert(1) hue-rotate(180deg);
+/* On screen: on paper, as it was drawn, whatever the screen's mode. */
+@media screen {
+  :root[data-mode="dark"] :is(.prose .comic img, .zoom-img) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  :root[data-mode="dark"] .prose .comic img {
+    mix-blend-mode: screen;
+  }
 }
 
-:root[data-mode="dark"] .prose .comic img {
-  mix-blend-mode: screen;
-}
-
-.prose .comic figcaption {
+:is(.prose .comic figcaption, .zoom-cap) {
   color: var(--mut);
   font-size: 15px;
   line-height: 22px;
 }
 
-/* A post's comic, opened full size (scripts/comic.ts): over the page, which fades back
-   under it, as large as it is drawn and as the window allows, its credit under it. Over the page rather than on it, it is a card
-   with the command menu's shadow, white in light and black in the dark. A click
-   anywhere closes it, so the cursor is the command menu's cross. */
+/* A post's comic, opened full size (scripts/comic.ts, which sizes it to the room this
+   leaves it): over the page, which fades back under it, as large as it is drawn and as
+   the window allows, its credit under it. Over the page rather than on it, it is a card
+   with the command menu's shadow, white in light and black in the dark. It shares the
+   command menu's dialog, scroll lock and cross: a click anywhere closes it. */
 .zoom {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
   padding: 72px 24px 24px;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%23faf7f2' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%231e2230' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
-}
-
-:root[data-mode="dark"] .zoom {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%230f1116' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='%23eceaf3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 @media (max-width: 639px) {
@@ -5298,98 +5296,66 @@ button.chip {
   }
 }
 
+/* In the middle where it fits, from the top where it is taller than the window, which
+   then scrolls (the auto margins, as centering would cut its top off). */
 .zoom[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 16px;
 }
 
 /* Everything under it, the header and the corner's buttons too, fades back nearly to
-   the page's color as it opens, and comes back as it closes. */
+   the page's color as it opens, and comes back as it closes; its credit and close
+   button come in after it, and go first. */
 .zoom::backdrop {
   background: color-mix(in srgb, var(--bg) 92%, transparent);
-  animation: zoom-veil 240ms linear;
+  animation: ck-fade 240ms linear;
 }
 
 .zoom.is-closing::backdrop {
-  animation: zoom-veil 300ms linear reverse forwards;
+  animation: zoom-gone 300ms linear forwards;
 }
 
-@keyframes zoom-veil {
-  from {
+.zoom[open] :is(.zoom-cap, .zoom-x) {
+  animation: ck-fade 240ms linear 140ms backwards;
+}
+
+.zoom.is-closing :is(.zoom-cap, .zoom-x) {
+  animation: zoom-gone 150ms linear forwards;
+}
+
+/* Its own, not the fade in reversed: an animation that keeps its name keeps running
+   from when it started, and would be over already. */
+@keyframes zoom-gone {
+  to {
     opacity: 0;
   }
 }
 
-html:has(.zoom[open]) {
-  overflow: hidden;
-}
-
 .zoom-card {
   flex: none;
+  margin-top: auto;
   transform-origin: 0 0;
-  box-shadow:
-    0 1px 1px color-mix(in srgb, var(--shade-near) 60%, transparent),
-    0 4px calc(var(--shade-blur) * 1.6) color-mix(in srgb, var(--shade-far) 75%, transparent),
-    0 calc(var(--shade-reach) * 2.2) calc(var(--shade-blur) * 3.4) color-mix(in srgb, var(--shade-far) 90%, transparent);
 }
 
 .zoom-img {
   display: block;
-  max-width: none;
   background: #fff;
 }
 
 .zoom-cap {
   flex: none;
   width: min(560px, 100%);
-  color: var(--mut);
-  font-size: 15px;
-  line-height: 22px;
+  margin-bottom: auto;
   text-align: center;
 }
 
-.zoom-cap p {
-  margin: 0;
-}
-
-.zoom-cap a {
-  color: var(--ink);
-  text-decoration: underline 2px var(--ul);
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.zoom-x {
-  position: absolute;
+.zoom .zoom-x {
+  position: fixed;
   top: 18px;
   inset-inline-end: 18px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: var(--ink);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color var(--fast) linear;
-}
-
-.zoom-x:hover,
-.zoom-x:focus-visible {
-  background: var(--soft);
-}
-
-.zoom-x svg {
-  transition: transform var(--fast) var(--ease);
-}
-
-.zoom-x:hover svg {
-  transform: rotate(90deg);
+  margin: 0;
 }
 
 .prose hr {
@@ -6675,6 +6641,7 @@ a.anchor .rv-i,
   .bar,
   .skip,
   .dr,
+  .zoom,
   .dr-scrim,
   .ck,
   .consent,
@@ -6853,12 +6820,6 @@ a.anchor .rv-i,
     break-after: avoid;
   }
 
-  /* On paper as it was drawn, whatever the screen's mode. */
-  :root[data-mode="dark"] .prose .comic img {
-    filter: none;
-    mix-blend-mode: normal;
-  }
-
   @media (max-width: 700px) {
     /* Its sections are tall in this layout: a list's items stay whole, the section
        around them may split, or the first one leaves a page nearly empty. */
@@ -6908,7 +6869,9 @@ a.anchor .rv-i,
   .chips > li,
   .qt,
   .tip,
-  .zoom::backdrop {
+  .zoom::backdrop,
+  .zoom-cap,
+  .zoom-x {
     animation: none !important;
   }
 

@@ -46,7 +46,7 @@ Same with the "zero hallucinations" headline. What's guaranteed is that every an
 So yes, it's a classifier, a promptable, fast and (_supposedly_) calibrated one, and I'd argue that's exactly why it's interesting. We already have plenty of models that can do everything. What agents are missing is something that can do one small thing, very cheaply, a thousand times a session.
 
 <figure class="comic" style="--w: 275px">
-<a class="comic-zoom" href="/p/comics/xkcd-2173-2x.png" data-title="xkcd 2173, Trained a Neural Net"><img src="/p/comics/xkcd-2173.png" srcset="/p/comics/xkcd-2173-2x.png 2x" width="275" height="405" alt="An xkcd comic. &quot;Oh, hey, you organized our photo archive!&quot; &quot;Yeah, I trained a neural net to sort the unlabeled photos into categories.&quot; &quot;Whoa! Nice work!&quot; The caption: engineering tip, when you do a task by hand, you can technically say you trained a neural net to do it." loading="lazy" decoding="async"></a>
+<a class="comic-zoom" href="/p/comics/xkcd-2173-2x.png" data-width="550" data-height="809" data-title="xkcd 2173, Trained a Neural Net"><img src="/p/comics/xkcd-2173.png" srcset="/p/comics/xkcd-2173-2x.png 2x" width="275" height="405" alt="An xkcd comic. &quot;Oh, hey, you organized our photo archive!&quot; &quot;Yeah, I trained a neural net to sort the unlabeled photos into categories.&quot; &quot;Whoa! Nice work!&quot; The caption: engineering tip, when you do a task by hand, you can technically say you trained a neural net to do it." loading="lazy" decoding="async"></a>
 
 <figcaption>
 
