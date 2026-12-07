@@ -8,7 +8,7 @@ tags: [Angular, Career]
 
 [Seven months ago](../running-on-empty/), a few days before the app went out, I wrote that I kept telling myself things would ease up after the release. They didn't, and I suspect, looking back, that part of me knew they wouldn't. A release isn't a finish line. It's the moment the app stops being ours and starts being everyone's, and everyone has something to say about it.
 
-## On speed dial
+## Since the release
 
 Since the release, I've worked closer to the client than ever, and closer to its support, who stand between the people using the app and us. In practice, that means being on speed dial. A message comes in, a screenshot follows, and whatever I was doing a minute ago waits.
 
