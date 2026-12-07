@@ -69,7 +69,7 @@ September 2016 to July 2018
 
 Marrakech · November 2018 to April 2019
 
-Second in Morocco's national selection, among hundreds of entrants from schools across the country, then trained with five others toward WorldSkills Kazan 2019.
+IT Software Solutions for Business. Hundreds entered the regional rounds across the country (mine was in Tangier), a few dozen made the national one in Casablanca, and five of us trained in Marrakech toward WorldSkills Kazan 2019. I finished second in the final among the five, which sent the winner to Kazan.
 
 ## Languages
 
