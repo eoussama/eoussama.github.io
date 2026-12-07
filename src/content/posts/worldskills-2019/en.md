@@ -32,7 +32,7 @@ In the end, the five of us competed against each other, and the winner would be 
 
 I won't pretend I didn't want to go. But I didn't come back from that final disappointed, and I think it's because Kazan was never really what those months were about. A few days of competing in August would have been an experience; the months it took to get there were an education, and I got all of it, ticket or not. The winner earned that spot, and if I had to choose between the trip and the months before it, I'd keep the months.
 
-## What I'm taking with me
+## Worth more than the ticket
 
 Confidence, first. Six months ago, I had no real way of knowing how good I was. I had only ever measured myself against my own projects, and those are generous judges. Now I've been measured, against some of the best in the country, and the result is something I can stand on.
 

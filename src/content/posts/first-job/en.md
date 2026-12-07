@@ -26,7 +26,7 @@ I walked in expecting to write C# and .NET, on the back end. That's where I was 
 
 It threw me, at first. But there's no faster way to learn something than on a team that needs it working this week, and the gap closed quicker than I expected. Components, services, the way Angular wants a page to be put together: none of it was familiar, and all of it is now part of my day. The back end didn't go anywhere, either; it's still what I reach for on my own projects, only now I know what it looks like from the other side of the API.
 
-## What I'm taking from it so far
+## Two months in
 
 That expectations are worth holding loosely. I walked in sure of what I would be doing, I was wrong, and I'm better off for it.
 

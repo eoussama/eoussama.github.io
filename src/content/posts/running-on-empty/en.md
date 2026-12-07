@@ -24,9 +24,9 @@ I wouldn't change who I worked with; I learned a great deal from both of them. B
 
 It didn't arrive all at once, and that's what made it hard to see. A year ago, I called the pace [refreshing](../first-job/), and I meant it. The pace hasn't changed since. What changed is how long I've kept it up, on top of cleaning up after someone else, as the only one who could.
 
-There was always one more thing to finish before the release, and the release was always the reason to finish it. I kept telling myself it would ease up afterwards, which is probably what everyone who burns out tells themselves.
+There was always one more thing to finish before the release, and the release was always the reason to finish it. I kept telling myself it would ease up afterward, which is probably what everyone who burns out tells themselves.
 
-## What I'm taking from it
+## Before Monday
 
 That inherited code costs more than it looks. A codebase that runs is not a codebase that works, and the gap between the two is paid for in someone's time, usually without anyone budgeting for it.
 
