@@ -22,6 +22,16 @@ The training was intense, and it was almost entirely SQL and C#. Each day, we he
 
 It's a different way of writing code from the one I was used to. On a game server, a fix that works is a fix that ships (_the players are waiting, after all_). Here, there was time to ask whether it was the right fix, and someone who would ask it for you if you didn't.
 
+<figure class="comic" style="--w: 640px">
+<a class="comic-zoom" href="/p/comics/xkcd-399.png" data-title="xkcd 399, Travelling Salesman Problem"><img src="/p/comics/xkcd-399.png" width="640" height="283" alt="An xkcd comic in three panels on the travelling salesman problem. Brute-force solution: O(n!). Dynamic programming algorithms: O(n² 2ⁿ). Selling on eBay: O(1). Someone at a computer asks the salesman, who is still drawing the map: &quot;Still working on your route?&quot; &quot;Shut the hell up.&quot;" loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"What's the complexity class of the best linear programming cutting-plane techniques?  I couldn't find it anywhere.  Man, the Garfield guy doesn't have these problems ..." [xkcd 399, Travelling Salesman Problem](https://xkcd.com/399/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Bittersweet
 
 The move was the hard part. I had to leave home on short notice, for a city where I knew no one, and the first weeks were lonely in a way no problem set could fix. But Marrakech didn't stay a city of strangers for long. I made friends there, good ones, and a month after it ended we're still in touch. I suspect we'll stay that way long after anyone remembers who finished where.

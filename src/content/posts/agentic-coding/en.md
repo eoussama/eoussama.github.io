@@ -50,6 +50,16 @@ Every tool that makes something cheaper also changes how much of it we make. Whe
 
 There's something else that bothers me, more quietly. A model writes something close to the average of everything it has seen, which is great for the boring parts, and a little worrying for the rest. If most of the code in the world starts coming out of the same few models, I wonder whether it all slowly drifts toward the same style, the same patterns, the same safe solutions, and whether the odd, slightly wrong-looking approach that sometimes turns out to be the right one gets rarer, not because anyone decided it should, but because nobody typed it.
 
+<figure class="comic" style="--w: 404px">
+<a class="comic-zoom" href="/p/comics/xkcd-1319-2x.png" data-title="xkcd 1319, Automation"><img src="/p/comics/xkcd-1319.png" srcset="/p/comics/xkcd-1319-2x.png 2x" width="404" height="408" alt="An xkcd comic. &quot;I spend a lot of time on this task. I should write a program automating it!&quot; Two charts of work over time follow. In theory, writing the code takes a while, then the automation takes over and the work on the original task drops for good. In reality, writing code turns into debugging, then rethinking, then ongoing development, and there is no time left for the original task anymore." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"'Automating' comes from the roots 'auto-' meaning 'self-', and 'mating', meaning 'screwing'." [xkcd 1319, Automation](https://xkcd.com/1319/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Where I land
 
 I use agents every day, and I'm not going to pretend otherwise. For work that can be checked, migrations, refactors, tests, anything with a clear right answer, they're one of the best tools I've had. Where the output can't be checked, where the question is what to build or whether it should exist at all, I trust them a lot less, and I don't expect better models to change that much, because the hard part there is that someone has to own the decision, and a more capable model doesn't change who that someone is.

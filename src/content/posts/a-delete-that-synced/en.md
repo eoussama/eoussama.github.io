@@ -14,6 +14,16 @@ The app I work on is built to work offline. Each device keeps its own copy of th
 
 It's a lovely model, and it has one property that matters a great deal here: in CouchDB, a delete is not the absence of a document. It's a change like any other, a tombstone left in the document's place, and it syncs like any other change. Delete something on the server, and the next time a device connects, it gets deleted there too.
 
+<figure class="comic" style="--w: 713px">
+<a class="comic-zoom" href="/p/comics/xkcd-1718-2x.png" data-title="xkcd 1718, Backups"><img src="/p/comics/xkcd-1718.png" srcset="/p/comics/xkcd-1718-2x.png 2x" width="713" height="273" alt="An xkcd comic in four panels. Someone at a laptop: &quot;Wait. My laptop is backing up some folders to this server, which is backing up its archives to that server, and that server is syncing certain folders over to my laptop.&quot; They click a few times, then: &quot;But the exponential growth is slightly slower than Moore&#x27;s law, so whatever.&quot; A voice from off the panel: &quot;Oh my god. You are why we can&#x27;t have nice things.&quot;" loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Maybe you should keep FEWER backups; it sounds like throwing away everything you've done and starting from scratch might not be the worst idea." [xkcd 1718, Backups](https://xkcd.com/1718/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## A surgical mutation
 
 The fix was supposed to be small. A few of this client's records needed correcting, nothing the app itself could do, so I went to do it by hand, on the server, on his database. A surgical change: find the documents, touch just them, and let the sync carry the fix to his devices.

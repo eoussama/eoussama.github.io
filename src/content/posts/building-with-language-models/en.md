@@ -12,6 +12,16 @@ So, it's been about eighteen months since ChatGPT came out, and funny enough, ch
 
 In a chat, a slightly wrong answer is fine, you read it, you fix it, you move on. In a feature though, the answer goes straight into your code, and your code expects a certain shape, so rule number one, ask for structure. Models can now return JSON on request, or call functions you describe to them, and every response I get gets validated against a schema before anything else touches it, if it doesn't match, the code retries or falls back, it never guesses.
 
+<figure class="comic" style="--w: 267px">
+<a class="comic-zoom" href="/p/comics/xkcd-1425-2x.png" data-title="xkcd 1425, Tasks"><img src="/p/comics/xkcd-1425.png" srcset="/p/comics/xkcd-1425-2x.png 2x" width="267" height="448" alt="An xkcd comic. Someone tells a programmer: &quot;When a user takes a photo, the app should check whether they&#x27;re in a national park...&quot; &quot;Sure, easy GIS lookup. Gimme a few hours.&quot; &quot;...and check whether the photo is of a bird.&quot; &quot;I&#x27;ll need a research team and five years.&quot; The caption: in CS, it can be hard to explain the difference between the easy and the virtually impossible." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"In the 60s, Marvin Minsky assigned a couple of undergrads to spend the summer programming a computer to use a camera to identify objects in a scene. He figured they'd have the problem solved by the end of the summer. Half a century later, we're still working on it." [xkcd 1425, Tasks](https://xkcd.com/1425/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Small tasks beat big prompts
 
 The features that work best ask one narrow thing, classify this, extract that, suggest three options. The ones that ask a model to do everything in one giant prompt? They work great in the demo, and fall apart the moment real data shows up. Splitting a task into small steps makes each one easier to check, and when something fails, I actually know which step it was.

@@ -1,8 +1,9 @@
-Third-party software and fonts on ouss.es
+Third-party software, fonts and comics on ouss.es
 
 The site is Oussama Essamadi's own work, under the Apache License 2.0
 (https://github.com/eoussama/eoussama.github.io/blob/master/LICENSE), except
-for the icons, code and fonts below, which are others' and keep their own licenses.
+for the icons, code, fonts and comics below, which are others' and keep
+their own licenses.
 
 ============================================================================
 Icons: Lucide (https://lucide.dev)
@@ -367,3 +368,51 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+============================================================================
+Comics: xkcd (https://xkcd.com), by Randall Munroe
+============================================================================
+
+The comics in the posts are xkcd's, each credited and linked under it:
+
+- Wikipedian Protester (https://xkcd.com/285/), in "Three weeks with ChatGPT"
+- Travelling Salesman Problem (https://xkcd.com/399/), in "Road to
+  WorldSkills"
+- Good Code (https://xkcd.com/844/), in "Redesigning my portfolio"
+- The Cloud (https://xkcd.com/908/), in "Running language models on your own
+  machine"
+- Swiftkey (https://xkcd.com/1068/), in "Autocomplete is prediction"
+- Workflow (https://xkcd.com/1172/), in "A year leading development for a
+  gaming community"
+- ISO 8601 (https://xkcd.com/1179/), in "One lint config for every repo"
+- Automation (https://xkcd.com/1319/), in "Coding in the era of agentic
+  coding"
+- Tasks (https://xkcd.com/1425/), in "Building with language models, not just
+  chatting with them"
+- Documents (https://xkcd.com/1459/), in "Your notes are the best context: RAG
+  over Notion and Obsidian"
+- Types (https://xkcd.com/1537/), in "Writing an interpreter in our group's
+  slang"
+- Watson Medical Algorithm (https://xkcd.com/1619/), in "Drafting pathology
+  reports with AI"
+- Digital Data (https://xkcd.com/1683/), in "Prediction is compression"
+- New Bug (https://xkcd.com/1700/), in "On speed dial"
+- Backups (https://xkcd.com/1718/), in "A delete that synced"
+- Machine Learning (https://xkcd.com/1838/), in "Don't spend tokens to save
+  your nerves"
+- Software Development (https://xkcd.com/2021/), in "Hold your expectations
+  loosely"
+- Trained a Neural Net (https://xkcd.com/2173/), in "Is Jev just a
+  classifier?"
+- Unreachable State (https://xkcd.com/2200/), in "Running on empty"
+- Software Updates (https://xkcd.com/2224/), in "SA:MP after sampctl and
+  open.mp"
+- Blockchain (https://xkcd.com/2267/), in "What building NFT marketplaces
+  taught me"
+- Dependency (https://xkcd.com/2347/), in "A business card in your terminal"
+- Modern Tools (https://xkcd.com/2510/), in "Small models, big tools"
+
+They are under the Creative Commons Attribution-NonCommercial 2.5 License
+(https://creativecommons.org/licenses/by-nc/2.5/), as xkcd.com sets out at
+https://xkcd.com/license.html: free to copy and share, not to sell. On the
+site's dark theme, a comic is shown with its black and white swapped.

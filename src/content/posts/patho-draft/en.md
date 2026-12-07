@@ -32,6 +32,16 @@ So AI picks the template and transcribes the dictation, the template writes the 
 
 For picking the template, the model is Llama 4, and it doesn't run on the hospital's machines, it runs on Cerebras, an AI inference platform. Now the reason I went with Cerebras is speed, and that speed comes from their own hardware. Instead of a rack of GPUs, they build their chips out of a whole silicon wafer (_the Wafer-Scale Engine_), and they keep all of the model's weights in the on-chip memory, so it never has to keep shuffling them back and forth from external memory the way a GPU does, which is exactly where most of the waiting comes from. When they launched Llama 4 back in April, they were doing over 2,600 tokens per second on Llama 4 Scout, while the fastest GPU setup was at around 137, so for a pathologist typing a few keywords, the template is basically there before they look up.
 
+<figure class="comic" style="--w: 740px">
+<a class="comic-zoom" href="/p/comics/xkcd-1619-2x.png" data-title="xkcd 1619, Watson Medical Algorithm"><img src="/p/comics/xkcd-1619.png" srcset="/p/comics/xkcd-1619-2x.png 2x" width="740" height="621" alt="An xkcd flowchart, &quot;A guide to the medical diagnostic and treatment algorithm used by IBM&#x27;s Watson computer system&quot;: a maze of absurd steps, among them &quot;Surgically adjust patient to match&quot; the height and weight chart, &quot;Is patient screaming? Yes: ignore&quot;, &quot;Check whether build environment is sane&quot;, &quot;Sync photos from camera&quot; and &quot;Discharge patient&quot;." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Due to a minor glitch, 'discharge patient' does not cause the algorithm to exit, but instead leads back to 'hunt down and capture patient'." [xkcd 1619, Watson Medical Algorithm](https://xkcd.com/1619/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Built for a hospital
 
 Report writing can't stop just because the network does, so Patho Draft keeps working offline, and access is limited to the hospital's staff. Under the hood, it's a Next.js application on Supabase, with a Lexical editor for the reports.

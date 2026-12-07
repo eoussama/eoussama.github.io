@@ -25,6 +25,16 @@ Notes are where embeddings actually earn their keep, but how you chunk matters m
 
 There are also two things in an Obsidian note that are worth more than their text. The frontmatter is metadata, dates, tags, status, stuff you can filter on before searching anything, and the links are a graph, when a chunk matches, the notes it links to are often the exact context the answer needs.
 
+<figure class="comic" style="--w: 266px">
+<a class="comic-zoom" href="/p/comics/xkcd-1459-2x.png" data-title="xkcd 1459, Documents"><img src="/p/comics/xkcd-1459.png" srcset="/p/comics/xkcd-1459-2x.png 2x" width="266" height="442" alt="An xkcd comic. Someone looks over another&#x27;s shoulder at a documents folder full of files like Untitled 138.docx, Untitled 138 copy.docx, Untitled 138 copy2.docx, Untitled 40 MOM ADDRESS.jpg and Untitled 243 IMPORTANT.doc. &quot;Oh my god.&quot; The caption: protip, never look in someone else&#x27;s documents folder." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Copy of Untitled.doc" [xkcd 1459, Documents](https://xkcd.com/1459/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Together: filter first, then search
 
 The pattern that works ends up being the same for both, narrow things down with structure first (_this database, these tags, this year_), then search whatever text is left. Mixing keyword search with vector search helps too, since names, titles and code are exactly where embeddings are weakest.

@@ -24,6 +24,16 @@ Every pair of words in there makes sense, and the whole thing makes none. That's
 
 The problem is that counting doesn't scale. To predict the next word of a whole sentence, you'd have to count every sentence that could ever be written, and most of them were never written down anywhere. What you need is something that learns the patterns from what it has seen, and applies them to what it hasn't. That's what a neural network does, and its smallest piece is the perceptron.
 
+<figure class="comic" style="--w: 712px">
+<a class="comic-zoom" href="/p/comics/xkcd-1068.png" data-title="xkcd 1068, Swiftkey"><img src="/p/comics/xkcd-1068.png" width="712" height="281" alt="An xkcd comic. Someone shows off a phone: &quot;Have you tried SwiftKey? It&#x27;s got the first decent language model I&#x27;ve seen. It learns from your SMS and email archives what words you use together most often. Spacebar inserts its best guess.&quot; &quot;What if you mash space in a blank message?&quot; &quot;I guess it fills in your most likely first word, then the word that usually follows it.&quot; &quot;So it builds up your typical sentence. Cool! Let&#x27;s see yours!&quot; The phone, one word at a time: &quot;I am so sorry, that&#x27;s never happened before.&quot;" loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Although the Markov chain-style text model is still rudimentary; it recently gave me "Massachusetts Institute of America". Although I have to admit it sounds prestigious." [xkcd 1068, Swiftkey](https://xkcd.com/1068/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## The perceptron
 
 Frank Rosenblatt came up with it in 1958, and it's honestly simple. It takes a few numbers in, multiplies each one by a weight, adds them up with a bias, and decides:

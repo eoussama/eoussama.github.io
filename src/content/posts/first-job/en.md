@@ -26,6 +26,16 @@ I walked in expecting to write C# and .NET, on the back end. That's where I was 
 
 It threw me, at first. But there's no faster way to learn something than on a team that needs it working this week, and the gap closed quicker than I expected. Components, services, the way Angular wants a page to be put together: none of it was familiar, and all of it is now part of my day. The back end didn't go anywhere, either; it's still what I reach for on my own projects, only now I know what it looks like from the other side of the API.
 
+<figure class="comic" style="--w: 349px">
+<a class="comic-zoom" href="/p/comics/xkcd-2021-2x.png" data-title="xkcd 2021, Software Development"><img src="/p/comics/xkcd-2021.png" srcset="/p/comics/xkcd-2021-2x.png 2x" width="349" height="440" alt="An xkcd comic. One person: &quot;We need to make 500 holes in that wall, so I&#x27;ve built this automatic drill. It uses elegant precision gears to continually adjust its torque and speed as needed.&quot; The other, holding the drill: &quot;Great, it&#x27;s the perfect weight! We&#x27;ll load 500 of them into the cannon we made and shoot them at the wall.&quot; The caption: how software development works." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Update: It turns out the cannon has a motorized base, and can make holes just fine using the barrel itself as a battering ram. But due to design constraints it won't work without a projectile loaded in, so we still need those drills." [xkcd 2021, Software Development](https://xkcd.com/2021/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Two months in
 
 That expectations are worth holding loosely. I walked in sure of what I would be doing, I was wrong, and I'm better off for it.

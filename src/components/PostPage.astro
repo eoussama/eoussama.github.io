@@ -2,6 +2,7 @@
 import type { Lang } from "~/i18n/langs";
 import ThumbsDown from "@lucide/icons/icons/thumbs-down";
 import ThumbsUp from "@lucide/icons/icons/thumbs-up";
+import X from "@lucide/icons/icons/x";
 import { render } from "astro:content";
 
 import Icon from "~/components/Icon.astro";
@@ -46,6 +47,8 @@ const citations = cite({ title, date, url: canonical(lang, postPath(post)), slug
 
 // A post not written in this language shows in English, marked as such.
 const own = { lang: post.lang, dir: langInfo(post.lang).dir };
+// Whether it has a comic in it, to open full size (scripts/comic.ts).
+const comic = post.entry.body?.includes("class=\"comic\"") ?? false;
 ---
 
 <Base lang={lang} path={postPath(post)} title={`${title} · ${t.name}`} description={summary} kind="article" label={title} citations={citations} schema={postSchema(lang, { path: postPath(post), title, summary, date, lang: post.lang, tags })}>
@@ -55,6 +58,8 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
     {tags.map(tag => <meta property="article:tag" content={tag} />)}
   </Fragment>
   <a slot="crumb" class="crumb" href={localized(lang)}>{t.name}</a>
+  {/* The title again, beside the way home, once the heading has gone up under the header (scripts/bar-title.ts). The heading is what a screen reader reads. */}
+  <p slot="crumb" class="bar-title" aria-hidden="true"><span {...own}>{title}</span></p>
   {outline.length >= 3 && <Minimap slot="aside" lang={lang} own={post.lang} headings={outline} />}
 
   <article class="post" style={`--vt-name: vt-name-posts-${slug}`}>
@@ -106,6 +111,16 @@ const own = { lang: post.lang, dir: langInfo(post.lang).dir };
       </section>
     )}
   </article>
+
+  {comic && (
+    <dialog class="zoom">
+      <button type="button" class="zoom-x" aria-label={t.zoomClose} data-tip>
+        <Icon icon={X} size={22} stroke={1.5} />
+      </button>
+      <div class="zoom-card"></div>
+      <div class="zoom-cap" {...own}></div>
+    </dialog>
+  )}
 </Base>
 
 <script>

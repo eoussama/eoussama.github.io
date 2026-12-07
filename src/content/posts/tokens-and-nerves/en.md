@@ -28,6 +28,16 @@ This is the part that bothers me the most. Some of the stress the advice wants t
 
 Throwing tokens at that feeling makes it go away, sure, but it often takes the understanding with it. A loop of "try again", "still wrong", "try something else", "make no mistakes" with an agent feels productive (okay, not the "make no mistakes" one), there's text moving on the screen, but more often than I'd like to admit, it's just me avoiding the part where I sit down and think. The nerves were telling me something, and I paid to stop hearing it.
 
+<figure class="comic" style="--w: 371px">
+<a class="comic-zoom" href="/p/comics/xkcd-1838-2x.png" data-title="xkcd 1838, Machine Learning"><img src="/p/comics/xkcd-1838.png" srcset="/p/comics/xkcd-1838-2x.png 2x" width="371" height="439" alt="An xkcd comic. One stick figure asks: &quot;This is your machine learning system?&quot; The other, standing with a paddle on a heap of data and linear algebra: &quot;Yup! You pour the data into this big pile of linear algebra, then collect the answers on the other side.&quot; &quot;What if the answers are wrong?&quot; &quot;Just stir the pile until they start looking right.&quot;" loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"The pile gets soaked with data and starts to get mushy over time, so it's technically recurrent." [xkcd 1838, Machine Learning](https://xkcd.com/1838/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## The bill is real
 
 Tokens aren't free, and "cheap" depends a lot on where you're standing. A subscription priced with Silicon Valley salaries in mind is a rounding error for some developers and a real monthly expense for a lot of others around the world, and API bills have a way of growing quietly until the day they don't. Telling everyone to stop counting assumes everyone can afford not to.

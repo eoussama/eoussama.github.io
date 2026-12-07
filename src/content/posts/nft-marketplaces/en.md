@@ -25,6 +25,16 @@ So most of the work wasn't the blockchain at all, it was the filtering: keeping 
 
 There is no sign-up in these apps. You connect a wallet, and the collection page reads what that wallet owns. Building a user's page without a user table also means a lot less to store and a lot less to secure on our side.
 
+<figure class="comic" style="--w: 280px">
+<a class="comic-zoom" href="/p/comics/xkcd-2267-2x.png" data-title="xkcd 2267, Blockchain"><img src="/p/comics/xkcd-2267.png" srcset="/p/comics/xkcd-2267-2x.png 2x" width="280" height="394" alt="An xkcd flowchart. &quot;Should your project use a blockchain?&quot; leads to &quot;Are you making the decision using a flowchart you found?&quot; Yes leads to No. No leads to &quot;You definitely are&quot;, and from there, to No." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"Blockchains are like grappling hooks, in that it's extremely cool when you encounter a problem for which they're the right solution, but it happens way too rarely in real life." [xkcd 2267, Blockchain](https://xkcd.com/2267/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Landing pages sell a mood
 
 [Yukiments](../../projects/yukiments/) and [Cybertown](../../projects/cybertown/) were mostly about the look. Yukiments was soft, clouds, rainbows and sparkles drifting around its showcase, tokenomics, roadmap and FAQs. Cybertown was the opposite: a synthwave city in parallax, with the collection, the roadmap and the team framed in [augmented-ui](https://augmented-ui.com/)'s angled cyberpunk panels, and [React Spring](https://www.react-spring.dev/) and [tsParticles](https://particles.js.org/) doing the motion.

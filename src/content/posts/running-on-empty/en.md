@@ -26,6 +26,16 @@ It didn't arrive all at once, and that's what made it hard to see. A year ago, I
 
 There was always one more thing to finish before the release, and the release was always the reason to finish it. I kept telling myself it would ease up afterward, which is probably what everyone who burns out tells themselves.
 
+<figure class="comic" style="--w: 355px">
+<a class="comic-zoom" href="/p/comics/xkcd-2200-2x.png" data-title="xkcd 2200, Unreachable State"><img src="/p/comics/xkcd-2200.png" srcset="/p/comics/xkcd-2200-2x.png 2x" width="355" height="465" alt="An xkcd comic: an error message, above someone typing at a laptop. &quot;If you&#x27;re seeing this, the code is in what I thought was an unreachable state. I could give you advice for what to do. But honestly, why should you trust me? I clearly screwed this up. I&#x27;m writing a message that should never appear, yet I know it will probably appear someday. On a deep level, I know I&#x27;m not up to this task. I&#x27;m so sorry.&quot; The caption: never write error messages tired." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"ERROR: We've reached an unreachable state. Anything is possible. The limits were in our heads all along. Follow your dreams." [xkcd 2200, Unreachable State](https://xkcd.com/2200/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## Before Monday
 
 That inherited code costs more than it looks. A codebase that runs is not a codebase that works, and the gap between the two is paid for in someone's time, usually without anyone budgeting for it.

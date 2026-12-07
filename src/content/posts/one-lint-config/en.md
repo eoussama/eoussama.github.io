@@ -9,6 +9,16 @@ projects: [dx, core]
 
 Ok so, every new repo of mine used to start the same way, copy the ESLint config from the last one, tweak it, forget about the tweak, and repeat, until all of my configs had drifted apart and no two repos agreed on anything. So I stopped copying, and published the config instead.
 
+<figure class="comic" style="--w: 392px">
+<a class="comic-zoom" href="/p/comics/xkcd-1179-2x.png" data-title="xkcd 1179, ISO 8601"><img src="/p/comics/xkcd-1179.png" srcset="/p/comics/xkcd-1179-2x.png 2x" width="392" height="457" alt="An xkcd comic, a public service announcement: &quot;Our different ways of writing dates as numbers can lead to online confusion. That&#x27;s why in 1988 ISO set a global standard numeric date format. This is the correct way to write numeric dates: 2013-02-27. The following formats are therefore discouraged:&quot; then dozens of other ways to write the same date, from 02/27/2013 and 27.02.13 to Roman numerals, a Unix timestamp, a sum to work out and a hissing cat." loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"ISO 8601 was published on 06/05/88 and most recently amended on 12/01/04." [xkcd 1179, ISO 8601](https://xkcd.com/1179/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## The config
 
 [`@eoussama/dx`](../../projects/dx/) is my ESLint setup as a package. It's built on top of Anthony Fu's `@antfu/eslint-config`, which already gets most things right, with my own rules sitting on top, and it also handles formatting through ESLint's stylistic rules, so there's no separate Prettier config to keep in sync with the linter (_one less thing to fight with_).

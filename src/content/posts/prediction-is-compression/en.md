@@ -67,6 +67,16 @@ The gaps get filled with something that looks right. In 2013, David Kriesel foun
 
 And the flip side, whatever repeats too much gets kept word for word. In late 2023, researchers [got ChatGPT to print its training data](https://arxiv.org/abs/2311.17035) just by asking it to repeat one word forever, after a while it drifted off into memorized text, over 10,000 examples for about $200 of queries.
 
+<figure class="comic" style="--w: 740px">
+<a class="comic-zoom" href="/p/comics/xkcd-1683-2x.png" data-title="xkcd 1683, Digital Data"><img src="/p/comics/xkcd-1683.png" srcset="/p/comics/xkcd-1683-2x.png 2x" width="740" height="282" alt="An xkcd comic in four panels, each a blurrier, more compressed copy of the one before, the last a phone screenshot of a reposted image, watermarks and all. &quot;The great thing about digital data is that it never degrades. Hard drives fail, of course, but their bits can be copied forever without loss. Film degrades, paint cracks, but a copy of a century-old data file is identical to the original. If humanity has a permanent record, we are the first generation in it.&quot; &quot;Amazing.&quot;" loading="lazy" decoding="async"></a>
+
+<figcaption>
+
+"‘If you can read this, congratulations—the archive you’re using still knows about the mouseover text’\!" [xkcd 1683, Digital Data](https://xkcd.com/1683/), by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+
+</figcaption>
+</figure>
+
 ## What I take from it
 
 - **Trust the common, check the rare.** Popular libraries and famous facts got plenty of room in there, exact versions, citations and small details didn't, and the model sounds just as sure about both.
