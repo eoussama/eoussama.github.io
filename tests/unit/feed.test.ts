@@ -69,7 +69,7 @@ describe("feed", () => {
 
     await expect(feed(context("https://example.org"), "en")).resolves.toBe(RESPONSE);
     expect(handed()).toStrictEqual({
-      title: "Writing by Oussama Essamadi",
+      title: "Writings by Oussama Essamadi",
       description: ENGLISH,
       site: "https://example.org/",
       xmlns: { atom: "http://www.w3.org/2005/Atom" },
@@ -130,7 +130,7 @@ describe("feed", () => {
     await feed(context("https://ouss.es"), "en");
 
     expect(handed()).toStrictEqual({
-      title: "Writing by Oussama Essamadi",
+      title: "Writings by Oussama Essamadi",
       description: ENGLISH,
       site: "https://ouss.es/",
       xmlns: { atom: "http://www.w3.org/2005/Atom" },

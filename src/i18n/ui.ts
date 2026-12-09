@@ -70,7 +70,7 @@ const en = {
   until: (date: string) => `Until ${date}`,
   readingTime: "Reading time",
   readTime: (n: number) => (n === 1 ? "1 minute" : `${n} minutes`),
-  feed: "Writing by Oussama Essamadi",
+  feed: "Writings by Oussama Essamadi",
   role: "Role",
   built: "Built with",
   source: "Source",
