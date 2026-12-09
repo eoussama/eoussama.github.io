@@ -23,7 +23,8 @@ import Shortcuts from "~/components/Shortcuts.astro";
 import { langInfo, LANGS } from "~/i18n/langs";
 import { ui } from "~/i18n/ui";
 import { canonicalLang } from "~/lib/canonical";
-import { partsPath } from "~/lib/lists";
+import { LIST_TURN } from "~/lib/list-turn";
+import { LIST_PATHS, partsPath } from "~/lib/lists";
 import { QUOTE } from "~/lib/quote-link";
 import { REVEAL } from "~/lib/reveal";
 import { localized, url } from "~/lib/url";
@@ -70,6 +71,11 @@ const info = langInfo(lang);
 const alternates = Object.fromEntries(LANGS.map(l => [l.code, localized(l.code, path)]));
 const codes = LANGS.map(l => l.code);
 const listParts = { work: localized(lang, partsPath("work")), writing: localized(lang, partsPath("writing")) };
+// Each list's own page, which the drawer opens out into, its name in an address that opens
+// the drawer on it (?list=posts), and its page in English: the trail's keys.
+const listPages = { work: localized(lang, LIST_PATHS.work), writing: localized(lang, LIST_PATHS.writing) };
+const listParams = { work: LIST_PATHS.work.replace("/", ""), writing: LIST_PATHS.writing.replace("/", "") };
+const listKeys = [localized("en", LIST_PATHS.work), localized("en", LIST_PATHS.writing)];
 const absolute = (href: string) => new URL(href, Astro.site).href;
 // Search engines take a language's two-letter code, which Darija has none of: they
 // know it as the Arabic of Morocco.
@@ -255,6 +261,9 @@ const speculation = JSON.stringify({
         }
       })();
     </script>
+    {/* The list drawer opening out into its list's page and folding back: listening before
+        the page is first shown (scripts/list-turn.ts, lib/list-turn.ts). */}
+    <script is:inline set:html={LIST_TURN} data-vars={JSON.stringify({ pages: listPages, params: listParams })} />
     {/* The first-load entrance, right after the line above decides it plays: it takes the
         page's text in as it arrives, and starts the first screenful rising as soon as it
         is all there (scripts/reveal.ts, lib/reveal.ts). */}
@@ -385,9 +394,9 @@ const speculation = JSON.stringify({
             is opened, and a page put back from the browser's back/forward cache (the way
             back to the home page is one) loads nothing and runs nothing, so it would
             leave the trail as the page after it had left it. */}
-        <script is:inline data-vars={JSON.stringify({ lang, base: import.meta.env.BASE_URL, codes })}>
+        <script is:inline data-vars={JSON.stringify({ lang, base: import.meta.env.BASE_URL, codes, lists: listKeys })}>
           (() => {
-            const { lang, base, codes } = JSON.parse(document.currentScript.dataset.vars);
+            const { lang, base, codes, lists } = JSON.parse(document.currentScript.dataset.vars);
             const root = document.documentElement;
             const label = root.dataset.label;
 
@@ -455,10 +464,13 @@ const speculation = JSON.stringify({
 
               // The home page keeps the crumb as it is: the site's name, which turns into
               // the home page's own as the page changes. Any other is named by its label.
+              // A list's own page, from anywhere but another list's, names it as its
+              // label in the margin does (global.css), so the one flies into the other,
+              // and back out on the way back.
               if (back && back.key !== base) {
                 crumb.textContent = back.label;
                 crumb.href = hrefOf(back.key);
-                crumb.style.viewTransitionName = "none";
+                crumb.style.viewTransitionName = lists.includes(back.key) && !lists.includes(here.key) ? "list-label" : "none";
               }
               else {
                 crumb.textContent = named.text;
@@ -566,6 +578,12 @@ const speculation = JSON.stringify({
 
             return;
           }
+        }
+
+        // The drawer opening out into this list's page, or this page folding back into
+        // the drawer: the head names what travels (scripts/list-turn.ts), and nothing else.
+        if (document.documentElement.matches(".vt-drawer, .vt-page")) {
+          return;
         }
 
         // Arrived through a view transition: the page's own entrance waits for what travels.

@@ -12,7 +12,9 @@ import { ui } from "~/i18n/ui";
  * A list's items, each with its sentence, marked with what the drawer's search and
  * filters and the command menu read. Its page shows them (ListPage.astro), and the
  * drawer and the menu fetch them from a file of their own (ListPart.astro): the same
- * markup in both, made here.
+ * markup in both, made here. A list's page also hands its own to the drawer it folds
+ * into, which lets in only the elements this markup has (scripts/list-turn.ts): one
+ * added here has to be added there too.
  */
 interface Props {
   lang: Lang;

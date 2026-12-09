@@ -1,6 +1,7 @@
 ---
 import type { Lang } from "~/i18n/langs";
 import type { List } from "~/lib/lists";
+import Maximize from "@lucide/icons/icons/maximize-2";
 import Search from "@lucide/icons/icons/search";
 import X from "@lucide/icons/icons/x";
 import Icon from "~/components/Icon.astro";
@@ -65,6 +66,14 @@ const sheets: { list: List; search: string }[] = [
       <div class="dr-tabs">
         <a class="link" href={localized(lang, LIST_PATHS.writing)} data-drawer="writing" data-show="work">{t.writing}<LinkIcon kind="switch" /></a>
         <a class="link" href={localized(lang, LIST_PATHS.work)} data-drawer="work" data-show="writing">{t.work}<LinkIcon kind="switch" /></a>
+        {/* The list open as a page of its own, searched and filtered as it is here: the
+            drawer keeps each address in step (drawer.ts), and opens out into the page
+            (scripts/list-turn.ts). */}
+        {sheets.map(sheet => (
+          <a class="dr-full" href={localized(lang, LIST_PATHS[sheet.list])} aria-label={t.fullList} data-tip data-show={sheet.list} data-drawer-full>
+            <Icon icon={Maximize} size={15} stroke={1.6} />
+          </a>
+        ))}
         <button type="button" class="dr-x" aria-label={t.closeList} data-tip data-drawer-close>
           <Icon icon={X} size={18} stroke={1.8} />
         </button>

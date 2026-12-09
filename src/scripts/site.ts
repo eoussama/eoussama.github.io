@@ -214,6 +214,36 @@ addEventListener("pageshow", (event) => {
 
 /* ---------- Header menus ---------- */
 
+// Wider than a phone, with a pointer, the controls lie over the header's line from its far
+// end (global.css): what shares the line stops short of them by as much as they take at
+// rest, which changes with the language and the fonts. Measured only once they rest:
+// opened up, or on their way back, they lie over it.
+const tools = bar?.querySelector<HTMLElement>(".tools");
+
+if (bar && tools) {
+  const measure = () => {
+    if (bar.matches(":has(.tools:hover, .tools :focus-visible), [data-busy=\"true\"]")) {
+      return;
+    }
+
+    const width = tools.offsetWidth;
+    const kept = Number.parseFloat(bar.style.getPropertyValue("--tools-rest")) || 0;
+    const moving = tools.getAnimations({ subtree: true }).filter(animation => animation.playState === "running");
+
+    // Closing, they only narrow toward where they rest: nothing is pushed aside meanwhile.
+    // Measured again once they are still.
+    if (!kept || !moving.length || width < kept) {
+      bar.style.setProperty("--tools-rest", `${width}px`);
+    }
+
+    if (moving.length) {
+      Promise.allSettled(moving.map(animation => animation.finished)).then(measure);
+    }
+  };
+
+  new ResizeObserver(measure).observe(tools);
+  tools.addEventListener("transitionend", measure);
+}
 
 /**
  * Opens one header menu and closes the other. While a menu is open the header keeps

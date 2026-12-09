@@ -73,12 +73,14 @@ document.addEventListener("click", (event) => {
 }, true);
 
 // Leaving for a project or post: the link followed carries its bullet and name along.
+// Not as the drawer turns into its list's page, or the page into the drawer: that change
+// has its parts named already (scripts/list-turn.ts), and nothing else travels.
 window.addEventListener("pageswap", (event) => {
   const { viewTransition, activation } = event as SwapEvent;
   const to = activation?.entry?.url;
   const key = itemOf(to);
 
-  if (!viewTransition || !key || itemOf(location.href) === key) {
+  if (!viewTransition || !key || itemOf(location.href) === key || document.documentElement.matches(".vt-drawer, .vt-page")) {
     return;
   }
 

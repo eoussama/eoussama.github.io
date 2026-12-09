@@ -52,8 +52,10 @@ test("the way home is pointed at from its arrow to its name, the space between i
 
   const crumb = page.locator(".crumb");
   const box = (await crumb.boundingBox())!;
+  // The name starts after the room for the arrow, inside the link.
+  const name = box.x + await crumb.evaluate(el => Number.parseFloat(getComputedStyle(el).paddingInlineStart));
 
   // Between the arrow (22px before the name) and the name.
-  await page.mouse.move(box.x - 8, box.y + box.height / 2);
+  await page.mouse.move(name - 8, box.y + box.height / 2);
   await expect(crumb).toHaveCSS("text-decoration-line", "underline");
 });

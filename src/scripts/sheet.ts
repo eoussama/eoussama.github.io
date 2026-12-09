@@ -249,10 +249,10 @@ export function makeSheet(element: HTMLElement, host: Host): Sheet {
         return;
       }
 
-      // A list already on the page is used where it is. One fetched is copied: what was
-      // fetched stays as it came, for the command menu to read too.
-      const inPlace = parts.items.isConnected;
-      const ul = inPlace ? parts.items : parts.items.cloneNode(true) as HTMLUListElement;
+      // A list already in the sheet is used where it is: its page's own, or one put in the
+      // drawer as that page folded into it (scripts/list-turn.ts). One fetched is copied:
+      // what was fetched stays as it came, for the command menu to read too.
+      const ul = element.querySelector<HTMLUListElement>(":scope > .dr-list") ?? parts.items.cloneNode(true) as HTMLUListElement;
       const filters = parts.filters.cloneNode(true) as DocumentFragment;
       // Focus on the way to ask again would go with it: it moves to the search.
       const refocus = !!wait?.contains(document.activeElement);
@@ -275,7 +275,7 @@ export function makeSheet(element: HTMLElement, host: Host): Sheet {
         chips.before(menu);
       }
 
-      if (!inPlace) {
+      if (!ul.isConnected) {
         (wait ?? empty).after(ul);
       }
 

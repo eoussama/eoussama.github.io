@@ -50,6 +50,13 @@ const HIDDEN = "translateY(108%)";
  * a screen of lines a full step apart would keep the reader waiting for its last.
  */
 const FIRST = 320;
+/**
+ * How far the lines coming into view as the page scrolls may fall behind the reader, and
+ * how long those that come together take to all start: scrolled quickly, they rise
+ * together rather than queue up a step apart, which left a page scrolled down blank for
+ * seconds while the lines above it took their turns.
+ */
+const LAG = 160;
 /** Punctuation that closes what comes before it, and brackets that open what follows. */
 const CLOSING = /^[、。，．！？）」』】・,.!?:;)،؛؟]+$/u;
 const OPENING = /^[（「『【(]+$/u;
@@ -985,6 +992,8 @@ function reveal(): () => void {
   // 2. Playing a line: words ride up one after another, marks fade in.
   let nameAt = 0;
   let lastEnd = 0;
+  // When the last line handed out so far starts (lines, not the signature).
+  let lastStart = 0;
 
   const run = (unit: Unit, t0: number) => {
     unit.played = true;
@@ -1036,11 +1045,18 @@ function reveal(): () => void {
 
   // 3. Lines are released in page order, a step apart, as they come into view. Those
   // of the first screenful come closer together the more of them there are, the gaps
-  // narrowing down the screen, so that the last of them starts within FIRST.
+  // narrowing down the screen, so that the last of them starts within FIRST; those that
+  // come into view together as the page scrolls, within LAG, and never more than LAG
+  // after they do.
   let nameDone = false;
   let opened = false;
   // Lines were passed over by a jump to the end (see atEnd).
   let jumped = false;
+  // The page has been scrolled. The strip along the bottom is for lines on their way in,
+  // as the page scrolls. Until it has, what shows is the first screenful, all of it: on a
+  // screen a little shorter than the page, its last line sits in the strip, and would
+  // wait there, blank, for a scroll that nothing asks for (see onScreen).
+  let moved = false;
 
   const pump = () => {
     const t = now();
@@ -1050,11 +1066,22 @@ function reveal(): () => void {
     // So do those in view after a jump to the end, at once and in half the time: the
     // reader is already there.
     const first = (!opened || jumped) && n > 1;
-    const last = jumped ? FIRST / 2 : FIRST;
-    const at = (i: number) => first ? Math.min(i * STEP, last * (i / (n - 1)) ** 0.7) : i * STEP;
-    let i = 0;
 
     cursor = jumped ? t : Math.max(cursor, t);
+
+    // Only once the page has been scrolled: the first screenful, arriving bit by bit,
+    // keeps its pace. Never more than LAG behind the reader then, nor before a line
+    // above has started: lines still behind that start together with it instead.
+    if (moved && !jumped) {
+      cursor = Math.max(Math.min(cursor, t + LAG), lastStart);
+    }
+
+    const behind = moved && !jumped && cursor > t + LAG;
+    const squeezed = first || (moved && n > 1);
+    const last = first ? (jumped ? FIRST / 2 : FIRST) : behind ? 0 : LAG;
+    const at = (i: number) => squeezed ? Math.min(i * STEP, last * (i / (n - 1)) ** 0.7) : i * STEP;
+    let i = 0;
+
     jumped = false;
     opened ||= n > 0;
 
@@ -1062,6 +1089,7 @@ function reveal(): () => void {
 
     lines.forEach((unit) => {
       run(unit, from + at(i));
+      lastStart = Math.max(lastStart, from + at(i));
 
       if (!unit.fadeOnly) {
         i++;
@@ -1152,11 +1180,6 @@ function reveal(): () => void {
 
     return any;
   };
-  // The strip along the bottom is for lines on their way in, as the page scrolls. Until
-  // it has, what shows is the first screenful, all of it: on a screen a little shorter
-  // than the page, its last line sits in the strip, and would wait there, blank, for a
-  // scroll that nothing asks for.
-  let moved = false;
   // As wide as the page's phone layout (global.css).
   const narrow = matchMedia("(max-width: 700px)");
   const onScreen = () => {

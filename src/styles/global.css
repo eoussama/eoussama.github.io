@@ -1336,9 +1336,11 @@ a[data-loading] > .lk-ic,
   animation-delay: 480ms;
 }
 
-/* Nothing on the new page makes its own entrance over the change, or after it. */
-:root.lang-changed .rise,
-:root.lang-changed .rise .chips > li {
+/* Nothing on the new page makes its own entrance over the change, or after it; nor on a
+   list's page the drawer opened out into, all there at once for its parts to land in
+   (scripts/list-turn.ts). */
+:root:is(.lang-changed, .list-opened) .rise,
+:root:is(.lang-changed, .list-opened) .rise .chips > li {
   animation: none;
 }
 
@@ -1367,13 +1369,101 @@ a[data-loading] > .lk-ic,
 }
 
 /*
+ * The drawer opens out into its list's page, and Back folds the page into it again
+ * (scripts/list-turn.ts names each side as it is left and as it is shown). What is on the
+ * sheet goes to its place on the page, over the sheet's paper, which spreads across the
+ * window as it fades into the page's, or gathers into the drawer.
+ */
+
+/* The page behind the drawer keeps out of it: its logo, name and titles stay put. */
+:root.vt-drawer .page,
+:root.vt-drawer .page * {
+  view-transition-name: none !important;
+}
+
+/* The paper under what travels, over the page it leaves or arrives at. */
+::view-transition-group(list-paper) {
+  z-index: 1;
+  background: var(--bg);
+}
+
+::view-transition-group(.list-part) {
+  z-index: 2;
+}
+
+:root.vt-page::view-transition-group(list-paper) {
+  animation-name: list-spread;
+}
+
+:root.vt-drawer::view-transition-group(list-paper) {
+  animation-name: list-gather;
+}
+
+/* Written things keep their size as they move: their lines set for the page's width
+   fade in over those set for the drawer's, rather than stretch to them. So does the
+   paper, whose torn edge goes with the side that moves. */
+::view-transition-old(.list-text),
+::view-transition-new(.list-text),
+::view-transition-old(list-paper),
+::view-transition-new(list-paper) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+:root[dir="rtl"]::view-transition-old(.list-text),
+:root[dir="rtl"]::view-transition-new(.list-text),
+:root[dir="rtl"]::view-transition-old(list-paper),
+:root[dir="rtl"]::view-transition-new(list-paper) {
+  object-position: right top;
+}
+
+/* The lines as they were set go quickly, so the two settings are not read over each
+   other for long; those they are set in now take their time. */
+::view-transition-old(.list-text) {
+  animation-duration: 180ms;
+}
+
+::view-transition-new(.list-text) {
+  animation-delay: 40ms;
+  animation-duration: 300ms;
+}
+
+@keyframes list-spread {
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    width: 100vw;
+    transform: none;
+    opacity: 0;
+  }
+}
+
+@keyframes list-gather {
+  from {
+    width: 100vw;
+    transform: none;
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/*
  * At rest, only search, the language and the current theme show, small and muted.
- * The full controls open up on hover or keyboard focus (not a mouse click's focus),
- * or while a menu is open.
+ * The full controls open up as they are pointed at or reached by the keyboard (not a
+ * mouse click's focus), or while a menu is open: only they, not the rest of the header,
+ * as on a narrower window they open over the way home (below), and would cover it on
+ * the way to it.
  * Touch screens always show them.
  */
 @media (hover: hover) {
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .pill-btn {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .pill-btn {
     padding-left: 7px;
     padding-right: 7px;
     border-color: transparent;
@@ -1382,42 +1472,42 @@ a[data-loading] > .lk-ic,
 
   /* The nudge that centres the text in a pill's border; with no border to sit in, the
      words line up with the logo and the page's name instead. */
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) :is(.pill-btn > span, .kbd) {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) :is(.pill-btn > span, .kbd) {
     transform: translateY(0.8px);
   }
 
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .chev {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .chev {
     width: 0;
     margin-inline-start: -8px;
     opacity: 0;
   }
 
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .theme {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .theme {
     border-color: transparent;
   }
 
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .th {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .th {
     width: 0;
     opacity: 0;
   }
 
-  :root[data-theme="light"] .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .th[data-theme-pick="light"],
-  :root[data-theme="dark"] .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .th[data-theme-pick="dark"],
-  :root[data-theme="auto"] .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .th[data-theme-pick="auto"] {
+  :root[data-theme="light"] .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .th[data-theme-pick="light"],
+  :root[data-theme="dark"] .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .th[data-theme-pick="dark"],
+  :root[data-theme="auto"] .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .th[data-theme-pick="auto"] {
     width: 26px;
     opacity: 1;
     color: var(--mut);
   }
 
-  :root .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .th .th-pill {
+  :root .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .th .th-pill {
     opacity: 0;
   }
 
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .tools {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .tools {
     gap: 2px;
   }
 
-  .bar:not(:hover):not(:has(:focus-visible)):not([data-busy="true"]) .ver-wrap {
+  .bar:not(:has(.tools:hover, .tools :focus-visible)):not([data-busy="true"]) .ver-wrap {
     max-width: 0;
     margin-inline-end: -2px;
     overflow: hidden;
@@ -2478,14 +2568,21 @@ a[data-loading] > .lk-ic,
   }
 }
 
-/* Narrower: beside the list when there is room, else under it. */
+/* Narrower: beside the list when there is room, else under it, where the signature keeps
+   to the far side, as a letter is signed. */
 @media (max-width: 1100px) {
   .where {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 10px 32px;
+    /* Under the list, the signature keeps well clear of its last line: its loops reach
+       up past its box. */
+    gap: 44px 32px;
+  }
+
+  .foot {
+    margin-inline-start: auto;
   }
 
   .foot .sig svg {
@@ -2508,9 +2605,16 @@ a[data-loading] > .lk-ic,
     --sp-first: clamp(10px, 4vh - 10px, 32px);
     --sp-row: clamp(16px, 6vh - 20px, 46px);
     --sp-item: clamp(2px, 1.4vh - 4px, 9px);
+    --sp-sign: clamp(0px, 5vh - 16px, 34px);
 
     padding-top: calc(var(--sp-top) * var(--fit, 1));
     padding-bottom: calc(var(--sp-bottom) * var(--fit, 1));
+  }
+
+  /* The room over the signature, under the list, is spacing like the rest: taken in
+     with it where the page needs it to fit. */
+  .col:has(.home) .where {
+    row-gap: calc(10px + var(--sp-sign) * var(--fit, 1));
   }
 
   .col:has(.home) .row {
@@ -2637,11 +2741,6 @@ a[data-loading] > .lk-ic,
 
   .foot .sig svg {
     width: 150px;
-  }
-
-  /* Under the list, the signature keeps to the far side, as a letter is signed. */
-  .foot {
-    margin-inline-start: auto;
   }
 }
 
@@ -3387,9 +3486,9 @@ html {
   scroll-padding-top: calc(var(--bar-h) + 26px);
 }
 
-@media (max-width: 860px) and (min-height: 431px) {
-  /* On a phone or a narrow window a page's header takes two lines: the controls, then
-     the way home (on a window as short as a phone on its side, it scrolls away). */
+@media (max-width: 700px) and (min-height: 431px), (max-width: 860px) and (hover: none) and (min-height: 431px) {
+  /* On a phone, or a narrow touch screen, a page's header takes two lines: the controls,
+     then the way home (on a window as short as a phone on its side, it scrolls away). */
   html:has(.crumb) {
     --bar-h: 114px;
   }
@@ -3414,13 +3513,14 @@ html {
   transform: translateX(56px);
 }
 
-/* The logo and the section name fly into the drawer's header. */
+/* The logo and the section name fly into the drawer's header: the home page's and the
+   list's own, which name the list as the drawer does (drawer.ts). */
 :root[data-open] .bar .logo {
   visibility: hidden;
 }
 
-:root[data-open="work"] #work,
-:root[data-open="writing"] #writing {
+:root[data-open="work"] :is(.home, .page-list) #work,
+:root[data-open="writing"] :is(.home, .page-list) #writing {
   opacity: 0;
 }
 
@@ -3511,6 +3611,12 @@ html {
   color: var(--mut);
   font-style: italic;
   animation: dr-wait var(--fade) linear 400ms both;
+}
+
+/* Nor while a list's page, folding into the drawer, has put its own list there: unless
+   the drawer's own didn't come, which it still says, with a way to ask again. */
+.dr-wait:not([data-failed-now]):has(~ .dr-list) {
+  display: none;
 }
 
 .dr-wait[data-failed-now] {
@@ -3656,7 +3762,8 @@ html {
   font-size: 17px;
 }
 
-.dr-x {
+.dr-x,
+.dr-full {
   display: grid;
   padding: 0;
   border: 0;
@@ -3672,17 +3779,30 @@ html {
   transition: background-color var(--fast) linear;
 }
 
+/* The way to the list's own page sits right up against the close button. */
+.dr-full {
+  margin-inline-end: -14px;
+}
+
 .dr-x:hover,
-.dr-x:focus-visible {
+.dr-x:focus-visible,
+.dr-full:hover,
+.dr-full:focus-visible {
   background: var(--soft);
 }
 
-.dr-x svg {
+.dr-x svg,
+.dr-full svg {
   transition: transform var(--fast) var(--ease);
 }
 
 .dr-x:hover svg {
   transform: rotate(90deg);
+}
+
+/* Its arrows reach for the corners, as the sheet will. */
+.dr-full:hover svg {
+  transform: scale(1.15);
 }
 
 /* On a narrow phone the title, the other list's name and the close button don't fit on
@@ -3702,6 +3822,14 @@ html {
   .dr-x {
     margin: 0;
     margin-inline-end: -10px;
+  }
+}
+
+/* On a phone the drawer fills the window already, as the list's own page would: it has
+   no way there of its own. */
+@media (max-width: 599px) {
+  .dr-full {
+    display: none;
   }
 }
 
@@ -4122,7 +4250,9 @@ html {
   text-align: match-parent;
 }
 
-:root[data-open] .dr .dr-list > li {
+/* Its items come in one after another, unless they were already there for a list's page
+   to fold into (scripts/list-turn.ts): they have just landed. */
+:root[data-open] .dr .dr-list:not([data-early]) > li {
   animation: dr-in 140ms var(--ease) both;
   animation-delay: calc(30ms + var(--i, 0) * 14ms);
 }
@@ -4134,7 +4264,7 @@ html {
   }
 }
 
-[dir="rtl"] .dr .dr-list > li {
+[dir="rtl"] .dr .dr-list:not([data-early]) > li {
   animation-name: dr-in-rtl;
 }
 
@@ -4148,17 +4278,29 @@ html {
 /* ---------- A project's page ---------- */
 
 /* The way home: the site's name beside the logo, behind a back chevron. */
+/* Its arrow sits inside the link, before the name: pointing anywhere from the arrow to
+   the name is pointing at the link, and a name too long for the line ends in an
+   ellipsis, its arrow still in sight. */
 .crumb {
   position: relative;
   display: inline-block;
-  margin-inline-start: 138px;
+  min-width: 0;
+  margin-inline-start: 111px;
+  padding-inline-start: 27px;
+  overflow: hidden;
   font-size: 20px;
   font-weight: 500;
   line-height: 52px;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  text-overflow: ellipsis;
   text-decoration: none;
   view-transition-name: site-name;
+}
+
+/* Nor from under a drawer open over the page: dimmed there, it would light up as it left. */
+:root[data-open] .bar .crumb {
+  view-transition-name: none !important;
 }
 
 /* The home page's name, right beside the logo and a size up from the way home other
@@ -4190,7 +4332,7 @@ html {
 .crumb::before {
   content: "";
   position: absolute;
-  inset-inline-start: -22px;
+  inset-inline-start: 5px;
   top: 50%;
   width: 8px;
   height: 8px;
@@ -4209,16 +4351,6 @@ html {
   transform: rotate(-45deg);
 }
 
-/* The way in from the arrow: pointing anywhere between it and the name is pointing at
-   the link, rather than at a gap the arrow and the name both light up beside. */
-.crumb::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: -28px;
-  width: 28px;
-}
-
 .crumb:hover::before,
 .crumb:focus-visible::before {
   opacity: 1;
@@ -4230,10 +4362,11 @@ html {
   transform: translateX(3px) rotate(-45deg);
 }
 
-/* Where the way home and the header's controls can't share a line, in every language
-   and with the controls opened up (on hover, and always on a touch screen), it takes a
-   line of its own under them rather than break over two or three. */
-@media (max-width: 860px) {
+/* On a phone, where the way home has no room beside the logo once the controls are
+   there too, and on a narrow touch screen, whose controls are always opened up and would
+   always cover it, it takes a line of its own under them rather than break over two or
+   three. */
+@media (max-width: 700px), (max-width: 860px) and (hover: none) {
   .bar {
     flex-wrap: wrap;
   }
@@ -4242,17 +4375,8 @@ html {
     flex-basis: 100%;
     order: 3;
     margin: 14px 0 0;
-    padding-inline-start: 17px;
+    padding-inline-start: 20px;
     line-height: 30px;
-  }
-
-  .crumb::before {
-    inset-inline-start: 2px;
-  }
-
-  /* The arrow inside the link here: nothing between them to reach over. */
-  .crumb::after {
-    content: none;
   }
 }
 
@@ -4305,9 +4429,9 @@ html {
   translate: none;
 }
 
-/* Where the way home has a line of its own (narrower, below), the title follows it on
-   that line: a break before the way home rather than a line all its own. */
-@media (max-width: 860px) {
+/* Where the way home has a line of its own (above), the title follows it on that line:
+   a break before the way home rather than a line all its own. */
+@media (max-width: 700px), (max-width: 860px) and (hover: none) {
   .bar:has(.bar-title)::after {
     content: "";
     flex-basis: 100%;
@@ -4326,6 +4450,46 @@ html {
 
   .bar-title::before {
     margin-inline: 8px 6px;
+  }
+}
+
+/* Wider than a phone, with a pointer, the controls keep to the header's far end, and open
+   up from there toward the way home, over whatever lies in their way, never pushing past
+   the column's edge where the line has no room left for them opened. Under them, paper
+   that fades in on the way: always in sight, and clear of whatever they cover. */
+@media (min-width: 701px) and (hover: hover) {
+  .tools {
+    position: absolute;
+    inset-block: 18px 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  /* What shares the line stops short of them as they rest, by as much as they take then
+     (site.ts measures it): the way home and a post's title end in an ellipsis there,
+     before the controls, rather than run on under them. */
+  .bar {
+    padding-inline-end: calc(var(--tools-rest, 0px) + 44px);
+  }
+
+  .bar-title {
+    margin-inline-end: 0;
+  }
+
+  /* The fade takes no pointer: the way home under it is still a link. */
+  .tools::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: 36px;
+    background: linear-gradient(to right, transparent, var(--bg));
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .tools::before {
+    background: linear-gradient(to left, transparent, var(--bg));
   }
 }
 
@@ -4357,6 +4521,20 @@ html {
 
 [data-carry="writing"] {
   view-transition-name: list-writing;
+}
+
+/* A list's label in the margin is where the drawer's title lands as the drawer opens out
+   into the list's page (scripts/list-turn.ts), and it flies into the way back of a page
+   reached from it, which names the list (Base.astro): out of each again on the way
+   back. A box, as above. Not from under a drawer open over the page: dimmed there, it
+   would light up as it left. */
+.page-list .first > .lab > a {
+  display: inline-block;
+}
+
+:root:not([data-open]) .page-list .first > .lab > a {
+  view-transition-name: list-label;
+  view-transition-class: list-part;
 }
 
 .lead {

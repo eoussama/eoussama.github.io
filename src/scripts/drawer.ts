@@ -2,7 +2,7 @@ import type { List as Name } from "./lists";
 import type { Sheet } from "./sheet";
 
 import { syncLanguageLinks } from "./languages";
-import { loadList } from "./lists";
+import { listPage, loadList } from "./lists";
 import { makeSheet } from "./sheet";
 
 
@@ -134,9 +134,31 @@ function addressFor(list: List): string {
   return `${location.pathname}${query ? `?${query}` : ""}${location.hash}`;
 }
 
+// Each list's way to its own page, beside the close button.
+const pageLinks = drawer.querySelectorAll<HTMLAnchorElement>("[data-drawer-full]");
+
+/**
+ * Points each list's way to its own page at the list searched and filtered as it is
+ * here, which that page reads from its address (list-page.ts): so a click, or one that
+ * opens it in a new tab, finds it the same.
+ */
+function syncPages() {
+  pageLinks.forEach((link) => {
+    const list = link.dataset.show as Name;
+    const page = listPage(list);
+    const query = new URLSearchParams(sheets.get(list)?.params()).toString();
+
+    if (page) {
+      link.href = query ? `${page}?${query}` : page;
+    }
+  });
+}
+
 /** Writes the open list's search and filters into the address, in place. */
 function saveState() {
   const list = current();
+
+  syncPages();
 
   if (list) {
     history.replaceState(history.state, "", addressFor(list));
@@ -263,7 +285,9 @@ function fly(element: Element | null, from: DOMRect | undefined, uniform = true,
 
 const pageLogo = () => document.querySelector(".bar .logo svg");
 // A section's name on the page: its link, not its heading, which runs the list's height.
-const pageLabel = (list: List) => document.querySelector(list === "writing" ? "#writing > a" : "#work > a");
+// The home page's and the list's own, which name the list as the drawer does: a project
+// or post names one of them ("Work"), which would change its word on the way.
+const pageLabel = (list: List) => document.querySelector(list === "writing" ? ":is(.home, .page-list) #writing > a" : ":is(.home, .page-list) #work > a");
 const drawerLogo = () => drawer.querySelector(".dr-mark svg");
 const drawerTitle = (list: List) => drawer.querySelector(`.dr-title [data-show="${list}"]`);
 const drawerTab = (list: List) => drawer.querySelector(`.dr-tabs [data-show="${list}"]`);
@@ -326,6 +350,7 @@ function show(list: List) {
   drawer.inert = !list;
   behind(!!list);
   document.title = titleFor(list);
+  syncPages();
 
   if (list) {
     // Unless the list is scrolled down, out of sight of its header.
@@ -413,6 +438,7 @@ export function sync() {
   }
 
   show(list);
+  syncPages();
   syncLanguageLinks();
 }
 
@@ -503,6 +529,7 @@ if (initial) {
   drawer.inert = false;
   behind(true);
   document.title = titleFor(initial);
+  syncPages();
   prepare(initial);
 
   if (address.has("list")) {
