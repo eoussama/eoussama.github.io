@@ -1,14 +1,14 @@
 ---
 title: Who sets the pace?
-date: 2026-12-09T12:00:00Z
+date: 2026-11-15T12:00:00Z
 summary: "In July, more than a thousand people at the frontier AI labs asked Washington for the tools to slow the frontier down. Why I share the worry, what the statement leaves open, and why the question I keep coming back to is who gets to use the brake."
 note: Pacing the Frontier went up on 28 July 2026, signed by people at the frontier labs.
 tags: [AI, Policy]
 ---
 
-On 28 July, more than a thousand people working at the frontier AI labs signed a short statement called [Pacing the Frontier](https://pacingthefrontier.com/). Not outside critics, not a think tank, the people whose job is to move that frontier, chief scientists at OpenAI, Meta and Thinking Machines, co-founders of Anthropic and Google DeepMind, Ilya Sutskever, Dario Amodei. As I write this, the page counts 1,386 of them.
+On 28 July, more than a thousand people working at the frontier AI labs signed a short statement called [Pacing the Frontier](https://pacingthefrontier.com/). Not outside critics, not a think tank, the people whose job is to move that frontier, chief scientists at OpenAI, Meta and Thinking Machines, co-founders of Anthropic and Google DeepMind, Ilya Sutskever, Dario Amodei. By now, the page counts more than 1,300 of them.
 
-Four months later, I've read it a few times, along with most of what got written about it since, and my reaction keeps landing in the same slightly annoying place. I share the worry, I'm for the ask, and I'm a lot less sure about everything the ask leaves for later, which is most of it.
+Almost four months later, I've read it a few times, along with most of what got written about it since, and my reaction keeps landing in the same slightly annoying place. I share the worry, I'm for the ask, and I'm a lot less sure about everything the ask leaves for later, which is most of it.
 
 ## What it actually says
 
@@ -40,7 +40,7 @@ Now for the part that makes me squint a little. Some of the people asking for a 
 
 The statement's answer is that nobody can afford to alone, whoever slows down first loses to whoever doesn't, and I think that's a real problem, not an excuse. It's the textbook case of something nobody can fix on their own, which is exactly what coordination is for.
 
-But I said the same thing about the usage meter [last week](../tokens-and-nerves/), when what's being asked lines up this neatly with the interests of whoever's asking, it's worth a second look. A coordinated pace means nobody has to be the one who blinks first, the rules get shaped by the companies they'll apply to, and an option costs nothing until someone uses it. Sam Altman, who didn't sign, [said himself](https://www.nst.com.my/amp/business/corporate/2026/07/1499376/ai-industry-slowdown-may-be-needed-after-security-scare-leaders) that pacing would have to be done "in a way that does not feel like regulatory capture for anyone". He brought that up, not me.
+Still, when what's being asked lines up this neatly with the interests of whoever's asking, it's worth a second look. A coordinated pace means nobody has to be the one who blinks first, the rules get shaped by the companies they'll apply to, and an option costs nothing until someone uses it. Sam Altman, who didn't sign, [said himself](https://www.nst.com.my/amp/business/corporate/2026/07/1499376/ai-industry-slowdown-may-be-needed-after-security-scare-leaders) that pacing would have to be done "in a way that does not feel like regulatory capture for anyone". He brought that up, not me.
 
 To be fair, Amodei's [essay in September](https://darioamodei.com/post/we-must-pace-the-frontier) goes further than a signature. Of his three steps, embedded outside evaluators, coordination between companies in democratic countries, then coordination with authoritarian governments, he commits Anthropic to the first one on its own, right away. That's more than a statement asks of anyone, and it's the part I'd want to see copied.
 
@@ -76,7 +76,7 @@ I'm for the narrow ask. Building the tools to slow down before you need them is 
 
 What I'm not ready to do is treat the statement as the hard part. It asks for an option, and an option is only worth something if someone is allowed to use it, knows when to, and can be held to it. I wrote that an agent can open a pull request but can't be responsible for one, someone has to own the decision. A thousand signatures don't change that either, and so far, nobody's been named.
 
-Last week I wrote that sometimes the stress is the meter, and sometimes it's the work asking you to slow down. This reads to me like more than a thousand people saying it's the work. I believe them. I'd just like to know who gets to decide when to listen, and whether anyone outside a few countries gets a say in it.
+Sometimes a call to slow down is just nerves, and sometimes it's the work itself asking for it. This reads to me like more than a thousand people saying it's the work. I believe them. I'd just like to know who gets to decide when to listen, and whether anyone outside a few countries gets a say in it.
 
 ## Links
 
