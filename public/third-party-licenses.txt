@@ -433,6 +433,7 @@ The comics in the posts are xkcd's, each credited and linked under it:
 - Backups (https://xkcd.com/1718/), in "A delete that synced"
 - Machine Learning (https://xkcd.com/1838/), in "Don't spend tokens to save
   your nerves"
+- Robot Future (https://xkcd.com/1968/), in "Who sets the pace?"
 - Software Development (https://xkcd.com/2021/), in "Hold your expectations
   loosely"
 - Trained a Neural Net (https://xkcd.com/2173/), in "Is Jev just a
