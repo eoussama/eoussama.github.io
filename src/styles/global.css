@@ -5757,6 +5757,22 @@ button.chip {
   }
 }
 
+/* Open, the comic is gone from the post, as it is the comic itself that grew out of it:
+   at once, as what grows starts right over it. Its credit fades out as the page does,
+   comes back as the comic heads home, and the comic is there again as it lands. */
+.prose .comic[data-zoomed] .comic-zoom img {
+  visibility: hidden;
+}
+
+.prose .comic figcaption {
+  transition: opacity 300ms linear;
+}
+
+.prose .comic[data-zoomed="open"] figcaption {
+  opacity: 0;
+  transition-duration: 240ms;
+}
+
 .zoom-card {
   flex: none;
   margin-top: auto;

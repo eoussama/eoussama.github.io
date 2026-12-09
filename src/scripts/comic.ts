@@ -7,7 +7,8 @@ import { thrifty } from "./ahead";
  * window allows, its credit under it (PostPage.astro's .zoom). It grows out of its place
  * in the post as the page fades back under it, and goes back into its place as it
  * closes: on a click anywhere but a link, on Escape, with its close button, or on a touch
- * screen, with a swipe. Without
+ * screen, with a swipe. Meanwhile it is gone from the post, its credit too (data-zoomed),
+ * as it is they that grew out of it, and they are back as it lands. Without
  * the script, the link opens the comic alone.
  *
  * It opens at once, on the file the post shows, and its largest file takes over once it
@@ -108,6 +109,7 @@ if (dialog) {
       }
     }, () => {});
     cap.innerHTML = link.closest("figure")?.querySelector("figcaption")?.innerHTML ?? "";
+    link.closest("figure")?.setAttribute("data-zoomed", "open");
     dialog.setAttribute("aria-label", link.dataset.title ?? "");
     dialog.showModal();
     fit();
@@ -138,6 +140,7 @@ if (dialog) {
     }
 
     dialog.classList.add("is-closing");
+    opener!.closest("figure")?.setAttribute("data-zoomed", "closing");
     card.animate(seen ? [{ transform: from }, { transform: over(box) }] : [{ opacity: 1 }, { opacity: 0 }], { duration: SHRINK, easing: EASE, fill: "forwards" })
       .finished
       .then(() => dialog.close(), () => {});
@@ -273,6 +276,7 @@ if (dialog) {
       animation.cancel();
     }
 
+    opener?.closest("figure")?.removeAttribute("data-zoomed");
     opener = null;
   });
 
