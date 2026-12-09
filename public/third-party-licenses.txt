@@ -435,6 +435,8 @@ The comics in the posts are xkcd's, each credited and linked under it:
 - Machine Learning (https://xkcd.com/1838/), in "Don't spend tokens to save
   your nerves"
 - Robot Future (https://xkcd.com/1968/), in "Who sets the pace?"
+- Python Environment (https://xkcd.com/1987/), in "Keeping up with sampctl and
+  open.mp"
 - Software Development (https://xkcd.com/2021/), in "Hold your expectations
   loosely"
 - Trained a Neural Net (https://xkcd.com/2173/), in "Is Jev just a
