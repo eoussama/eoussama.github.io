@@ -413,6 +413,7 @@ The comics in the posts are xkcd's, each credited and linked under it:
 - Good Code (https://xkcd.com/844/), in "Redesigning my portfolio"
 - The Cloud (https://xkcd.com/908/), in "Running language models on your own
   machine"
+- Standards (https://xkcd.com/927/), in "Open weights aren't open source"
 - Swiftkey (https://xkcd.com/1068/), in "Autocomplete is prediction"
 - Workflow (https://xkcd.com/1172/), in "A year leading development for a
   gaming community"
