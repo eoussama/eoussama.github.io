@@ -439,6 +439,8 @@ The comics in the posts are xkcd's, each credited and linked under it:
   open.mp"
 - Software Development (https://xkcd.com/2021/), in "Hold your expectations
   loosely"
+- Sandboxing Cycle (https://xkcd.com/2044/), in "A fourth language for the
+  web"
 - Trained a Neural Net (https://xkcd.com/2173/), in "Is Jev just a
   classifier?"
 - Unreachable State (https://xkcd.com/2200/), in "Running on empty"
