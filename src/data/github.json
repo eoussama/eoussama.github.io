@@ -370,6 +370,21 @@
         "date": "2026-11-21T00:48:15Z"
       }
     },
+    "eoussama/tabtime": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Svelte",
+      "created": "2026-12-15T20:03:21Z",
+      "pushed": "2026-12-16T18:54:19Z",
+      "description": "Your browser tabs' history and analytics.",
+      "homepage": "https://tabtime.ouss.es/",
+      "archived": false,
+      "started": "2026-12-15T20:03:28Z",
+      "tag": {
+        "name": "v0.1.0",
+        "date": "2026-12-16T17:51:11Z"
+      }
+    },
     "eoussama/temmejs": {
       "stars": 11,
       "forks": 0,

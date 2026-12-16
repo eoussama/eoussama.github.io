@@ -1,0 +1,47 @@
+name: TabTime
+order: 45
+kind: open-source
+type: extension
+year: 2026
+repo: https://github.com/eoussama/tabtime
+live: https://tabtime.ouss.es/
+languages:
+  - TypeScript
+tools:
+  - Svelte
+  - WXT
+  - Tailwind CSS
+  - shadcn/ui
+  - Vitest
+  - Playwright
+tags:
+  - Productivity
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: "Your browser tabs’ history and analytics: how long each tab has been open, and how long you really spend on each site."
+  ar: "سجلّ علامات تبويب متصفحك وإحصاءاتها: منذ متى فُتحت كل علامة، وكم من الوقت تقضيه فعلًا في كل موقع."
+  ary: "تاريخ وإحصائيات التابات ديال المتصفح ديالك: شحال هادي من فتحتي كل تاب، وشحال كتقضي فعلا ف كل موقع."
+  fr: "L’historique et les statistiques des onglets de votre navigateur : depuis combien de temps chacun est ouvert, et le temps que vous passez vraiment sur chaque site."
+  es: "El historial y las estadísticas de las pestañas de tu navegador: cuánto lleva abierta cada una y cuánto tiempo pasas de verdad en cada sitio."
+  it: "La cronologia e le statistiche delle schede del browser: da quanto tempo è aperta ciascuna e quanto tempo passi davvero su ogni sito."
+  ja: ブラウザのタブの履歴と分析。各タブを開いてからの経過時間と、各サイトで実際に過ごした時間がわかります。
+desc:
+  en: your browser tabs’ history and analytics, kept on your device.
+  ar: سجلّ علامات تبويب متصفحك وإحصاءاتها، محفوظة على جهازك.
+  ary: تاريخ وإحصائيات التابات ديال المتصفح، محفوظين ف جهازك.
+  fr: l’historique et les statistiques de vos onglets, gardés sur votre appareil.
+  es: el historial y las estadísticas de tus pestañas, guardados en tu dispositivo.
+  it: la cronologia e le statistiche delle tue schede, salvate sul tuo dispositivo.
+  ja: ブラウザのタブの履歴と分析。データは端末の中だけに保存されます。
+note:
+  en: Open source. A browser extension for Chrome, Edge and Firefox. Everything stays on your device.
+  ar: مفتوح المصدر. إضافة متصفح لـ Chrome وEdge وFirefox. كل شيء يبقى على جهازك.
+  ary: مفتوح المصدر. إضافة ديال المتصفح ل Chrome وEdge وFirefox. كلشي كيبقى ف جهازك.
+  fr: Open source. Une extension pour Chrome, Edge et Firefox. Tout reste sur votre appareil.
+  es: Código abierto. Una extensión para Chrome, Edge y Firefox. Todo se queda en tu dispositivo.
+  it: Open source. Un’estensione per Chrome, Edge e Firefox. Tutto resta sul tuo dispositivo.
+  ja: オープンソース。Chrome、Edge、Firefox向けのブラウザ拡張機能。データはすべて端末の中に残ります。
+long:
+  en: TabTime tells you how long each of your tabs has been open, and how long you actually spend on each site. Search, filter and tidy your tabs, keep the ones that matter, put idle ones to sleep, and set reminders and daily limits. Your browsing shows as a heatmap and a timeline of each day, and everything stays on your device, with private windows never tracked. In seven languages, with shortcuts for the keyboard.
