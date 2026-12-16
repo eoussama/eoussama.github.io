@@ -2830,11 +2830,21 @@ a[data-loading] > .lk-ic,
   background: var(--acc);
 }
 
-/* A note shows only while its item is pointed at or focused. */
+/* A note shows only while its item is pointed at or reached by the keyboard. Not merely
+   focused: a link clicked keeps its focus when Back brings the page out of the browser's
+   cache, and its note would stay out after the pointer has gone. */
 .home li:hover > .note,
-.home li:focus-within > .note {
+.home li:has(:focus-visible) > .note {
   opacity: 1;
   transform: none;
+}
+
+/* Nor while the page is arriving: Back may bring it out of the browser's cache with the
+   pointer still taken to be over the link clicked, until the browser looks again, and
+   its note would fade out over the change (Base.astro). */
+:root.vt-landing .home .note {
+  opacity: 0;
+  transition: none;
 }
 
 /* ---------- Keyboard shortcuts: the list, in the command menu's box ---------- */

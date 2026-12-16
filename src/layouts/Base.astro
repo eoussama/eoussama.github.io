@@ -542,6 +542,16 @@ const speculation = JSON.stringify({
       }
 
       addEventListener("pagereveal", (event) => {
+        // Arriving through a view transition, the side notes stay out until it is over: a
+        // page Back brings out of the browser's cache still has the pointer over the link
+        // it was left by, until the browser looks again (global.css).
+        if (event.viewTransition) {
+          const root = document.documentElement;
+
+          root.classList.add("vt-landing");
+          event.viewTransition.finished.finally(() => root.classList.remove("vt-landing"));
+        }
+
         // The same page in another language: its sections are named as the page left
         // behind named them (scripts/vt.ts), and each blurs into this language. The page
         // makes no entrance of its own, then or after.

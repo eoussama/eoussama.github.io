@@ -76,3 +76,29 @@ test("the keys open the shortcuts, switch the theme, and open the lists", async 
   await page.keyboard.press("w");
   await expect(page.locator("html")).toHaveAttribute("data-open", "writing");
 });
+
+test("a side note on the home page goes with the pointer, even from a link clicked, and shows for the keyboard", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A phone has no pointer to hover with, nor room for the notes.");
+
+  await page.goto("/");
+
+  const item = page.locator(".home li:has(> .note)").first();
+  const link = item.locator("a.link");
+  const note = item.locator("> .note");
+
+  // A click that leaves the link focused, as Back finds it when the browser brings the
+  // page out of its cache, without leaving the page.
+  await link.evaluate(a => a.addEventListener("click", event => event.preventDefault()));
+  await link.click();
+  await expect(link).toBeFocused();
+  await expect(note).toHaveCSS("opacity", "1");
+
+  await page.mouse.move(0, 0);
+  await expect(note).toHaveCSS("opacity", "0");
+
+  // Reached by the keyboard, the same link has its note out.
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(note).toHaveCSS("opacity", "1");
+});
