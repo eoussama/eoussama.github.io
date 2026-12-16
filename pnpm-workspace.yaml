@@ -1,10 +1,12 @@
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 shellEmulator: true
-# Patched versions of two packages that come in only through the lint toolchain
-# (@eoussama/dx → eslint), for advisories GHSA-g3hv-75wg-m249, GHSA-238p-pmpm-9mq7
-# and GHSA-3924-r96c-gp9w.
+# Patched versions of three packages that come in only through the tools around the
+# site: the image optimizer (astro → svgo → css-select, for GHSA-4x64-245j-54h4,
+# GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff) and the lint toolchain (@eoussama/dx →
+# eslint, for GHSA-g3hv-75wg-m249, GHSA-238p-pmpm-9mq7 and GHSA-3924-r96c-gp9w).
 overrides:
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   katex@>=0.11.0 <0.18.2: ^0.18.2
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # And one that comes in only through the mutation tests (@stryker-mutator/core →
