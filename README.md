@@ -1,5 +1,21 @@
-## Description
-Hello, I'm Oussama Essamadi, EOussama for short.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg">
+    <img width="100" src="./assets/logo-light.svg" alt="Portfolio logo">
+  </picture>
+</p>
+
+<h1 align="center">Portfolio</h1>
+<p align="center">Hello, I'm Oussama Essamadi, EOussama for short.</p>
+<p align="center"><a href="https://ouss.es/"><strong>ouss.es</strong></a></p>
+
+<p align="center">
+  <a href="https://github.com/eoussama/eoussama.github.io/actions/workflows/ci.yml"><img alt="Check status" src="https://github.com/eoussama/eoussama.github.io/actions/workflows/ci.yml/badge.svg?branch=master" /></a>
+  <a href="https://github.com/eoussama/eoussama.github.io/actions/workflows/pages.yml"><img alt="Deploy status" src="https://github.com/eoussama/eoussama.github.io/actions/workflows/pages.yml/badge.svg?branch=master" /></a>
+  <a href="https://github.com/eoussama/eoussama.github.io/releases"><img alt="Latest tag" src="https://img.shields.io/github/v/tag/eoussama/eoussama.github.io" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/eoussama/eoussama.github.io" /></a>
+  <img alt="Code size" src="https://img.shields.io/github/languages/code-size/eoussama/eoussama.github.io" />
+</p>
 
 ## Social links
 * [Portfolio](https://ouss.es/)
