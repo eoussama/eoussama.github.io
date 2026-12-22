@@ -1,0 +1,44 @@
+name: Rotline
+order: 46
+kind: open-source
+type: game
+year: 2020
+repo: https://github.com/eoussama/rotline
+live: https://rotline.ouss.es/
+languages:
+  - TypeScript
+tools:
+  - Excalibur
+  - Vite
+  - Vitest
+tags:
+  - Gaming
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: "A top-down zombie survival game in the browser: hold the line, round after round, in a walled-off town generated as you go."
+  ar: "لعبة بقاء ضد الزومبي من منظور علوي، في المتصفح: اصمد جولة بعد جولة في مدينة مسوّرة تتولّد كلما تقدّمت."
+  ary: "لعبة ديال البقاء ضد الزومبي، كتشوفها من الفوق، ف المتصفح: صمد جولة مورا جولة ف مدينة مسدودة كتتولّد وانت غادي فيها."
+  fr: "Un jeu de survie contre des zombies, vu du dessus, dans le navigateur : tenez bon, manche après manche, dans une ville murée qui se génère au fil de vos pas."
+  es: "Un juego de supervivencia contra zombis, visto desde arriba, en el navegador: aguanta, ronda tras ronda, en una ciudad amurallada que se genera a tu paso."
+  it: "Un gioco di sopravvivenza agli zombie, visto dall’alto, nel browser: resisti, round dopo round, in una città murata che si genera man mano che avanzi."
+  ja: ブラウザで遊べる見下ろし型のゾンビサバイバルゲーム。進むにつれて生成される、壁に囲まれた町で、ラウンドごとに押し寄せる群れを食い止めます。
+desc:
+  en: a top-down zombie survival game, played in the browser.
+  ar: لعبة بقاء ضد الزومبي من منظور علوي، تُلعب في المتصفح.
+  ary: لعبة ديال البقاء ضد الزومبي، كتشوفها من الفوق، وكتلعبها ف المتصفح.
+  fr: un jeu de survie contre des zombies, vu du dessus, dans le navigateur.
+  es: un juego de supervivencia contra zombis, visto desde arriba, en el navegador.
+  it: un gioco di sopravvivenza agli zombie, visto dall’alto, nel browser.
+  ja: ブラウザで遊べる、見下ろし型のゾンビサバイバルゲーム。
+note:
+  en: Open source. Made with Excalibur, for desktop, phone and tablet. It began in 2020 as arena-survival.
+  ar: مفتوح المصدر. مبنية بـ Excalibur، للحاسوب والهاتف والجهاز اللوحي. بدأت في 2020 باسم arena-survival.
+  ary: مفتوح المصدر. مصاوبة ب Excalibur، للحاسوب والتيليفون والطابليت. بدات ف 2020 بسمية arena-survival.
+  fr: Open source. Fait avec Excalibur, pour ordinateur, téléphone et tablette. Commencé en 2020 sous le nom d’arena-survival.
+  es: Código abierto. Hecho con Excalibur, para ordenador, móvil y tableta. Empezó en 2020 como arena-survival.
+  it: Open source. Fatto con Excalibur, per computer, telefono e tablet. È nato nel 2020 come arena-survival.
+  ja: オープンソース。Excalibur製で、パソコン、スマートフォン、タブレットに対応。2020年にarena-survivalとして始まりました。
+long:
+  en: Rotline is a zombie survival game seen from above, played in the browser with a keyboard and mouse, a gamepad or touch. Pick one of four survivors and hold out, round after round, in a walled-off town that grows from a seed, so a good one can be played again. Kills pay for guns, perks, defenses and the barricades that open new ground, and every tenth round brings a boss. It began in 2020 as arena-survival, and came back in 2026 under a new name.
