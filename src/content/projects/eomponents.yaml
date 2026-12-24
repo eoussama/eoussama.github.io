@@ -45,12 +45,12 @@ desc:
   it: un foglio di stile leggero, con colori piatti e pulsanti spessi, per qualsiasi framework.
   ja: フラットな色と厚みのあるボタンの、どのフレームワークでも使える軽量スタイルシート。
 note:
-  en: Open source. Written in Sass, with an optional TypeScript runtime. It began in 2018 as a Less stylesheet.
-  ar: مفتوح المصدر. مكتوبة بـ Sass، مع سكربت TypeScript اختياري. بدأت في 2018 كورقة أنماط بـ Less.
-  ary: مفتوح المصدر. مكتوبة ب Sass، مع سكريبت TypeScript اختياري. بدات ف 2018 كستايل شيت ب Less.
-  fr: Open source. Écrit en Sass, avec un script TypeScript facultatif. Commencé en 2018 comme une feuille de style Less.
-  es: Código abierto. Escrito en Sass, con un script de TypeScript opcional. Empezó en 2018 como una hoja de estilos en Less.
-  it: Open source. Scritto in Sass, con uno script TypeScript facoltativo. È nato nel 2018 come foglio di stile in Less.
-  ja: オープンソース。Sass製で、TypeScriptのランタイムは任意。2018年にLessのスタイルシートとして始まりました。
+  en: Open source. Written in Sass, with an optional TypeScript runtime.
+  ar: مفتوح المصدر. مكتوبة بـ Sass، مع سكربت TypeScript اختياري.
+  ary: مفتوح المصدر. مكتوبة ب Sass، مع سكريبت TypeScript اختياري.
+  fr: Open source. Écrit en Sass, avec un script TypeScript facultatif.
+  es: Código abierto. Escrito en Sass, con un script de TypeScript opcional.
+  it: Open source. Scritto in Sass, con uno script TypeScript facoltativo.
+  ja: オープンソース。Sass製で、TypeScriptのランタイムは任意。
 long:
   en: EOmponents is a stylesheet of flat colors and chunky, key-like buttons, about 10 kB over the wire. Load it and write HTML, or use its packages for React, Vue, Svelte, Angular and Blazor, which share the same markup. Its colors, fonts, radii and spacing are CSS custom properties, so a theme can be changed from Sass, plain CSS or at runtime, and every component is held to WCAG 2.2 AA contrast.
