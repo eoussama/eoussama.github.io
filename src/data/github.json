@@ -127,6 +127,21 @@
         "date": "2026-10-26T13:09:51Z"
       }
     },
+    "eoussama/eomponents": {
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript",
+      "created": "2018-03-18T13:16:14Z",
+      "pushed": "2026-12-24T02:49:12Z",
+      "description": "Vivid lightweight stylesheet.",
+      "homepage": "https://eomponents.ouss.es/",
+      "archived": true,
+      "started": "2018-03-18T13:16:15Z",
+      "tag": {
+        "name": "v2.0.0",
+        "date": "2026-12-24T01:36:18Z"
+      }
+    },
     "eoussama/eoussama.github.io": {
       "stars": 0,
       "forks": 1,
