@@ -1,0 +1,56 @@
+name: EOmponents
+order: 47
+kind: open-source
+type: library
+year: 2018
+repo: https://github.com/eoussama/eomponents
+live: https://eomponents.ouss.es/
+links:
+  - https://eomponents.ouss.es/storybook/
+  - https://www.npmjs.com/package/@eoussama/eomponents
+  - https://npmx.dev/package/@eoussama/eomponents
+  - https://www.nuget.org/packages/EOmponents.Blazor
+languages:
+  - TypeScript
+  - CSS
+  - C#
+tools:
+  - Sass
+  - React
+  - Vue
+  - Svelte
+  - Angular
+  - .NET
+  - Storybook
+  - VitePress
+  - Vitest
+tags:
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: A lightweight stylesheet of flat colors and chunky buttons, with bindings for React, Vue, Svelte, Angular and Blazor.
+  ar: ورقة أنماط خفيفة بألوان مسطّحة وأزرار بارزة، مع حزم لـ React وVue وSvelte وAngular وBlazor.
+  ary: ستايل شيت خفيفة بألوان مسطّحة وبوطونات غلاظ، مع حزم ل React وVue وSvelte وAngular وBlazor.
+  fr: Une feuille de style légère, aux couleurs franches et aux boutons bien épais, avec des paquets pour React, Vue, Svelte, Angular et Blazor.
+  es: Una hoja de estilos ligera, de colores planos y botones gruesos, con paquetes para React, Vue, Svelte, Angular y Blazor.
+  it: Un foglio di stile leggero, con colori piatti e pulsanti spessi, e pacchetti per React, Vue, Svelte, Angular e Blazor.
+  ja: フラットな色と厚みのあるボタンの軽量スタイルシート。React、Vue、Svelte、Angular、Blazor用のパッケージ付き。
+desc:
+  en: a lightweight stylesheet of flat colors and chunky buttons, for any framework.
+  ar: ورقة أنماط خفيفة بألوان مسطّحة وأزرار بارزة، لأي إطار عمل.
+  ary: ستايل شيت خفيفة بألوان مسطّحة وبوطونات غلاظ، لأي فريموورك.
+  fr: une feuille de style légère, aux couleurs franches et aux boutons bien épais, pour tous les frameworks.
+  es: una hoja de estilos ligera, de colores planos y botones gruesos, para cualquier framework.
+  it: un foglio di stile leggero, con colori piatti e pulsanti spessi, per qualsiasi framework.
+  ja: フラットな色と厚みのあるボタンの、どのフレームワークでも使える軽量スタイルシート。
+note:
+  en: Open source. Written in Sass, with an optional TypeScript runtime. It began in 2018 as a Less stylesheet.
+  ar: مفتوح المصدر. مكتوبة بـ Sass، مع سكربت TypeScript اختياري. بدأت في 2018 كورقة أنماط بـ Less.
+  ary: مفتوح المصدر. مكتوبة ب Sass، مع سكريبت TypeScript اختياري. بدات ف 2018 كستايل شيت ب Less.
+  fr: Open source. Écrit en Sass, avec un script TypeScript facultatif. Commencé en 2018 comme une feuille de style Less.
+  es: Código abierto. Escrito en Sass, con un script de TypeScript opcional. Empezó en 2018 como una hoja de estilos en Less.
+  it: Open source. Scritto in Sass, con uno script TypeScript facoltativo. È nato nel 2018 come foglio di stile in Less.
+  ja: オープンソース。Sass製で、TypeScriptのランタイムは任意。2018年にLessのスタイルシートとして始まりました。
+long:
+  en: EOmponents is a stylesheet of flat colors and chunky, key-like buttons, about 10 kB over the wire. Load it and write HTML, or use its packages for React, Vue, Svelte, Angular and Blazor, which share the same markup. Its colors, fonts, radii and spacing are CSS custom properties, so a theme can be changed from Sass, plain CSS or at runtime, and every component is held to WCAG 2.2 AA contrast. It began in 2018 as a Less stylesheet, and was rewritten for version 2 in 2026.
