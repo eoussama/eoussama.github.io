@@ -53,4 +53,4 @@ note:
   it: Open source. Scritto in Sass, con uno script TypeScript facoltativo. È nato nel 2018 come foglio di stile in Less.
   ja: オープンソース。Sass製で、TypeScriptのランタイムは任意。2018年にLessのスタイルシートとして始まりました。
 long:
-  en: EOmponents is a stylesheet of flat colors and chunky, key-like buttons, about 10 kB over the wire. Load it and write HTML, or use its packages for React, Vue, Svelte, Angular and Blazor, which share the same markup. Its colors, fonts, radii and spacing are CSS custom properties, so a theme can be changed from Sass, plain CSS or at runtime, and every component is held to WCAG 2.2 AA contrast. It began in 2018 as a Less stylesheet, and was rewritten for version 2 in 2026.
+  en: EOmponents is a stylesheet of flat colors and chunky, key-like buttons, about 10 kB over the wire. Load it and write HTML, or use its packages for React, Vue, Svelte, Angular and Blazor, which share the same markup. Its colors, fonts, radii and spacing are CSS custom properties, so a theme can be changed from Sass, plain CSS or at runtime, and every component is held to WCAG 2.2 AA contrast.
