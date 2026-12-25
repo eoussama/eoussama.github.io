@@ -1,6 +1,21 @@
 {
   "fetchedAt": "2026-11-17T00:11:58.801Z",
   "repos": {
+    "eoussama/2ndpillar": {
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript",
+      "created": "2024-10-24T09:59:59Z",
+      "pushed": "2026-12-24T23:34:02Z",
+      "description": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا",
+      "homepage": "https://2ndpillar.ouss.es/",
+      "archived": false,
+      "started": "2024-10-24T10:08:27Z",
+      "tag": {
+        "name": "v0.1.1",
+        "date": "2026-12-24T23:33:34Z"
+      }
+    },
     "eoussama/anusic": {
       "stars": 5,
       "forks": 0,
