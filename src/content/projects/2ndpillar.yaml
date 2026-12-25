@@ -1,0 +1,52 @@
+name: 2ndPillar
+order: 48
+kind: open-source
+type: site
+year: 2024
+repo: https://github.com/eoussama/2ndPillar
+live: https://2ndpillar.ouss.es/
+links:
+  - https://2ndpillar.ouss.es/docs/
+languages:
+  - TypeScript
+tools:
+  - NestJS
+  - Solid
+  - Vite
+  - Nx
+  - Redis
+  - Podman
+  - Jest
+  - Vitest
+  - Playwright
+tags:
+  - API
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: The official prayer times of Morocco, the Hijri calendar and the direction of the Qibla, on a website and through a free API.
+  ar: مواقيت الصلاة الرسمية في المغرب والتقويم الهجري واتجاه القبلة، على موقع وعبر واجهة برمجية مجانية.
+  ary: أوقات الصلاة الرسمية ف المغرب، والتقويم الهجري، واتجاه القبلة، ف موقع وف API فابور.
+  fr: Les horaires de prière officiels du Maroc, le calendrier hégirien et la direction de la Qibla, sur un site et via une API gratuite.
+  es: Los horarios de oración oficiales de Marruecos, el calendario islámico y la dirección de la alquibla, en una web y a través de una API gratuita.
+  it: Gli orari di preghiera ufficiali del Marocco, il calendario islamico e la direzione della Qibla, su un sito e tramite un’API gratuita.
+  ja: モロッコの公式の礼拝時刻、ヒジュラ暦、キブラの方角を、ウェブサイトと無料のAPIで提供。
+desc:
+  en: the prayer times of Morocco, the Hijri calendar and the Qibla.
+  ar: مواقيت الصلاة في المغرب والتقويم الهجري والقبلة.
+  ary: أوقات الصلاة ف المغرب، والتقويم الهجري، والقبلة.
+  fr: les horaires de prière du Maroc, le calendrier hégirien et la Qibla.
+  es: los horarios de oración de Marruecos, el calendario islámico y la alquibla.
+  it: gli orari di preghiera del Marocco, il calendario islamico e la Qibla.
+  ja: モロッコの礼拝時刻、ヒジュラ暦、キブラの方角。
+note:
+  en: Open source. Free, with no ads, no tracking and no account.
+  ar: مفتوح المصدر. مجاني، بلا إعلانات ولا تتبّع ولا حساب.
+  ary: مفتوح المصدر. فابور، بلا إشهارات، بلا تتبّع وبلا حساب.
+  fr: Open source. Gratuit, sans publicité, sans pistage et sans compte.
+  es: Código abierto. Gratis, sin anuncios, sin rastreo y sin cuenta.
+  it: Open source. Gratuito, senza pubblicità, senza tracciamento e senza account.
+  ja: オープンソース。無料で、広告もトラッキングもアカウント登録もなし。
+long:
+  en: 2ndPillar gives the official prayer times of every city in Morocco, the Hijri calendar and the direction of the Qibla. The website has calendars to subscribe to, months to print, a Hijri date converter, a live compass on phones, a screen for mosques and a block to put on other websites, and it can be installed and used offline. Everything it shows is also served by an open API, with no key and no account.
