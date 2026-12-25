@@ -7,6 +7,7 @@ repo: https://github.com/eoussama/2ndPillar
 live: https://2ndpillar.ouss.es/
 links:
   - https://2ndpillar.ouss.es/docs/
+  - https://ghcr.io/eoussama/2ndpillar
 languages:
   - TypeScript
 tools:
