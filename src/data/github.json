@@ -378,12 +378,15 @@
       "forks": 0,
       "language": "Rust",
       "created": "2024-06-22T11:13:37Z",
-      "pushed": "2024-07-24T11:22:47Z",
+      "pushed": "2026-12-26T04:13:48Z",
       "description": "Steam Achievement Manager Rust Rewrite.",
-      "homepage": null,
+      "homepage": "http://samrr.ouss.es/",
       "archived": false,
       "started": "2024-06-22T11:13:37Z",
-      "tag": null
+      "tag": {
+        "name": "v0.2.0",
+        "date": "2026-12-26T02:09:24Z"
+      }
     },
     "eoussama/steam-mcl": {
       "stars": 1,

@@ -1,42 +1,44 @@
 name: Samrr
 order: 38
-draft: true
 kind: open-source
 type: app
 year: 2024
 repo: https://github.com/eoussama/samrr
+live: https://samrr.ouss.es/
 languages:
   - Rust
 tools:
-  - Tauri
+  - GPUI
 tags:
-  - Desktop
+  - Steam
   - Gaming
+  - Desktop
+  - Terminal
 role:
-  en: Author
+  en: Author and maintainer
 blurb:
-  en: The start of a Rust rewrite of Steam Achievement Manager, as a desktop app.
-  ar: بداية إعادة كتابة Steam Achievement Manager بلغة Rust، كتطبيق لسطح المكتب.
-  ary: البداية ديال إعادة كتابة Steam Achievement Manager ب Rust، كتطبيق ديال الديسكتوب.
-  fr: Le début d’une réécriture en Rust de Steam Achievement Manager, en application de bureau.
-  es: El comienzo de una reescritura en Rust de Steam Achievement Manager, como aplicación de escritorio.
-  it: L’inizio di una riscrittura in Rust di Steam Achievement Manager, come app desktop.
-  ja: Steam Achievement ManagerをRustで書き直す、デスクトップアプリの始まり。
+  en: A desktop app to manage the achievements and statistics of your Steam games, on Windows, Linux and macOS.
+  ar: تطبيق لسطح المكتب لإدارة إنجازات ألعابك على Steam وإحصاءاتها، على Windows وLinux وmacOS.
+  ary: تطبيق ديال الديسكتوب باش تتحكم ف الإنجازات والإحصائيات ديال الألعاب ديالك ف Steam، على Windows وLinux وmacOS.
+  fr: Une application de bureau pour gérer les succès et les statistiques de vos jeux Steam, sous Windows, Linux et macOS.
+  es: Una aplicación de escritorio para gestionar los logros y las estadísticas de tus juegos de Steam, en Windows, Linux y macOS.
+  it: Un’app desktop per gestire gli achievement e le statistiche dei tuoi giochi Steam, su Windows, Linux e macOS.
+  ja: Steamゲームの実績と統計を管理するデスクトップアプリ。Windows、Linux、macOSに対応。
 desc:
-  en: the start of a Rust rewrite of Steam Achievement Manager.
-  ar: بداية إعادة كتابة Steam Achievement Manager بلغة Rust.
-  ary: البداية ديال إعادة كتابة Steam Achievement Manager ب Rust.
-  fr: le début d’une réécriture en Rust de Steam Achievement Manager.
-  es: el comienzo de una reescritura en Rust de Steam Achievement Manager.
-  it: l’inizio di una riscrittura in Rust di Steam Achievement Manager.
-  ja: Steam Achievement ManagerのRustによる書き直しの始まり。
+  en: a manager for the achievements and statistics of your Steam games.
+  ar: مدير لإنجازات ألعابك على Steam وإحصاءاتها.
+  ary: تطبيق كيتحكم ف الإنجازات والإحصائيات ديال الألعاب ديالك ف Steam.
+  fr: un gestionnaire des succès et des statistiques de vos jeux Steam.
+  es: un gestor de los logros y las estadísticas de tus juegos de Steam.
+  it: un gestore degli achievement e delle statistiche dei tuoi giochi Steam.
+  ja: Steamゲームの実績と統計の管理ツール。
 note:
-  en: Open source. Rust and Tauri, on Windows. An early prototype.
-  ar: مفتوح المصدر. Rust وTauri، على Windows. نموذج أولي مبكر.
-  ary: مفتوح المصدر. Rust وTauri، ف Windows. نموذج أولي مازال ف البداية.
-  fr: Open source. Rust et Tauri, sous Windows. Un premier prototype.
-  es: Código abierto. Rust y Tauri, en Windows. Un primer prototipo.
-  it: Open source. Rust e Tauri, su Windows. Un primo prototipo.
-  ja: オープンソース。RustとTauri、Windows向け。初期のプロトタイプ。
+  en: Open source. Steam Achievement Manager, rewritten in Rust. Not affiliated with Valve.
+  ar: مفتوح المصدر. إعادة كتابة لـ Steam Achievement Manager بلغة Rust. غير تابع لشركة Valve.
+  ary: مفتوح المصدر. إعادة كتابة ديال Steam Achievement Manager ب Rust. ما تابعش ل Valve.
+  fr: Open source. Steam Achievement Manager, réécrit en Rust. Sans lien avec Valve.
+  es: Código abierto. Steam Achievement Manager, reescrito en Rust. Sin relación con Valve.
+  it: Open source. Steam Achievement Manager, riscritto in Rust. Non affiliato a Valve.
+  ja: オープンソース。Steam Achievement ManagerをRustで書き直したもの。Valveとは無関係。
 long:
-  en: Samrr is the beginning of a rewrite of Steam Achievement Manager in Rust, as a Tauri app. It finds Steam through the Windows registry, loads its client library and calls into its interfaces from Rust. The achievement manager itself is still to come.
+  en: Samrr does everything Steam Achievement Manager does and more, rewritten from the ground up in Rust. It lists the games on your Steam account, shows where you stand with each, and unlocks, locks and edits their achievements and statistics. Every change is listed first, and nothing goes to Steam until you store it. It is a native, portable app drawn on the GPU, with a command line that does the same.
