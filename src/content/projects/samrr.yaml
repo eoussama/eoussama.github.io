@@ -41,4 +41,4 @@ note:
   it: Open source. Steam Achievement Manager, riscritto in Rust. Non affiliato a Valve.
   ja: オープンソース。Steam Achievement ManagerをRustで書き直したもの。Valveとは無関係。
 long:
-  en: Samrr does what Steam Achievement Manager does, rewritten from the ground up in Rust. It lists the games on your Steam account, shows where you stand with each, and unlocks, locks and edits their achievements and statistics. Every change is listed first, and nothing goes to Steam until you store it. It is a native, portable app drawn on the GPU, with a command line that does the same.
+  en: Samrr does everything Steam Achievement Manager does and more, rewritten from the ground up in Rust. It lists the games on your Steam account, shows where you stand with each, and unlocks, locks and edits their achievements and statistics. Every change is listed first, and nothing goes to Steam until you store it. It is a native, portable app drawn on the GPU, with a command line that does the same.
