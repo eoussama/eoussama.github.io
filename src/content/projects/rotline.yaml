@@ -17,13 +17,13 @@ tags:
 role:
   en: Author and maintainer
 blurb:
-  en: "A top-down zombie survival game in the browser: hold the line, round after round, in a walled-off town generated as you go."
-  ar: "لعبة بقاء ضد الزومبي من منظور علوي، في المتصفح: اصمد جولة بعد جولة في مدينة مسوّرة تتولّد كلما تقدّمت."
-  ary: "لعبة ديال البقاء ضد الزومبي، كتشوفها من الفوق، ف المتصفح: صمد جولة مورا جولة ف مدينة مسدودة كتتولّد وانت غادي فيها."
-  fr: "Un jeu de survie contre des zombies, vu du dessus, dans le navigateur : tenez bon, manche après manche, dans une ville murée qui se génère au fil de vos pas."
-  es: "Un juego de supervivencia contra zombis, visto desde arriba, en el navegador: aguanta, ronda tras ronda, en una ciudad amurallada que se genera a tu paso."
-  it: "Un gioco di sopravvivenza agli zombie, visto dall’alto, nel browser: resisti, round dopo round, in una città murata che si genera man mano che avanzi."
-  ja: ブラウザで遊べる見下ろし型のゾンビサバイバルゲーム。進むにつれて生成される、壁に囲まれた町で、ラウンドごとに押し寄せる群れを食い止めます。
+  en: "A top-down zombie survival game in the browser: hold the line, round after round, alone or with friends, in a walled-off town generated as you go."
+  ar: "لعبة بقاء ضد الزومبي من منظور علوي، في المتصفح: اصمد جولة بعد جولة، وحدك أو مع أصدقائك، في مدينة مسوّرة تتولّد كلما تقدّمت."
+  ary: "لعبة ديال البقاء ضد الزومبي، كتشوفها من الفوق، ف المتصفح: صمد جولة مورا جولة، بوحدك ولا مع صحابك، ف مدينة مسدودة كتتولّد وانت غادي فيها."
+  fr: "Un jeu de survie contre des zombies, vu du dessus, dans le navigateur : tenez bon, manche après manche, seul ou entre amis, dans une ville murée qui se génère au fil de vos pas."
+  es: "Un juego de supervivencia contra zombis, visto desde arriba, en el navegador: aguanta, ronda tras ronda, a solas o con amigos, en una ciudad amurallada que se genera a tu paso."
+  it: "Un gioco di sopravvivenza agli zombie, visto dall’alto, nel browser: resisti, round dopo round, da solo o con gli amici, in una città murata che si genera man mano che avanzi."
+  ja: ブラウザで遊べる見下ろし型のゾンビサバイバルゲーム。進むにつれて生成される、壁に囲まれた町で、ひとりでも友達とでも、ラウンドごとに押し寄せる群れを食い止めます。
 desc:
   en: a top-down zombie survival game, played in the browser.
   ar: لعبة بقاء ضد الزومبي من منظور علوي، تُلعب في المتصفح.
@@ -41,4 +41,4 @@ note:
   it: Open source. Fatto con Excalibur, per computer, telefono e tablet. È nato nel 2020 come arena-survival.
   ja: オープンソース。Excalibur製で、パソコン、スマートフォン、タブレットに対応。2020年にarena-survivalとして始まりました。
 long:
-  en: Rotline is a zombie survival game seen from above, played in the browser with a keyboard and mouse, a gamepad or touch. Pick one of four survivors and hold out, round after round, in a walled-off town that grows from a seed, so a good one can be played again. Kills pay for guns, perks, defenses and the barricades that open new ground, and every tenth round brings a boss. It began in 2020 as arena-survival, and came back in 2026 under a new name.
+  en: Rotline is a zombie survival game seen from above, played in the browser with a keyboard and mouse, a gamepad or touch. Pick one of eight survivors and hold out, round after round, in a walled-off town that grows from a seed, so a good one can be played again. Kills pay for guns, perks, defenses and the barricades that open new ground, and every tenth round brings a boss. Other modes have you escape by boat or race a car across town. It plays alone, online with up to three friends, or against each other. It began in 2020 as arena-survival, and came back in 2026 under a new name.
