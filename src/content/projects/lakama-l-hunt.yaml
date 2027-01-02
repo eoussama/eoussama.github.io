@@ -1,32 +1,50 @@
 name: Lakama L Hunt
-order: 90
-draft: true
+order: 49
 kind: side-project
+access: private
 type: game
 org: nakamaorg
-desc:
-  en: "[one line about the game]."
-  ar: "[سطر عن اللعبة]."
-  ary: "[سطر على اللعبة]."
-  fr: "[une ligne sur le jeu]."
-  es: "[una línea sobre el juego]."
-  it: "[una riga sul gioco]."
-  ja: ［ゲームについて一行］。
+started: 2026-04-20
+active: 2027-01-02
+year: 2026
+live: https://eoussama.itch.io/lakama-l-hunt
+languages:
+  - GDScript
+  - Python
+tools:
+  - Godot
+  - Blender
+tags:
+  - Gaming
+  - Android
+  - Desktop
+  - Mobile
+  - Web
+role:
+  en: Author
 blurb:
-  en: "[One line about the game.]"
-  ar: "[سطر عن اللعبة.]"
-  ary: "[سطر على اللعبة.]"
-  fr: "[Une ligne sur le jeu.]"
-  es: "[Una línea sobre el juego.]"
-  it: "[Una riga sul gioco.]"
-  ja: ［ゲームについて一行。］
+  en: A puzzle game about people who only walk straight, and the living Ls they have to catch.
+  ar: لعبة ألغاز عن أشخاص لا يمشون إلا في خط مستقيم، وعن حروف L حيّة عليهم الإمساك بها.
+  ary: لعبة ديال الألغاز على ناس كيمشيو غير نيشان، وعلى حروف L حيّين خاصهم يشدّوهم.
+  fr: Un jeu de réflexion sur des gens qui ne marchent que tout droit, et les L vivants qu’ils doivent attraper.
+  es: Un juego de puzles sobre gente que solo camina en línea recta y las eles vivas que tiene que atrapar.
+  it: Un rompicapo su persone che camminano solo in linea retta e sulle L viventi che devono catturare.
+  ja: まっすぐにしか歩けない人たちが、生きている「L」を捕まえるパズルゲーム。
+desc:
+  en: a puzzle game about catching living Ls.
+  ar: لعبة ألغاز عن الإمساك بحروف L حيّة.
+  ary: لعبة ديال الألغاز فين كتشدّ حروف L حيّين.
+  fr: un jeu de réflexion où l’on attrape des L vivants.
+  es: un juego de puzles sobre atrapar eles vivas.
+  it: un rompicapo in cui si catturano L viventi.
+  ja: 生きている「L」を捕まえるパズルゲーム。
 note:
-  en: "[A note about the game.]"
-  ar: "[ملاحظة عن اللعبة.]"
-  ary: "[ملاحظة على اللعبة.]"
-  fr: "[Une note sur le jeu.]"
-  es: "[Una nota sobre el juego.]"
-  it: "[Una nota sul gioco.]"
-  ja: ［ゲームについてのメモ。］
+  en: Free on itch.io. Made with Godot, for the browser, Windows, macOS, Linux and Android.
+  ar: مجانية على itch.io. مبنية بـ Godot، للمتصفح وWindows وmacOS وLinux وAndroid.
+  ary: فابور ف itch.io. مصاوبة ب Godot، للمتصفح وWindows وmacOS وLinux وAndroid.
+  fr: Gratuit sur itch.io. Fait avec Godot, pour le navigateur, Windows, macOS, Linux et Android.
+  es: Gratis en itch.io. Hecho con Godot, para el navegador, Windows, macOS, Linux y Android.
+  it: Gratuito su itch.io. Fatto con Godot, per il browser, Windows, macOS, Linux e Android.
+  ja: itch.ioで無料公開。Godot製で、ブラウザ、Windows、macOS、Linux、Androidに対応。
 long:
-  en: "[Two lines about the game.]"
+  en: Lakama L Hunt is a puzzle game set in the NakamaVerse, where nobody turns on their own and people walk until something stops them. Place arrows on the floor, press play, and find out whether the plan was any good. Its 25 levels run from a harbor to a circus, a football field, a beach and whatever is behind all of it, with bumpers, keys, doors and traps in the way, and a story with two endings. It plays with a mouse, a keyboard, a controller or touch.

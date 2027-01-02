@@ -1,0 +1,57 @@
+name: Carnival
+# Between fireguard (7) and circus (8).
+order: 7.5
+kind: private
+type: app
+org: nakamaorg
+started: 2026-12-22
+active: 2026-12-25
+year: 2026
+live: https://nakama.ouss.es/
+languages:
+  - TypeScript
+tools:
+  - discord.js
+  - Hono
+  - Next.js
+  - React
+  - Tailwind CSS
+  - shadcn/ui
+  - Drizzle
+  - PostgreSQL
+  - Zod
+  - Podman
+  - Vitest
+  - Playwright
+tags:
+  - Discord
+  - API
+  - Web
+role:
+  en: Author and maintainer
+blurb:
+  en: "The Nakama Realm’s Discord bot and its dashboard: football matches, memes, a daily word game, mock trials and a yearly recap."
+  ar: "بوت Discord الخاص بـ Nakama Realm ولوحة تحكّمه: مباريات كرة قدم وميمز ولعبة كلمة اليوم ومحاكمات هزلية وحصيلة سنوية."
+  ary: "البوت ديال Nakama Realm ف Discord ولوحة التحكم ديالو: ماتشات ديال الكورة، ميمز، لعبة ديال كلمة النهار، محاكمات ديال الضحك، وحصيلة ديال العام."
+  fr: "Le bot Discord du Nakama Realm et son tableau de bord : matchs de foot, mèmes, mot du jour à deviner, procès pour rire et bilan de l’année."
+  es: "El bot de Discord del Nakama Realm y su panel: partidos de fútbol, memes, la palabra del día por adivinar, juicios en broma y un resumen del año."
+  it: "Il bot Discord del Nakama Realm e la sua dashboard: partite di calcio, meme, la parola del giorno da indovinare, processi per scherzo e un riepilogo dell’anno."
+  ja: Nakama RealmのDiscordボットとそのダッシュボード。サッカーの試合、ミーム、今日の単語当て、おふざけの裁判、一年のまとめ。
+desc:
+  en: the Nakama Realm’s Discord bot and its dashboard.
+  ar: بوت Discord الخاص بـ Nakama Realm ولوحة تحكّمه.
+  ary: البوت ديال Nakama Realm ف Discord ولوحة التحكم ديالو.
+  fr: le bot Discord du Nakama Realm et son tableau de bord.
+  es: el bot de Discord del Nakama Realm y su panel.
+  it: il bot Discord del Nakama Realm e la sua dashboard.
+  ja: Nakama RealmのDiscordボットとそのダッシュボード。
+note:
+  en: Private. discord.js, Hono and Next.js, self-hosted, for members only.
+  ar: خاص. discord.js وHono وNext.js، باستضافة ذاتية، للأعضاء فقط.
+  ary: خاص. discord.js وHono وNext.js، مستضاف عندي، للأعضاء فقط.
+  fr: Privé. discord.js, Hono et Next.js, auto-hébergé, réservé aux membres.
+  es: Privado. discord.js, Hono y Next.js, autoalojado, solo para miembros.
+  it: Privato. discord.js, Hono e Next.js, self-hosted, solo per i membri.
+  ja: 非公開。discord.js、Hono、Next.js製。セルフホストで、メンバー専用。
+long:
+  en: Carnival runs the Nakama Realm’s Discord server. Its bot schedules the group’s football matches, draws the players’ FUT-style cards, keeps the memes, hosts a daily word game, puts members on trial for fun, and sums up everyone’s year. Members sign in with Discord to do the same on a dashboard, and both reach the data through one private API. It backs itself up every week, and a backup only counts once it has been restored and compared.
